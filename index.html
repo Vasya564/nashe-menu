@@ -169,6 +169,9 @@ footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
 .item .del:hover, .item .del:active { background: var(--beet-soft); color: var(--beet); }
 .item.restore { grid-template-columns: minmax(0, 1fr) auto; }
 .trip.removed .item.restore .nm { color: var(--muted); }
+.item.flag { background: #FBE4E4; border-radius: 10px; padding-inline: 8px; margin-inline: -8px; border-top-color: transparent; }
+.item.flag .nm { color: #B3261E; }
+.item .flagmark { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #B3261E; color: #fff; font-size: 14px; font-weight: 700; margin-left: 6px; vertical-align: 1px; }
 .item details.more { grid-column: 2 / -1; font-size: 13px; color: var(--muted); }
 .item details.more summary { cursor: pointer; list-style: none; color: var(--muted); font-size: 12.5px; padding: 2px 0; }
 .item details.more summary::-webkit-details-marker { display: none; }
@@ -2046,8 +2049,9 @@ function renderShop() {
   const { trips, pantry } = buildShopping();
   const mustKeys = (MENUS[SITE].must || []).map(x => x.k);
   const pantryKeys = Object.keys(pantry).filter(k => k !== "voda" && k !== "kava_zaklad" && !(k === "oliya_ol" && mustKeys.includes("oliya_ol_buy"))).sort((x, y) => PANTRY[x].localeCompare(PANTRY[y], "uk"));
-  const row = (key, name, forTxt, qty, pack, extra) => removed[key] ? "" : `<div class="item${checks[key] ? " done" : ""}"><label><input type="checkbox" data-key="${key}" ${checks[key] ? "checked" : ""}>
-        <span class="nm">${esc(name)}${extra || ""}</span>
+  const FLAGGED = { "m:oliya_ol_buy": "ми не купили" };
+  const row = (key, name, forTxt, qty, pack, extra) => removed[key] ? "" : `<div class="item${checks[key] ? " done" : ""}${FLAGGED[key] ? " flag" : ""}"><label><input type="checkbox" data-key="${key}" ${checks[key] ? "checked" : ""}>
+        <span class="nm">${esc(name)}${FLAGGED[key] ? ` <span class="flagmark" title="${esc(FLAGGED[key])}">?</span>` : ""}${extra || ""}</span>
         <span class="qty">${qty}${pack ? `<span class="pack">${esc(pack)}</span>` : ""}</span></label><button class="del" type="button" data-del="${key}" data-name="${esc(name)}" aria-label="Прибрати зі списку: ${esc(name)}">×</button>${forTxt ? `<details class="more"><summary>куди йде</summary><div>${forTxt.replace(/^<br>/, "")}</div></details>` : ""}</div>`;
   const trip = (n, meta) => {
     const rows = Object.values(trips[n]).filter(e => !removed[`${n}:${e.k}`]).sort((a, b) => ITEMS[a.k].c - ITEMS[b.k].c || ITEMS[a.k].n.localeCompare(ITEMS[b.k].n, "uk"));
