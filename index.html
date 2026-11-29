@@ -1919,6 +1919,13 @@ try { flags = JSON.parse(localStorage.getItem("menu-2w-flags-" + SITE) || "null"
 if (!flags || typeof flags !== "object") flags = SITE === "nashe" ? { "m:oliya_ol_buy": true } : {};
 const saveFlags = () => { try { localStorage.setItem("menu-2w-flags-" + SITE, JSON.stringify(flags)); } catch (e) {} };
 const saveRemoved = () => { try { localStorage.setItem("menu-2w-removed-" + SITE, JSON.stringify(removed)); } catch (e) {} };
+try {
+  if (!localStorage.getItem("menu-2w-restore-1-" + SITE)) {
+    delete removed["1:syr_lazania"]; delete removed["2:syr_lazania"];
+    localStorage.setItem("menu-2w-removed-" + SITE, JSON.stringify(removed));
+    localStorage.setItem("menu-2w-restore-1-" + SITE, "1");
+  }
+} catch (e) {}
 
 function whenCooked() {
   const map = {};
