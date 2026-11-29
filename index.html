@@ -1,0 +1,2177 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F1F4EF">
+<title>Наше меню</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: кухонний блокнот — рукописні дати як у ваших роликах, спокійна шавлієва основа, буряковий акцент; три вкладки: меню, рецепти, закупка */
+:root {
+  --bg: #F1F4EF; --surface: #FFFFFF; --surface-2: #E7ECE5; --ink: #1D2520; --muted: #5C6960; --line: #D6DDD3;
+  --beet: #9A2B4D; --beet-soft: #F4E3E9; --mustard: #9C6F14; --mustard-soft: #F6EDD9; --frost: #2C6A8C; --frost-soft: #E2EEF4;
+  --ok: #3E7A4F;
+  --f-hand: "Neucha", "Comic Sans MS", cursive;
+  --f-body: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 14px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; border-radius: 6px; }
+
+header.top { display: grid; gap: 10px; margin-bottom: 18px; }
+.eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(38px, 7vw, 64px); line-height: 1.02; margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--beet); }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; }
+
+nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; gap: 6px; padding-block: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.tab { border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 15px; white-space: nowrap; text-decoration: none; }
+.tab[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+h2.week { font-family: var(--f-hand); font-weight: 400; font-size: 30px; margin: 22px 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+h2.week small { font-family: var(--f-body); font-size: 14px; color: var(--muted); }
+
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: grid; align-content: start; min-width: 0; }
+.day-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px 6px; }
+.day-head .day-date { font-family: var(--f-hand); font-size: 26px; line-height: 1; }
+.day-head .day-date b { color: var(--beet); font-weight: 400; font-size: 34px; }
+.day-head .day-date small { display: block; font-family: var(--f-body); font-size: 12px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.places { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.place { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.place-name a { font-weight: 700; text-decoration: none; color: var(--beet); }
+.place-name small { display: block; color: var(--muted); font-size: 13px; }
+.place ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; }
+.place ul a { text-decoration: none; }
+.day-hero { position: relative; display: block; aspect-ratio: 16 / 10; max-width: 100%; overflow: hidden; background: var(--surface-2); }
+.day-hero img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s ease; }
+.day-hero:hover img { transform: scale(1.04); }
+.day-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,12,10,.72), rgba(10,12,10,0) 55%); }
+.day-hero .day-date { position: absolute; left: 14px; bottom: 10px; z-index: 1; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
+.day-hero .day-date b { color: #fff; font-size: 40px; }
+.day-hero .day-date small { display: block; font-family: var(--f-body); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.day-body { padding: 4px 14px 14px; display: grid; gap: 0; }
+.thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; display: block; }
+.alt { font-size: 13px; color: var(--mustard); font-weight: 600; margin-top: 2px; }
+.alt a { display: inline !important; color: var(--mustard); text-decoration: underline; text-underline-offset: 2px; font-weight: 600 !important; padding: 0 !important; }
+.chip.chef { background: var(--beet-soft); color: var(--beet); }
+.tip.note { background: var(--surface-2); color: var(--muted); }
+.chip.who { background: var(--mustard-soft); color: var(--mustard); }
+.tag-again { color: var(--frost); font-weight: 600; }
+.day.today { border-color: var(--beet); box-shadow: 0 0 0 3px var(--beet-soft); }
+.day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.day-date { font-family: var(--f-hand); font-size: 26px; line-height: 1; }
+.day-date b { color: var(--beet); font-weight: 400; }
+.chip { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.chip.big { background: var(--beet-soft); color: var(--beet); }
+.chip.today { background: var(--beet); color: var(--surface); }
+.meal { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 0; border-top: 1px dashed var(--line); min-width: 0; }
+.meal:first-child { border-top: 0; }
+.meal .slot { padding-top: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.meal.left .thumb { opacity: .55; filter: saturate(.6); }
+.meal a { text-decoration: none; font-weight: 600; display: block; padding: 2px 0; }
+.meal a:hover { color: var(--beet); }
+.meal .sub { font-size: 13px; color: var(--muted); }
+.meal.left a { font-weight: 500; color: var(--muted); }
+.tag-left { color: var(--mustard); font-weight: 600; }
+.defrost { margin-top: 6px; font-size: 13px; background: var(--frost-soft); color: var(--frost); border-radius: 10px; padding: 7px 10px; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.filter { border: 1px solid var(--line); background: var(--surface); padding: 6px 13px; border-radius: 999px; cursor: pointer; font-size: 14px; font-weight: 500; }
+.filter[aria-pressed="true"] { border-color: var(--beet); color: var(--beet); background: var(--beet-soft); }
+.recipes { display: grid; gap: 14px; }
+details.recipe { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); scroll-margin-top: 80px; }
+details.recipe[open] { border-color: var(--ink); }
+details.recipe { overflow: hidden; }
+details.recipe summary { list-style: none; cursor: pointer; display: block; }
+details.recipe summary img { width: 100%; height: 100%; min-height: 200px; max-height: 260px; object-fit: cover; display: block; }
+.r-head { display: grid; gap: 8px; align-content: center; padding: 18px 20px; }
+.r-hook { color: var(--muted); max-width: 58ch; }
+.r-open { font-size: 14px; font-weight: 600; color: var(--beet); }
+details.recipe[open] .r-open { display: none; }
+@media (max-width: 640px) { details.recipe summary { grid-template-columns: 1fr; } details.recipe summary img { aspect-ratio: 4 / 3; height: auto; max-height: none; min-height: 0; } }
+.chip.again { background: var(--frost-soft); color: var(--frost); }
+.credit { margin-top: 14px; font-size: 12px; color: var(--muted); }
+.r-body h3 small { font-family: var(--f-body); font-size: 13px; color: var(--muted); }
+details.recipe summary::-webkit-details-marker { display: none; }
+.r-title { font-family: var(--f-hand); font-size: 30px; line-height: 1.1; text-wrap: balance; }
+.r-meta { display: flex; gap: 6px; flex-wrap: wrap; }
+.own { background: var(--mustard-soft); color: var(--mustard); }
+.r-body { padding: 20px 20px 22px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 22px; }
+@media (max-width: 720px) { .r-body { grid-template-columns: 1fr; } }
+.r-body h3 { font-family: var(--f-hand); font-weight: 400; font-size: 22px; margin: 4px 0 6px; }
+.ing { list-style: none; padding: 0; margin: 0; }
+.ing li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px dotted var(--line); font-size: 15px; }
+.ing li span:last-child { color: var(--muted); text-align: right; }
+.ing li.grp { border: 0; padding-top: 12px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--beet); }
+ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 66ch; }
+ol.steps li::marker { font-family: var(--f-hand); color: var(--beet); font-size: 18px; }
+.tip { margin-top: 12px; background: var(--mustard-soft); border-radius: 10px; padding: 10px 12px; font-size: 15px; max-width: 66ch; }
+.when { margin-top: 10px; font-size: 13px; color: var(--muted); }
+.own-note { font-size: 14px; color: var(--mustard); margin: 0 0 6px; }
+
+.shop-intro { display: grid; gap: 6px; color: var(--muted); max-width: 70ch; margin-bottom: 8px; font-size: 15px; }
+.trip { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin-top: 14px; }
+.trip-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.trip-head h2 { font-family: var(--f-hand); font-weight: 400; font-size: 30px; margin: 0; }
+.trip-head .when { margin: 0; font-size: 14px; }
+.bar { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+.bar i { display: block; height: 100%; background: var(--ok); width: 0; transition: width .25s; }
+.count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cat { margin-top: 14px; }
+.cat h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 4px; }
+.shopview { display: flex; gap: 8px; margin: 18px 0 6px; flex-wrap: wrap; }
+.shopview .btn { flex: 1 1 0; min-height: 44px; font-weight: 600; }
+.shopview .btn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.qty .buy { display: block; font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.twoweeks { display: inline-block; margin-top: 4px; color: var(--ink); }
+.shopview-note { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.cat.dish h3 a { color: inherit; text-decoration: none; }
+.cat.dish h3 .dates { font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.item input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ok); cursor: pointer; }
+.item .nm { font-weight: 600; }
+.item .for { font-size: 13px; color: var(--muted); }
+.item .qty { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.item .pack { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+.item.done .nm, .item.done .qty { text-decoration: line-through; color: var(--muted); }
+.buyhint { display: inline-block; margin-top: 4px; font-size: 13px; color: var(--ink); background: var(--mustard-soft); border-radius: 8px; padding: 4px 8px; }
+.have { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--ok); background: var(--surface-2); padding: 2px 8px; border-radius: 999px; vertical-align: 1px; }
+.freeze { display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--frost); background: var(--frost-soft); padding: 2px 8px; border-radius: 999px; }
+.pantry { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pantry label { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px; font-size: 14px; cursor: pointer; }
+.pantry input { accent-color: var(--ok); }
+.reset { margin-top: 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.btn.danger { border-color: var(--beet); color: var(--beet); }
+footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+
+/* телефон: компактні рядки закупки */
+.item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.item > label { display: contents; cursor: pointer; }
+.item input { width: 24px; height: 24px; margin: 0; accent-color: var(--ok); cursor: pointer; }
+.item .nm { font-weight: 600; line-height: 1.3; }
+.item .qty { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; font-size: 16px; }
+.item .qty .buy { display: none; }
+.item details.more { grid-column: 2 / -1; font-size: 13px; color: var(--muted); }
+.item details.more summary { cursor: pointer; list-style: none; color: var(--muted); font-size: 12.5px; padding: 2px 0; }
+.item details.more summary::-webkit-details-marker { display: none; }
+.item details.more summary::before { content: "▸ "; }
+.item details.more[open] summary::before { content: "▾ "; }
+.item.done { opacity: .55; }
+.hide-done .item.done { display: none; }
+.shopbar { position: sticky; top: 58px; z-index: 4; background: var(--bg); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 0; }
+.shopbar .btn { min-height: 40px; }
+.shopbar .btn.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.shopbar .left { margin-left: auto; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+details.howto { color: var(--muted); font-size: 14px; margin: 4px 0 8px; }
+details.howto summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+@media (max-width: 640px) {
+  .trip { padding: 12px; border-radius: 12px; }
+  .trip-head h2 { font-size: 26px; }
+  .cat h3 { position: sticky; top: 112px; background: var(--surface); padding: 6px 0; z-index: 2; }
+  .item .nm { font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Івано-Франківськ · на двох · 30 листопада — 13 грудня</div>
+    <h1 id="site-title"></h1>
+    <p class="lede" id="site-lede"></p>
+  </header>
+  <nav class="tabs" aria-label="Розділи">
+    <a class="tab" href="#menu" data-view="menu">Меню</a>
+    <a class="tab" href="#recipes" data-view="recipes">Рецепти</a>
+    <a class="tab" href="#shop" data-view="shop">Закупка</a>
+  </nav>
+  <main>
+    <section id="view-menu"></section>
+    <section id="view-recipes" hidden>
+      <div class="filters" id="filters"></div>
+      <div class="recipes" id="recipe-list"></div>
+    </section>
+    <section id="view-shop" hidden></section>
+  </main>
+  <footer id="site-footer">Меню на двох. Він не їсть свіжих помідорів шматочками, капусти, броколі й листя салату, вона — болгарського перцю: таких страв тут немає.</footer>
+</div>
+<script>
+const SITE = "nashe";
+const CATS = [
+  "М'ясо і риба", "Молочне і яйця", "Сири", "Овочі і зелень", "Фрукти",
+  "Хліб", "Крупи, борошно, макарони", "Консерви, соуси, мед", "Заморожене", "Для випічки і десертів"
+];
+
+// unit: г | мл | шт | зубчик | пучок | стебло | скибка | пакетик
+// fresh: швидко псується — купуємо ближче до дня. meat: свіже м'ясо/риба (морозилка, якщо до страви > 2 днів)
+// pack: орієнтовна упаковка, щоб підказати, скільки брати
+const ITEMS = {
+  stegna:     { n: "Курячі стегна", c: 0, u: "г", meat: true },
+  forel:      { n: "Форель, ціла (або 2 філе)", c: 0, u: "г", meat: true },
+  pechinka:   { n: "Печінка куряча", c: 0, u: "г", meat: true },
+  oseledets:  { n: "Оселедець, філе (слабосолоне)", c: 0, u: "г" },
+  yalovychyna:{ n: "Яловичина для томління: гомілка з кісткою", c: 0, u: "г", meat: true },
+  koreyka:    { n: "Свиняча корейка (без кістки)", c: 0, u: "г", meat: true },
+  file:       { n: "Куряче філе (грудка)", c: 0, u: "г", meat: true },
+  svynyna:    { n: "Свинина, лопатка", c: 0, u: "г", meat: true },
+  losos:      { n: "Лосось, філе", c: 0, u: "г", meat: true },
+  farsh_yal:  { n: "Фарш яловичий", c: 0, u: "г", meat: true },
+  farsh_svyn: { n: "Фарш свинячий", c: 0, u: "г", meat: true },
+  farsh_tel:  { n: "Фарш з телятини", c: 0, u: "г", meat: true },
+  farsh_yag:  { n: "Фарш свинячо-яловичий (лазанья, тефтелі)", c: 0, u: "г", meat: true },
+  farsh_mix:  { n: "Фарш свино-яловичий", c: 0, u: "г", meat: true },
+  yal_kistka: { n: "Яловичина на кістці (для борщу)", c: 0, u: "г", meat: true },
+  reberca:    { n: "Свинячі реберця", c: 0, u: "г", meat: true },
+  shynka:     { n: "Шинка, нарізка", c: 0, u: "г" },
+  rulet:      { n: "Курячий рулет «Наша Ряба»", c: 0, u: "г" },
+  bekon:      { n: "Бекон, нарізка", c: 0, u: "г" },
+  losos_sol:  { n: "Лосось слабосолоний", c: 0, u: "г" },
+  salami:     { n: "Салямі або пепероні", c: 0, u: "г" },
+
+  yaytsya:    { n: "Яйця", c: 1, u: "шт", pack: 10, packName: "десяток" },
+  moloko:     { n: "Молоко 2,5%", c: 1, u: "мл", fresh: true, pack: 900, packName: "пляшка 900 мл" },
+  moloko_bl:  { n: "Молоко безлактозне", c: 1, u: "мл", pack: 1000, packName: "пляшка 1 л" },
+  kefir:      { n: "Кефір", c: 1, u: "мл", fresh: true, pack: 900, packName: "пляшка 900 мл" },
+  smetana:    { n: "Сметана 15–20%", c: 1, u: "г", fresh: true, pack: 350, packName: "стаканчик 350 г" },
+  vershky20:  { n: "Вершки 20%", c: 1, u: "мл", fresh: true, pack: 200, packName: "пачка 200 мл" },
+  vershky33:  { n: "Вершки 30–33%", c: 1, u: "мл", fresh: true, pack: 500, packName: "пачка 0,5 л" },
+  maslo:      { n: "Масло вершкове 82%", c: 1, u: "г", pack: 200, packName: "пачка 200 г" },
+  syr_kysl:   { n: "Сир кисломолочний 5–9%", c: 1, u: "г", fresh: true },
+  yogurt:     { n: "Йогурт грецький", c: 1, u: "г", fresh: true },
+  krem_syr:   { n: "Крем-сир", c: 1, u: "г" },
+  maskarpone: { n: "Маскарпоне", c: 1, u: "г", fresh: true, pack: 250, packName: "баночка 250 г" },
+
+  tverdyi:    { n: "Сир твердий (гауда або чеддер)", c: 2, u: "г" },
+  parmezan:   { n: "Твердий витриманий сир (Dziugas 12 міс. — дешевше за пармезан)", c: 2, u: "г" },
+  suluguni:   { n: "Сулугуні", c: 2, u: "г" },
+  mocarela_kh:{ n: "Моцарела для хачапурі", c: 2, u: "г" },
+  suluguni_kh:{ n: "Сулугуні для хачапурі", c: 2, u: "г" },
+  mocarela:   { n: "Моцарела", c: 2, u: "г" },
+  brynza:     { n: "Бринза", c: 2, u: "г" },
+  gorgonzola: { n: "Сир горгондзола, брі або камамбер — на вибір", c: 2, u: "г" },
+  cheddar:    { n: "Чедер білий і помаранчевий, скибками", c: 2, u: "г" },
+  kamamber:   { n: "Камамбер", c: 2, u: "г" },
+  syr_lazania:{ n: "Сир для лазаньї, тертий (моцарела або «Тенорa»)", c: 2, u: "г" },
+  dorblu:     { n: "Сир з блакитною пліснявою (дорблю)", c: 2, u: "г" },
+  rikotta:    { n: "Рікота", c: 2, u: "г", fresh: true, pack: 250, packName: "упаковка 250 г" },
+  feta:       { n: "Фета", c: 2, u: "г" },
+
+  kartoplia:  { n: "Картопля", c: 3, u: "г" },
+  tsybulia:   { n: "Цибуля: біла, червона й шалот — у різнобій", c: 3, u: "шт" },
+  tsyb_cherv: { n: "Цибуля червона", c: 3, u: "шт" },
+  morkva:     { n: "Морква", c: 3, u: "шт" },
+  chasnyk:    { n: "Часник", c: 3, u: "зубчик" },
+  buriak:     { n: "Буряк", c: 3, u: "шт" },
+  kapusta:    { n: "Капуста білокачанна", c: 3, u: "г" },
+  imbyr:      { n: "Імбир, корінь", c: 3, u: "г" },
+  garbuz:     { n: "Гарбуз (мускатний)", c: 3, u: "г" },
+  pomidory:   { n: "Помідори", c: 3, u: "шт", fresh: true },
+  cherry:     { n: "Помідори черрі", c: 3, u: "г", fresh: true },
+  ohirok:     { n: "Огірок", c: 3, u: "шт", fresh: true },
+  perets:     { n: "Перець болгарський", c: 3, u: "шт", fresh: true },
+  romen:      { n: "Салат ромен", c: 3, u: "шт", fresh: true },
+  brokoli:    { n: "Броколі", c: 3, u: "г", fresh: true },
+  bili_suhi:  { n: "Білі гриби сушені", c: 3, u: "г" },
+  pecheryci:  { n: "Печериці", c: 3, u: "г", fresh: true },
+  selera:     { n: "Селера стеблова (у нас є в морозилці)", c: 3, u: "стебло" },
+  avokado:    { n: "Авокадо (стиглі)", c: 3, u: "шт", fresh: true },
+  petrushka:  { n: "Петрушка", c: 3, u: "пучок", fresh: true },
+  rukola:     { n: "Рукола, упаковки по 125 г (для неї: до піци й крок-мадам; 1 упаковки вистачає на 2 рази)", c: 3, u: "упаковка", fresh: true },
+  salat_list: { n: "Листя салату або кейл (для неї, за бажанням)", c: 3, u: "пучок", fresh: true },
+  krip:       { n: "Кріп", c: 3, u: "пучок", fresh: true },
+  zel_tsyb:   { n: "Зелена цибуля", c: 3, u: "пучок", fresh: true },
+  limon:      { n: "Лимон", c: 3, u: "шт" },
+
+  grushi:     { n: "Груші (тверді, солодкі)", c: 4, u: "шт" },
+  apelsyn:    { n: "Апельсин (на цедру)", c: 4, u: "шт" },
+  yabluka:    { n: "Яблука кислуваті (семеренко)", c: 4, u: "шт" },
+  banany:     { n: "Банани", c: 4, u: "шт", fresh: true },
+
+  chiabata:   { n: "Чіабата", c: 5, u: "шт", fresh: true },
+  khlib:      { n: "Хліб для грінок (будь-який: батон, чіабата, житній)", c: 5, u: "шт", fresh: true },
+  briosh:     { n: "Хліб бріош", c: 5, u: "скибка", fresh: true },
+  tostovyi:   { n: "Хліб тостовий", c: 5, u: "скибка", fresh: true, pack: 16, packName: "упаковка ~16 скибок" },
+  zhytniy:    { n: "Хліб житній або цільнозерновий", c: 5, u: "шт", fresh: true },
+  baget:      { n: "Багет", c: 5, u: "шт", fresh: true },
+  bulochky:   { n: "Булочки для бургерів", c: 5, u: "шт", fresh: true },
+  pampushky:  { n: "Пампушки (готові)", c: 5, u: "шт", fresh: true },
+  tortyli:    { n: "Тортильї пшеничні, великі", c: 5, u: "шт", pack: 6, packName: "упаковка 6 шт" },
+
+  boroshno:   { n: "Борошно пшеничне", c: 6, u: "г", pack: 1000, packName: "пакет 1 кг" },
+  manka:      { n: "Манка", c: 6, u: "г", have: true },
+  grechka:    { n: "Гречка", c: 6, u: "г" },
+  rys:        { n: "Рис (вдома: 1 кг басматі — на плов, 800 г довгозернистого — до курки)", c: 6, u: "г", have: true },
+  bulgur:     { n: "Булгур", c: 6, u: "г", have: true },
+  vivsianka:  { n: "Вівсяні пластівці", c: 6, u: "г" },
+  lokshyna:   { n: "Локшина яєчна", c: 6, u: "г" },
+  grechka_z:  { n: "Гречка зелена", c: 6, u: "г" },
+  kukurudza_kr:{ n: "Кукурудзяна крупа дрібна (для баношу й поленти)", c: 6, u: "г" },
+  pasta:      { n: "Паста (тальятеле, пене або ріжки)", c: 6, u: "г" },
+  sukhari:    { n: "Панірувальні сухарі", c: 6, u: "г" },
+  spagetti:   { n: "Спагеті", c: 6, u: "г" },
+  talyatele:  { n: "Тальятеле", c: 6, u: "г" },
+  lazania:    { n: "Листи для лазаньї", c: 6, u: "г", have: true },
+  granola:    { n: "Гранола", c: 6, u: "г" },
+
+  pelati:     { n: "Томати у власному соку (пелаті)", c: 7, u: "г", pack: 400, packName: "банка 400 г" },
+  tom_pasta:  { n: "Томатна паста", c: 7, u: "г" },
+  kvasolia:   { n: "Квасоля червона консервована", c: 7, u: "г", pack: 400, packName: "банка 400 г" },
+  kukurudza:  { n: "Кукурудза консервована", c: 7, u: "г", pack: 340, packName: "банка 340 г" },
+  nut:        { n: "Нут консервований", c: 7, u: "г", pack: 400, packName: "банка 400 г" },
+  kokos:      { n: "Кокосове молоко", c: 7, u: "мл", pack: 400, packName: "банка 400 мл" },
+  soievyi:    { n: "Соєвий соус", c: 7, u: "мл", have: true },
+  worcester:  { n: "Вустерширський соус", c: 7, u: "мл" },
+  pyvo:       { n: "Темне пиво", c: 7, u: "мл", pack: 500, packName: "пляшка 0,5 л" },
+  girchytsia: { n: "Гірчиця (зерниста або столова)", c: 7, u: "г", have: true },
+  mayonez:    { n: "Майонез", c: 7, u: "г" },
+  varennia:   { n: "Варення або джем", c: 7, u: "г" },
+  med:        { n: "Мед", c: 7, u: "г", have: true },
+  ketchup_i:  { n: "Кетчуп", c: 7, u: "г" },
+  otset_fr:   { n: "Оцет рисовий", c: 7, u: "мл", have: true },
+  sous_barilla:{ n: "Соус Barilla томатний з рікотою", c: 7, u: "банка" },
+  ogirky_kv:  { n: "Огірки квашені або мариновані (соління)", c: 7, u: "г" },
+  trufel:     { n: "Трюфельний соус", c: 7, u: "мл", have: true },
+  ogirky_mar: { n: "Огірочки мариновані", c: 7, u: "г" },
+
+  krevetky:   { n: "Креветки очищені (заморожені)", c: 8, u: "г", have: true },
+  lohyna:     { n: "Лохина (свіжа або заморожена)", c: 8, u: "г" },
+  slyvy:      { n: "Сливи без кісточки (заморожені або свіжі)", c: 8, u: "г" },
+  filo:       { n: "Тісто філо", c: 8, u: "лист" },
+  tart_p:     { n: "Тарт полуничний Metro Chef, 900 г (готовий, заморожений)", c: 8, u: "тарт" },
+  vyshni:     { n: "Вишні заморожені, без кісточок", c: 8, u: "г" },
+  yagody:     { n: "Ягідний мікс заморожений", c: 8, u: "г" },
+  goroshok:   { n: "Зелений горошок заморожений", c: 8, u: "г" },
+  shpynat:    { n: "Шпинат заморожений", c: 8, u: "г" },
+  tiramisu_g: { n: "Тірамісу готове (Metro)", c: 8, u: "шт", fresh: true },
+  morozyvo:   { n: "Морозиво пломбір", c: 8, u: "г" },
+
+  tsukor:     { n: "Цукор", c: 9, u: "г", pack: 1000, packName: "пакет 1 кг" },
+  prypr_plov: { n: "Приправа для плову (готова суміш)", c: 9, u: "пакетик" },
+  barbaris_i: { n: "Барбарис сушений", c: 9, u: "г" },
+  vanilin:    { n: "Ванілін або ванільний цукор", c: 9, u: "пакетик" },
+  krokhmal:   { n: "Крохмаль", c: 9, u: "г", have: true },
+  mak:        { n: "Мак", c: 9, u: "г", have: true },
+  shokolad:   { n: "Шоколад чорний 70%", c: 9, u: "г", pack: 100, packName: "плитка 100 г" },
+  kakao:      { n: "Какао-порошок", c: 9, u: "г" },
+  pudra:      { n: "Цукрова пудра", c: 9, u: "г" },
+  zhelatyn:   { n: "Желатин", c: 9, u: "г" },
+  drizhdzhi:  { n: "Дріжджі сухі", c: 9, u: "пакетик" },
+  zgushchenka:{ n: "Згущене молоко", c: 9, u: "г", pack: 370, packName: "банка 370 г" },
+  vafli:      { n: "Вафельні коржі", c: 9, u: "шт", pack: 6, packName: "упаковка 6 шт" },
+  nasinnia:   { n: "Насіння соняшника очищене", c: 9, u: "г" },
+  varene:     { n: "Згущене молоко варене", c: 9, u: "г", have: true },
+  pechyvo:    { n: "Пісочне печиво", c: 9, u: "г" },
+  savoiardi:  { n: "Печиво савоярді", c: 9, u: "г", pack: 200, packName: "пачка 200 г" },
+  gorikhy_lis:{ n: "Горіхи лісові (фундук) — 100 г на ринку, у Metro лише 500 г за 849 грн", c: 9, u: "г" },
+  gorikhy:    { n: "Волоські горіхи — 100 г на ринку (дешевше, ніж у Metro)", c: 9, u: "г" },
+  rodzynky:   { n: "Родзинки", c: 9, u: "г" },
+};
+
+// Що зазвичай вже є вдома. На закупку — тільки "перевір".
+const PANTRY = {
+  sil: "сіль", perets_ch: "перець чорний", oliya: "олія соняшникова", oliya_ol: "олія оливкова",
+  soda: "сода", rozpush: "розпушувач", koryca: "кориця", paprika: "паприка копчена",
+  zira: "зіра (кумин)", oregano: "орегано", rozmaryn: "розмарин сушений", muskat: "мускатний горіх",
+  kari: "карі (порошок)", bulyon: "курячий бульйон (кубик або свій)", rom: "ром, бренді або коньяк", chasnyk_sush: "часник сушений", lavr: "лавровий лист", kunzhut: "кунжут", chili: "пластівці чилі",
+  ketchup: "кетчуп", kava: "кава (для тірамісу)", kava_zaklad: "кава (взяти в закладі)", spetsii_kopch: "твої копчені спеції для пастушого пирога",
+  otset: "оцет 9% або сік лимона", voda: "вода", barbaris: "барбарис і куркума для плову", chebrets: "чебрець сушений", kakao_p: "какао-порошок", kari: "карі (порошок)", bulyon: "курячий бульйон (кубик або свій)", rom: "ром, бренді або коньяк", chasnyk_sush: "часник сушений", chebrets2: "чебрець", koriandr: "коріандр мелений", ketchup: "кетчуп",
+};
+
+const KINDS = { breakfast: "Сніданок", main: "Основна страва", lunch: "Обід", dessert: "Десерт" };
+
+// from: страва закладу, яка надихнула рецепт. i: [ключ, кількість для закупки, як показати, підпис замість назви]
+const PLACES = {
+  milkbar: { name: "Milk Bar", who: "Анна Козаченко", url: "https://milkbarshotarustaveli.choiceqr.com/menu/section:osnovne-menyu-537" },
+  publicist: { name: "Публіцист", who: "Олександр Якутов", url: "https://publicist.choiceqr.com/menu/section:snidanki" },
+  kanapa: { name: "Канапа", who: "Gastro Family", url: "https://kanapa.choiceqr.com/menu/section:yizha-559" },
+  barykada: { name: "Остання Барикада", who: "Gastro Family, шеф Ірина Золота", url: "https://ostannyabarykada.choiceqr.com/menu/section:yizha" },
+  sho: { name: "SHO", who: "", url: "https://sho.choiceqr.com/menu/section:snidanki" },
+  remi: { name: "REMI cafe", who: "вул. Павла Скоропадського, 11/61, біля парку Шевченка", url: "https://remi.choiceqr.com/menu/section:all-day-breakfast" },
+  delikacia: { name: "Делікація", who: "Івано-Франківськ, вул. Незалежності, 20", url: "https://delikacia.choiceqr.com/menu/section:snidanki-ciliy-den" },
+  nai: { name: "Володимир Ярославський", who: "власний рецепт шефа, УП.Життя", url: "https://life.pravda.com.ua/society/yak-prigotuvati-linivi-vareniki-z-sirom-recept-shvidkogo-i-korisnogo-snidanku-315745/" },
+};
+
+const RECIPES = [
+  // ════ Спільні для обох меню ════
+  { id: "syrnyky", t: "Сирники «Три молока»", k: "breakfast", time: "45 хв, з них 15 хв активно", serves: 2,
+    from: { place: "milkbar", dish: "Сирники «Три молока»", what: "соус з вершків, згущеного й вареного згущеного молока, горіхова крихта" },
+    hook: "Запечені в духовці сирники в солодкому молочному просоченні, зверху збиті вершки й горіхова крихта.",
+    i: ["#Сирники", ["syr_kysl", 400, "400 г"], ["yaytsya", 1, "1 шт"], ["boroshno", 70, "40 г у тісто + 30 г обваляти"], ["maslo", 15, "15 г змастити"],
+        ["tsukor", 30, "2 ст. л."], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"],
+        "#Соус «три молока»", ["zgushchenka", 100, "100 г"], ["moloko", 60, "60 мл"], ["vershky33", 60, "60 мл"],
+        "#Зверху", ["vershky33", 100, "100 мл, збити"], ["gorikhy", 30, "30 г"], ["koryca", 0, "щіпка"]],
+    s: ["Віджми сир, якщо він вологий. Змішай з яйцем, цукром, ваніліном, сіллю й 40 г борошна. Дай 10 хв постояти.",
+        "Розігрій духовку до 180 °C. Мокрими руками зліпи 8 шайб, обваляй у борошні й виклади на деко з пергаментом.",
+        "Змасти зверху розтопленим маслом і запікай 20–25 хв до золотистого верху. Олії не треба.",
+        "Збий згущене молоко, молоко й 60 мл вершків — це соус.",
+        "Горіхи підсмаж на сухій сковороді й порубай у крихту.",
+        "Збий 100 мл холодних вершків до м'яких піків.",
+        "Виклади гарячі сирники в глибоку тарілку, залий соусом, дай 5 хв просочитися. Зверху вершки, горіхова крихта й кориця."] },
+
+  { id: "chiznyky", own: true, t: "Запечені чізники з кремом «пломбір» і вишнею", k: "breakfast", time: "35 хв", serves: 2,
+    hook: "Твої запечені чізники з ролика, а зверху холодний крем «пломбір» і гарячі вишні, що лишились від лінивих вареників.",
+    i: ["#Тісто — твій рецепт", ["syr_kysl", 180, "180 г (1 пачка) — на двох якраз"], ["yaytsya", 1, "1 шт"], ["manka", 10, "1 ст. л."],
+        ["tsukor", 15, "1 ст. л."], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"], ["boroshno", 30, "для формування, на око"],
+        "#Крем «пломбір» (готуємо 1.12 одразу на два сніданки — сьогодні беремо другу половину)", ["maskarpone", 0, "125 г маскарпоне (половина від 250 г)"], ["vershky33", 0, "100 мл вершків 33% (половина від 200 мл)"], ["zgushchenka", 0, "2,5 ст. л. згущеного молока (половина від 5)"], ["vanilin", 0, "дрібка ваніліну"],
+        "#Вишні (так само з 1.12, друга половина)", ["vyshni", 0, "150 г вишень (половина від 300 г)"], ["tsukor", 0, "2 ст. л. цукру (половина від 4)"]],
+    s: ["Розбий яйце в миску, додай сир, манку, цукор, дрібку ваніліну й солі та перемішай до однорідної маси.",
+        "Притруси стільницю борошном і викладай тісто ложкою. Кожну порцію обкачай у борошні, накрий чашкою, прокрути, щоб вийшов рівний кружок, і злегка притисни.",
+        "Розклади чізники на деко з пергаментом і запікай при 180 °C 20–25 хвилин, до золотавого верху.",
+        "Крем «пломбір» (зроблений 1.12 і стоїть у банці в холодильнику): холодні маскарпоне, вершки, згущене молоко й ванілін збили міксером до густого гладкого крему. Перед подачею просто перемішай ложкою.",
+        "Вишні (теж з 1.12): вишні з цукром прогріли в сотейнику 5 хв до сиропу. Зараз прогрій їх ще раз 2–3 хв.",
+        "Виклади чізники, зверху ложку холодного крему «пломбір» і гарячі вишні."] },
+
+  { id: "terchanyky", t: "Терчаники з печерицями у вершках", k: "main", time: "40 хв", serves: 2,
+    from: { place: "kanapa", dish: "Терчаники з картоплі зі смаженими грибами", what: "хрумкі терчаники, гливи, тушковані у вершках" },
+    hook: "Хрусткі картопляні терчаники й гриби, тушковані у вершках з часником.",
+    i: [["kartoplia", 800, "800 г"], ["tsybulia", 1, "1 шт"], ["yaytsya", 1, "1 шт"], ["boroshno", 30, "2 ст. л."],
+        ["oliya", 0, "для смаження"], ["sil", 0, "за смаком"],
+        "#Гриби", ["pecheryci", 300, "300 г"], ["vershky33", 150, "150 мл"], ["chasnyk", 1, "1 зубчик"], ["maslo", 15, "15 г"]],
+    s: ["Натри картоплю й цибулю на дрібній тертці, злегка відтисни сік.",
+        "Додай яйце, борошно й сіль, перемішай.",
+        "Смаж на розігрітій олії ложкою, по 3–4 хв з кожного боку до хрусткої скоринки.",
+        "Гриби наріж пластинами й обсмаж на маслі до золотистого кольору, додай часник.",
+        "Влий вершки, посоли й поперчи, протуши 3–4 хв до густоти.",
+        "Виклади терчаники стопкою, полий грибами у вершках, посип зеленою цибулею."] },
+
+  { id: "sup", t: "Курячий навар з домашньою локшиною", k: "main", time: "1 год 20 хв, з них 25 хв активно", serves: 6,
+    from: { place: "kanapa", dish: "Навар з півня з домашньою локшиною та яйцем", what: "схожий бульйон є і в «Публіцисті», і в Milk Bar" },
+    hook: "Прозорий золотий бульйон, власноруч розкатана локшина й половинка яйця в кожній тарілці.",
+    i: [["stegna", 900, "900 г (на кістці)"], ["morkva", 2, "2 шт"], ["tsybulia", 1, "1 шт"], ["lavr", 0, "2 листи"],
+        ["perets_ch", 0, "5 горошин"], ["sil", 0, "за смаком"],
+        "#Локшина", ["boroshno", 150, "150 г + на підсипку"], ["yaytsya", 1, "1 шт"], ["voda", 0, "2 ст. л."],
+        "#Подача", ["yaytsya", 3, "3 шт, зварити"]],
+    s: ["Залий курку 3 л холодної води, доведи до кипіння, зніми піну. Додай цілу цибулю, одну моркву, лавровий лист і перець, вари на малому вогні 1 год.",
+        "Локшина: заміси крутe тісто з борошна, яйця, 2 ст. л. води й дрібки солі, дай 20 хв відпочити під мискою.",
+        "Розкатай дуже тонко, підсуш 10 хв, згорни рулетом і наріж тонкими смужками.",
+        "Вийми курку, зніми м'ясо з кісток. Цибулю викинь, бульйон процідь.",
+        "Додай у бульйон другу моркву кружальцями, м'ясо й локшину, вари 4–5 хв. Посоли.",
+        "Подавай з половинкою вареного яйця й зеленою цибулею."],
+    tip: "Локшину можна зробити подвійну й підсушити: зберігається тиждень у банці." },
+
+  { id: "lasagna", own: true, dictated: true, t: "Лазанья", k: "main", time: "≈ 1 год 30 хв", serves: 6,
+    hook: "Твій рецепт: фарш з яловичини та ягнятини, обсмажений до хрусткої скоринки, бешамель з мускатним горіхом і пів кіло сиру.",
+    i: ["#Соус бешамель", ["moloko", 400, "400 мл"], ["boroshno", 40, "40 г (≈ 2,5 ст. л.)"], ["maslo", 40, "40 г"], ["muskat", 0, "за смаком"],
+        ["parmezan", 30, "за бажанням, тертий"], ["sil", 0, "за смаком"],
+        "#М'ясна начинка", ["farsh_yag", 650, "650 г свинячо-яловичого фаршу"], ["tsybulia", 1, "1 шт"], ["morkva", 1, "1 шт"], ["chasnyk", 1, "1 шт"],
+        ["chili", 0, "пластівці чилі за смаком"], ["sil", 0, "за смаком"], ["tsukor", 5, "за смаком"], ["pelati", 800, "2 банки по 400 г"], ["selera", 1, "1 стебло"],
+        "#Збирання", ["lazania", 200, "пласти лазаньї (≈ 200 г)"], ["syr_lazania", 400, "≈ 400 г тертого"], ["parmezan", 40, "натерти на готову лазанью"]],
+    s: ["Бешамель: розтопи на пательні вершкове масло, додай борошно й обсмаж. Влий тепле молоко, посоли, додай мускатний горіх і швидко перемішуй на вогні, поки соус не стане густим.",
+        "За бажанням додай тертий пармезан, зніми з вогню й відстав.",
+        "Начинка: смаж фарш партіями, щоб утворилася хрустка скоринка й витопився жир. Відстав.",
+        "Наріж дрібним кубиком цибулю, селеру, моркву й часник, обсмаж.",
+        "Об'єднай з фаршем, залий томатами, додай спеції (чилі, сіль, цукор) і тушкуй 15–20 хв.",
+        "Збирання: на дно форми — бешамель, пласти лазаньї, сир, м'ясний соус, і так по черзі, поки не збереться вся страва.",
+        "Постав у розігріту до 180 °C духовку на 40 хв, до хрусткої скоринки.",
+        "На готову лазанью натри пармезан."] },
+
+  // ════ Наше меню ════
+  { id: "tefteli_bulgur", own: true, t: "Тефтелі з булгуром", k: "main", time: "1 год", serves: 4,
+    hook: "Твій рецепт від polli_cooking: тефтелі з фаршу й булгуру з засмажкою, запечені в соусі з томатів пелаті й сметани з копченою паприкою.",
+    i: [["farsh_yag", 500, "500 г фаршу (беремо той самий, що на лазанью)"], ["morkva", 1, "1 шт"], ["tsybulia", 1, "1 шт"], ["bulgur", 100, "100 г сирого булгуру"],
+        "#Заливка", ["pelati", 200, "півбанки пелаті (200 г), розім'яти або збити блендером — замість кетчупу; другу половину заморозь — вона піде на наступні тефтелі"], ["tsukor", 0, "½ ч. л. цукру"], ["smetana", 100, "100 г"], ["voda", 0, "50 мл води, якщо загусне"],
+        ["paprika", 0, "копчена паприка"], ["perets_ch", 0, "чорний перець"], ["sil", 0, "сіль"],
+        "#Гарнір на вибір", ["pasta", 150, "150 г макаронів (сухих) — найкращий варіант (або запечена картопля, пюре, гречка)"]],
+    s: ["Промиваємо та відварюємо булгур, цибулю обсмажуємо з морквою.",
+        "Поєднуємо фарш, булгур, засмажку, чорний перець та сіль.",
+        "Вологими ручками формуємо тефтелі та викладаємо в форму для запікання.",
+        "Для заливки поєднуємо розім'яті пелаті, цукор, сметану та спеції (воду — лише якщо заливка дуже густа), заливаємо сумішшю тефтелі.",
+        "Відправляємо в розігріту до 180 градусів духовку на 40–45 хвилин: з пелаті соусу треба трохи довше, щоб загус.",
+        "Гарнір на вибір: макарошки (найкращий варіант), запечена картопля, пюре або гречка — що захочеться того дня."],
+    note: "Рецепт polli_cooking зі скриншота; єдина зміна — пелаті замість кетчупу. Фарш — свино-яловичий." },
+
+  { id: "granola", own: true, t: "Гранола Ярославського з бананом і горіхами (без сухофруктів)", k: "breakfast", time: "40 хв, одна банка на 2 тижні", serves: 8,
+    hook: "Вівсянка з цедрою апельсина, горіхами й бананом, що підсихає в духовці до хрусту. Заливаєш безлактозним молоком — і сніданок або перекус готовий. Одна банка — 6–8 порцій.",
+    i: [["vivsianka", 320, "320 г вівсянки"], ["med", 100, "100 г меду (пропорційно вийшло б 80 г — беремо трошки більше, як ти хотіла)"], ["banany", 2, "2 банани, тонкими скибочками"], ["apelsyn", 1, "½ апельсина: цедра + трішки соку"],
+        ["gorikhy", 60, "60 г волоських горіхів"], ["gorikhy_lis", 60, "60 г лісових горіхів"], ["oliya_ol", 0, "трохи оливкової олії, як у відео"], ["sil", 0, "щіпка"],
+        "#Подача", ["moloko_bl", 1500, "безлактозне молоко — ≈ 200 мл на порцію"]],
+    s: ["Окремо змішай трішки соку з половини апельсина, мед і цедру.",
+        "Додай до цієї суміші вівсянку й добре все вимішай, щоб кожен пластівець був солодкий.",
+        "Додай волоські й лісові горіхи та тонкі скибочки свіжого банана, трохи оливкової олії й щіпку солі, перемішай.",
+        "Виклади на деко тонким шаром і запікай при 160–170 °C 25–35 хв до золотистого кольору, двічі перемішавши.",
+        "Остуди просто на деку — гранола затвердіє й стане хрусткою. Пересип у банку з кришкою.",
+        "Подавай, заливши безлактозним молоком."],
+    note: "Склад і кроки — з відео Володимира Ярославського; його кількості (400 г вівсянки, 100 г меду, по 75 г горіхів) зменшені до 6–8 порцій. Сухофрукти, які він додає в кінці, прибрані, як ти просила. Можна додати кокосову стружку, якщо захочеться. У сухій банці гранола стоїть два тижні — правило трьох днів на неї не діє." },
+
+  { id: "kroke", t: "Крок-мадам (рецепт Міші Кацуріна)", k: "breakfast", time: "40 хв", serves: 2, own: true,
+    hook: "Бріош у дуже сирному бешамелі, з курячим рулетом і гірчицею, обсмажений у яєчній ванні й запечений, зверху жовток.",
+    i: [["briosh", 4, "хліб бріош"], ["yaytsya", 3, "3 шт"], ["moloko", 300, "300 мл"], ["boroshno", 15, "1 ст. л."], ["maslo", 30, "30 г + для смаження"],
+        ["muskat", 0, "за смаком"], ["sil", 0, "сіль"], ["cheddar", 100, "100 г чедеру, білого й помаранчевого"], ["rulet", 80, "80 г (4 тонкі скибки) — улюблена шинка, у нас курячий рулет"],
+        ["girchytsia", 10, "гірчиця французька в зернах"]],
+    s: ["Почнемо з дуже сирного соусу бешамель! На гарячій пательні розтопили вершкове масло, додали борошно, тепле молоко, сіль, натерли мускатний горіх та ретельно перемішали. Варимо до кремової консистенції. Вимикаємо плиту. Насипаємо багато тертого сиру та знову перемішуємо, щоб бешамель став однорідним і тягучим.",
+        "Два шматочки хліба змащуємо цим соусом з обох сторін, посередині викладаємо слайси сиру, шинки та трохи французької гірчиці.",
+        "Наступний крок. Збиваємо виделкою два яйця з молоком та сіллю. Беремо наш королівський бутерброд і старанно купаємо його з усіх боків в молочно-яєчній ванні. Потім викладаємо на розігріту пательню з вершковим маслом і смажимо до золотавої скоринки.",
+        "Переміщаємо в попередньо розігріту духовку на 10 хвилин при середній температурі в 170–180 градусів.",
+        "Смажений та запечений крок перекладаємо на тарілку. Зверху щедро поливаємо сирним бешамелем. Прикрашаємо яєчним жовтком."],
+    note: "Рецепт Міші Кацуріна зі скриншота. Шинка замінена на курячий рулет, як ти просила. " },
+
+  { id: "omlet", t: "Омлет з курячим рулетом і моцарелою", k: "breakfast", time: "15 хв", serves: 2,
+    hook: "Ніжний вершковий омлет, складений навпіл над курячим рулетом і сиром, що тягнеться.",
+    i: [["yaytsya", 5, "5 шт"], ["moloko", 60, "60 мл"], ["rulet", 100, "100 г"], ["mocarela", 60, "60 г"],
+        ["maslo", 20, "20 г"], ["sil", 0, "за смаком"], ["khlib", 0.5, "2 скибки"]],
+    s: ["Наріж курячий рулет смужками й злегка підсмаж на половині масла, переклади на тарілку.",
+        "Збий яйця з молоком і дрібкою солі виделкою, без піни.",
+        "На решті масла на середньому вогні вилий яйця. Підтягуй краї до центру лопаткою, поки верх ще вологий.",
+        "На половину виклади рулет і натерту моцарелу, склади омлет навпіл, ще 30 с під кришкою.",
+        "Посип зеленою цибулею, подавай з підсмаженим хлібом."] },
+
+  { id: "linivi_krem", t: "Ліниві вареники з вершковим кремом «пломбір» і вишнею", k: "breakfast", time: "35 хв (ліпимо одразу на 2 сніданки)", serves: 4,
+    hook: "Ніжні ліниві з холодним кремом, що смакує як пломбір, і гарячими вишнями. Тісто ліпимо одразу подвійне: одну порцію варимо, другу — в морозилку на 6.12.",
+    i: ["#Тісто — одразу на 2 сніданки", ["syr_kysl", 600, "600 г (300 г на сніданок)"], ["yaytsya", 2, "2 шт"], ["boroshno", 180, "150 г + на підсипку"], ["tsukor", 30, "2 ст. л."], ["sil", 0, "дрібка"],
+        "#Крем «пломбір» — на 2 сніданки (ліниві 1.12 + чізники 2.12)", ["maskarpone", 250, "250 г маскарпоне, холодного"], ["vershky33", 200, "200 мл вершків 33%, холодних"], ["zgushchenka", 100, "5 ст. л. згущеного молока"], ["vanilin", 1, "дрібка"],
+        "#Вишні — так само на 2 сніданки", ["vyshni", 300, "300 г"], ["tsukor", 50, "4 ст. л."], ["maslo", 20, "20 г для вареників"]],
+    s: ["Розімни сир з яйцями, цукром і сіллю, всип 150 г борошна й заміси м'яке тісто.",
+        "Скачай ковбаски товщиною з палець і наріж шматочками по 2 см.",
+        "Половину розклади на дошці, присипаній борошном, в один шар, заморозь 2 год і пересип у пакет — це ліниві на 6.12.",
+        "Крем: збий холодні маскарпоне, вершки, згущене молоко й ванілін міксером до густого гладкого крему — недовго, щоб не перезбити. Половину відклади в банку — на чізники. Тримай у холодильнику.",
+        "Вишні з цукром прогрій у сотейнику 5 хв до сиропу. Половину відклади — на чізники.",
+        "Вари вареники 2–3 хв після того, як спливуть. Змасти маслом.",
+        "Виклади вареники, зверху ложку холодного крему й гарячі вишні."],
+    tip: "6.12 ліпити нічого не треба: вареники з морозилки, а до них крем «три молока» — це окремий рецепт." },
+
+  { id: "linivi_3m", t: "Ліниві вареники з кремом «три молока»", k: "breakfast", time: "15 хв", serves: 2,
+    hook: "Ті самі ліниві з морозилки, але з кремом «три молока» — і без вишні. Крем робимо на два сніданки: решта піде до чізників 8.12.",
+    i: ["#Ліниві вареники (зліплені 1.12 і заморожені — це друга половина того тіста)", ["syr_kysl", 0, "300 г кисломолочного сиру"], ["yaytsya", 0, "1 яйце"], ["boroshno", 0, "75 г борошна + на підсипку"], ["tsukor", 0, "1 ст. л. цукру"], ["sil", 0, "дрібка солі"],
+        "#Крем «три молока» — на 2 сніданки (ліниві 6.12 + чізники 8.12)", ["zgushchenka", 100, "100 г згущеного молока"], ["varene", 80, "80 г вареного згущеного"],
+        ["vershky33", 160, "160 мл вершків"], ["moloko", 80, "80 мл молока"], ["maskarpone", 125, "125 г маскарпоне"], ["maslo", 20, "20 г для вареників"]],
+    s: ["Вареники вже готові в морозилці. Як їх робили 1.12: сир розім'яли з яйцем, цукром і сіллю, всипали борошно, замісили м'яке тісто, скачали ковбаски завтовшки з палець, нарізали по 2 см і заморозили на дошці, присипаній борошном.",
+        "Крем: прогрій вершки з молоком (не кип'яти), розмішай у них звичайне й варене згущене молоко, а потім вмішай вінчиком маскарпоне до гладкості. Половину відклади в банку в холодильник — на чізники 8.12.",
+        "Вари вареники з морозилки, не розморожуючи, 4–5 хв після того, як спливуть. Змасти маслом.",
+        "Полий кремом «три молока»."] },
+
+  { id: "chiznyky_3m", t: "Запечені чізники з кремом «три молока»", k: "breakfast", time: "40 хв", serves: 2,
+    hook: "Твої запечені чізники, але з кремом «три молока», що лишився від лінивих 6.12. Без маку й без вишні.",
+    i: ["#Чізники — тісто як у твоєму рецепті", ["syr_kysl", 180, "180 г (1 пачка) — на двох якраз"], ["yaytsya", 1, "1 шт"], ["manka", 10, "1 ст. л."],
+        ["tsukor", 15, "1 ст. л."], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"], ["boroshno", 30, "для формування, на око"],
+        "#Крем «три молока» (готуємо 6.12 одразу на два сніданки — сьогодні беремо другу половину)", ["zgushchenka", 0, "50 г згущеного молока (половина від 100 г)"], ["varene", 0, "40 г вареного згущеного (половина від 80 г)"], ["vershky33", 0, "80 мл вершків (половина від 160 мл)"], ["moloko", 0, "40 мл молока (половина від 80 мл)"], ["maskarpone", 0, "60 г маскарпоне (половина від 125 г)"]],
+    s: ["Розбий яйце в миску, додай сир, манку, цукор, дрібку ваніліну й солі та перемішай до однорідної маси.",
+        "Притруси стільницю борошном і викладай тісто ложкою. Кожну порцію обкачай у борошні, накрий чашкою, прокрути, щоб вийшов рівний кружок, і злегка притисни.",
+        "Розклади чізники на деко з пергаментом і запікай при 180 °C 20–25 хвилин, до золотавого верху.",
+        "Крем «три молока» (зроблений 6.12 і стоїть у банці в холодильнику): вершки з молоком прогріли, розмішали в них звичайне й варене згущене молоко й вмішали маскарпоне до гладкості.",
+        "Прогрій крем 1–2 хв на слабкому вогні, помішуючи, і полий гарячі чізники."] },
+
+  { id: "khachapuri", t: "Хачапурі на сковорідці (тісто на кефірі)", k: "breakfast", time: "50 хв", serves: 4, own: true,
+    hook: "Твій рецепт: м'яке тісто на кефірі й щедра начинка з сулугуні, моцарели та яєць. Виходить 8–9 штук.",
+    i: ["#Тісто (на 8–9 штук)", ["kefir", 360, "360 г (2,5%)"], ["sil", 0, "5 г"], ["boroshno", 580, "550–600 г"], ["rozpush", 0, "8 г розпушувача або соди"],
+        "#Начинка", ["suluguni_kh", 500, "2 пачки"], ["mocarela_kh", 500, "2 пачки"], ["yaytsya", 3, "3 шт"]],
+    s: ["Змішай кефір із сіллю й розпушувачем (або содою), поступово всип борошно й заміси м'яке тісто.",
+        "Начинка: натри сулугуні й моцарелу, додай 3 яйця й перемішай.",
+        "Розділи тісто на 8–10 частин і трохи розкатай кожну.",
+        "Виклади начинку в центр, заліпи краї й розкатай ще більше, щоб вийшов рівний кружок.",
+        "Обсмаж на сковорідці з обох боків до готовності."],
+    tip: "З цієї порції (8–9 шт) виходить на три сніданки: з'їж 4.12, решту одразу заморозь, а 9.12 і 12.12 розігрій на сухій сковорідці під кришкою." },
+
+  { id: "pashtet", prepDayBefore: true, own: true, dictated: true, t: "Печінковий паштет з соковитою грушею на грінках", k: "breakfast", time: "1 год + охолодити", serves: 6,
+    hook: "Твій рецепт: печінка з морквою й цибулею, запечені у вершковому маслі, перебиті в ніжний паштет. На грінці зі скибочками соковитої груші.",
+    i: [["pechinka", 500, "1 пачка «Наша Ряба» (~500 г)"], ["maslo", 200, "1 пачка"], ["morkva", 2, "2 великі"], ["tsybulia", 2, "2 великі"],
+        ["tsukor", 10, "за смаком"], ["sil", 0, "за смаком"],
+        "#Подача", ["khlib", 1, "будь-який"], ["grushi", 2, "соковита солодка, по одній на кожну подачу"]],
+    s: ["Виклади печінку у великий противень.",
+        "Наріж великими кубиками цибулю й моркву й додай до печінки.",
+        "Зверху розклади кубики масла, щоб вони розтанули.",
+        "Запікай, поки печінка й овочі в маслі не стануть м'якими й готовими (орієнтовно 35–40 хв при 180 °C).",
+        "Перебий усе блендером, додай цукор і сіль за смаком.",
+        "Відправ у холодильник, щоб паштет охолонув.",
+        "Подача: обсмаж хліб, намаж паштет і виклади зверху скибочки свіжої соковитої груші."],
+    tip: "Паштет у меню на дві подачі: сніданок 3.12 і закуска до вечері 5.12 — доїдаємо за 3 дні. Якщо лишиться більше, розклади по судочках і заморозь." },
+
+  { id: "kurka_ks", own: true, t: "Курка в кисло-солодкому соусі з рисом і битими огірками", k: "main", time: "45 хв", serves: 4,
+    hook: "Твій рецепт: курка й соус — від Каріни Костенко, рис і биті огірки — як у відео Крістіни Брзак.",
+    i: ["#Курка (на 2 прийоми: вечеря й обід)", ["file", 500, "500 г філе (≈1 велика грудка)"], ["yaytsya", 1, "1 яйце"],
+        ["sil", 0, "сіль"], ["perets_ch", 0, "перець"], ["chasnyk_sush", 0, "часник сушений"], ["soievyi", 20, "1 ст. л. з гіркою соєвого соусу"],
+        ["krokhmal", 60, "4 ст. л. крохмалю, картопляного або кукурудзяного"], ["oliya", 0, "олія для смаження"],
+        "#Соус", ["pelati", 400, "1 банка пелаті (400 г), збити блендером — замість кетчупу"], ["voda", 0, "50–100 мл води, лише якщо загусне"], ["tsukor", 60, "4 ст. л. цукру (пелаті кисліші за кетчуп — додай ще, якщо кислить)"],
+        ["otset_fr", 45, "3 ст. л. рисового оцту"],
+        "#Рис (як у відео Крістіни Брзак)", ["rys", 150, "150 г довгозернистого рису (сухого)"], ["kunzhut", 0, "кунжут для подачі"],
+        "#Биті огірки (як у відео Крістіни Брзак)", ["ohirok", 2, "2 огірки"], ["chasnyk", 2, "2 зубчики"], ["soievyi", 15, "1 ст. л."], ["chili", 0, "трохи чилі"]],
+    s: ["Наріж курку шматочками, додай яйце (або білок), сіль, перець, сушений часник і соєвий соус, перемішай. Всип крохмаль і перемішай, щоб кожен шматочок був у клярі.",
+        "Обсмаж курку на олії до золотистої скоринки (без фритюру — на сковороді, як у Каріни).",
+        "Соус: збий пелаті блендером до гладкості, додай цукор і оцет. Уварюй на середньому вогні 10–15 хв, помішуючи, поки соус не загусне й не стане глянцевим. Спробуй: має бути і солодко, і кисло — додай ще ложку цукру, якщо кислить.",
+        "Переклади курку в соус і перемішай, щоб кожен шматочок вкрився.",
+        "Рис: промий довгозернистий рис до прозорої води й звари.",
+        "Биті огірки: розбий огірки плоскою стороною ножа, наріж шматками, змішай з тертим часником, соєвим соусом і дрібкою чилі.",
+        "Подавай курку на рисі з кунжутом, поруч — огірки."],
+    note: "Курка й соус — зі скриншота Каріни Костенко (кількості під 2 прийоми удвох: ≈ 750 г готової страви на прийом — тобі ~350 г, Васі ~400 г); у соусі пелаті замість кетчупу, тому більше цукру й соус уварюємо. Рис і биті огірки — за відео Крістіни Брзак, кількостей там немає, тому вони на око." },
+
+  { id: "plov", t: "Плов зі свининою", k: "main", time: "1 год 40 хв, з них 30 хв активно", serves: 6,
+    hook: "Розсипчастий басматі, просочений жиром і соком м'яса, з солодкою морквою, барбарисом і цілими головками часнику.",
+    i: [["svynyna", 800, "800 г (лопатка або ошийок)"], ["rys", 400, "400 г басматі"], ["morkva", 3, "3 шт (~450 г)"], ["tsybulia", 2, "2 шт"],
+        ["chasnyk", 20, "2 цілі головки"], ["oliya", 0, "100 мл"], ["prypr_plov", 1, "2 ст. л. готової суміші"], 
+        ["sil", 0, "2 ч. л."]],
+    s: ["Промий рис кілька разів до прозорої води й замочи в теплій підсоленій воді на 30 хв.",
+        "Свинину наріж кубиками по 3 см, моркву — довгою соломкою, цибулю — півкільцями.",
+        "У казані розжар олію, обсмаж м'ясо до рум'яної скоринки, додай цибулю, через 5 хв — моркву. Не мішай 3 хв, потім перемішай.",
+        "Всип приправу для плову, барбарис і сіль, влий окропу на 1–2 см над морквою. Тушкуй 30 хв — це зірвак.",
+        "Злий воду з рису й рівно виклади його зверху, не мішаючи. Залий окропом на 1,5 см вище рису.",
+        "Вари на сильному вогні, поки вода не вбереться. Встроми в рис цілий часник, зроби паличкою кілька проколів до дна, накрий щільно кришкою й тримай 25 хв на мінімальному вогні.",
+        "Перемішай перед подачею, часник виклади зверху."] },
+
+  { id: "pure_oseledets", t: "Пюре з оселедцем і соліннями", k: "main", time: "35 хв", serves: 2,
+    hook: "Гаряче вершкове пюре, холодний оселедець з маринованою цибулею і хрусткі соління — простіше нікуди, смачніше теж.",
+    i: [["kartoplia", 400, "400 г (≈3 середні)"], ["maslo", 25, "25 г"], ["vershky33", 70, "70 мл вершків"], ["oseledets", 150, "150 г"],
+        ["tsybulia", 1, "1 шт"], ["limon", 0.5, "сік ½ лимона (≈1 ст. л.)"], ["tsukor", 5, "1 ч. л."], ["oliya", 0, "2 ст. л. нерафінованої"],
+        ["ogirky_kv", 130, "130 г"]],
+    s: ["Звари картоплю в підсоленій воді, злий воду й потовчи з маслом і гарячими вершками.",
+        "Поки вариться: наріж цибулю тонкими кільцями, залий 3 ст. л. води з лимонним соком і цукром на 15 хв.",
+        "Оселедець наріж шматочками, полий олією, виклади зверху мариновану цибулю й зелену цибулю.",
+        "Подавай гаряче пюре з оселедцем і соліннями."] },
+
+  { id: "pasta_trufel", own: true, dictated: true, t: "Паста з трюфельним соусом, пармезаном і креветками", k: "main", time: "25 хв", serves: 2,
+    hook: "Твій рецепт: паста у вершково-трюфельному соусі з пармезаном і обсмажені креветки зверху.",
+    i: [["pasta", 160, "160 г макаронів (сухих)"], ["trufel", 30, "трюфельний соус (вже є вдома)"], ["vershky33", 160, "160 мл вершків"], ["chasnyk", 1, "чуть-чуть, для смаку"],
+        ["parmezan", 50, "у соус + ще зверху"], ["krevetky", 160, "160 г креветок (вже є вдома)"], ["maslo", 15, "для обсмажування креветок"], ["sil", 0, "за смаком"]],
+    s: ["Звари макарони.",
+        "Окремо на сковорідці налий трюфельного соусу, додай вершки, трохи часнику для смаку й пармезан.",
+        "Залий цим соусом зварену пасту, перемішай і додай ще пармезану.",
+        "Креветки смачно обсмаж на сковорідці.",
+        "Виклади креветки на пасту. Все."] },
+
+  { id: "pasta_rikotta", own: true, dictated: true, t: "Паста з томатно-рікотним соусом Barilla і пармезаном", k: "main", time: "15 хв", serves: 2,
+    hook: "Екстра-страва на будь-який день: зварити макарони, змішати з готовим соусом, посипати пармезаном.",
+    i: [["pasta", 140, "140 г макаронів (сухих) — на цілу банку соусу"], ["sous_barilla", 1, "1 банка соусу Barilla з томатами й рікотою"], ["parmezan", 30, "пармезанчик"], ["sil", 0, "у воду"]],
+    s: ["Звари макарони.",
+        "Перемішай їх із соусом.",
+        "Посип пармезаном. Все."],
+    note: "Екстра-страва: у меню стоїть двічі, але банки соусу не псуються, тож готуй, коли захочеться, хоч частіше." },
+
+  { id: "pizza_grusha", t: "Піца з грушею та горгондзолою на сирній основі", k: "main", time: "35 хв", serves: 2, own: true, from_ig: "polli_cooking",
+    hook: "Твій рецепт від polli_cooking: основа з кисломолочного сиру, карамельна груша, горгондзола, брі чи камамбер, мед.",
+    i: ["#Основа (на 1 піцу; робимо 2 — по одній кожному)", ["syr_kysl", 250, "125 г сиру × 2"], ["yaytsya", 2, "1 яйце × 2"], ["boroshno", 60, "2 ст. л. борошна × 2"],
+        ["rozpush", 0, "1 ч. л. розпушувача × 2"], ["sil", 0, "дрібка солі"],
+        "#Начинка", ["grushi", 1, "1 велика груша (половина на піцу)"], ["gorgonzola", 140, "140 г сиру горгондзола або брі (можна камамбер — на вибір)"], ["med", 20, "мед"],
+        ["tsukor", 10, "трошки цукру, за бажанням"]],
+    s: ["Для основи поєднуємо всі інгредієнти та перемішуємо до однорідності.",
+        "Викладаємо сирну масу на пергамент (обирайте якісний пергамент, до якого нічого не прилипає) та вологими ручками формуємо основу піци.",
+        "Відправляємо в розігріту до 190 градусів духовку на 20 хвилин.",
+        "Для начинки грушу нарізаємо тоненькими скибочками та обсмажуємо на сковорідці з обох сторін. За бажанням можна на сковорідці розтопити трошки цукру та обсмажити грушу в ньому.",
+        "Дістаємо основу та перекладаємо на неї грушу, нарізаний невеличкими шматочками сир та відправляємо в духовку ще на 5 хвилин.",
+        "Дістаємо й поливаємо медом."],
+    note: "Рецепт polli_cooking зі скриншота, слово в слово. Дві піци — це один прийом їжі на двох, тому основи робимо подвійну порцію. Сир на вибір: горгондзола, брі або камамбер. Руколу — на її половину." },
+
+  { id: "kartoplia_bekon", own: true, dictated: true, t: "Картопля з карамелізованою цибулею, беконом і яйцем", k: "main", time: "40 хв", serves: 2,
+    hook: "Твій рецепт: тоненька обсмажена картопля, цибуля до золотої скоринки, ціла пачка бекону й яйця, що схоплюються в усій страві. Жирно й дуже смачно.",
+    i: [["kartoplia", 400, "400 г"], ["tsybulia", 2, "2 шт"], ["sil", 0, "сіль"], ["tsukor", 5, "трохи цукру"],
+        ["bekon", 400, "ціла пачка бекону слайсами з Metro — бекону не жаліємо"], ["yaytsya", 2, "2 яйця"], ["oliya", 0, "для смаження"]],
+    s: ["Картоплю не варимо. Наріж її довільними, але тоненькими шматками, щоб обсмажилась, і обсмаж красивенько.",
+        "Цибулю обсмаж до обов'язкової золотої скоринки, посоли, додай трохи цукру й відклади.",
+        "Обсмаж бекон — цілу пачку, щоб у роті був смак м'яса.",
+        "Все змішай, накрий кришкою й потримай 5–10 хв.",
+        "Вмішай 2 яйця, накрий кришкою, щоб яйце розійшлось по всій страві й трохи схопилось.",
+        "Ще раз перемішай, на хвилинку під кришку — і готово."],
+    note: "Краще на обід, а не на вечерю — тому в меню вона стоїть на обіди." },
+
+  { id: "mlyntsi_myaso", t: "Млинці з куркою та цибулею", k: "main", time: "1 год 10 хв", serves: 4,
+    hook: "Тонкі млинці з соковитою курячою начинкою на вершковому маслі з золотистою цибулею, підсмажені до хрусткої скоринки, зі сметаною.",
+    i: ["#Млинці (12 шт)", ["moloko", 500, "500 мл"], ["yaytsya", 2, "2 шт"], ["boroshno", 200, "200 г"], ["tsukor", 10, "2 ч. л."],
+        ["sil", 0, "дрібка"], ["oliya", 0, "2 ст. л. у тісто"],
+        "#Начинка", ["file", 700, "700 г курячого філе"], ["tsybulia", 3, "3 шт"], ["maslo", 70, "40 г для цибулі + 30 г у начинку"],
+        ["lavr", 0, "1 лист у воду"], ["sil", 0, "за смаком"], ["perets_ch", 0, "за смаком"],
+        "#Подача", ["maslo", 30, "30 г для підсмажування"], ["smetana", 200, "200 г"]],
+    s: ["Звари філе в підсоленій воді з лавровим листом 20 хв. Бульйон збережи — він дасть соковитість.",
+        "Цибулю наріж дрібно й повільно обсмаж на 40 г масла до золотистого кольору, хвилин 10–12.",
+        "Прокрути курку з цибулею через м'ясорубку або подрібни блендером. Додай 30 г м'якого масла й 4–5 ст. л. бульйону, посоли й поперчи — начинка має бути соковитою, не сухою.",
+        "Млинці: збий яйця з цукром і сіллю, влий половину молока, всип борошно, розмішай без грудок, потім влий решту молока й олію. Дай 15 хв постояти. Спечи тонкі млинці по 1 хв з боку.",
+        "Поклади на кожен млинець ложку начинки й згорни конвертиком.",
+        "Перед подачею підсмаж на маслі по 1–2 хв з боку до хрусткої скоринки. Подавай зі сметаною."],
+    tip: "Згорнуті млинці добре заморожуються: можна зробити 18 і половину покласти в морозилку." },
+
+  { id: "grusha", t: "Запечена груша з рікотою, медом і горіхами", k: "dessert", time: "30 хв", serves: 2,
+    hook: "Тепла м'яка груша, холодна рікота, мед і кориця.",
+    i: [["grushi", 2, "2 шт"], ["rikotta", 150, "150 г"], ["med", 30, "2 ст. л."], ["gorikhy", 30, "30 г"], ["maslo", 10, "10 г"], ["koryca", 0, "щіпка"]],
+    s: ["Розріж груші навпіл, ложкою вийми серцевину.",
+        "Виклади у форму зрізом догори, на кожну по шматочку масла й краплю меду, посип корицею.",
+        "Запікай 20 хв при 190 °C до м'якості.",
+        "Подавай теплими з ложкою рікоти, горіхами й рештою меду."] },
+
+  { id: "mlyntsi_solodki", t: "Млинці з рікотою і вишнею", k: "dessert", time: "35 хв", serves: 4,
+    hook: "Тонкі млинці з солодкою вершковою рікотою й теплим вишневим соусом.",
+    i: ["#Млинці (12 шт)", ["moloko", 500, "500 мл"], ["yaytsya", 2, "2 шт"], ["boroshno", 200, "200 г"], ["tsukor", 30, "2 ст. л."], ["oliya", 0, "2 ст. л."],
+        "#Начинка", ["rikotta", 300, "300 г"], ["tsukor", 40, "3 ст. л."], ["vanilin", 1, "дрібка"],
+        "#Соус", ["vyshni", 300, "300 г"], ["tsukor", 50, "3 ст. л."], ["maslo", 30, "30 г"]],
+    s: ["Замісь тісто, як для млинців з м'ясом, і спечи 12 тонких млинців. Начини одразу всі: на другий вечір просто підсмаж на маслі.",
+        "Змішай рікоту з цукром і ваніліном.",
+        "Вишні з цукром прогрій до сиропу.",
+        "Намаж млинці рікотою, згорни трикутниками й підсмаж на маслі по 1 хв з боку.",
+        "Полий теплим вишневим соусом."] },
+
+
+  // ════ Нові для розділення меню ════
+  { id: "tosty_rikotta", t: "Тости з рікотою, грушею, медом і горіхами", k: "breakfast", time: "10 хв", serves: 2,
+    hook: "Хрусткий хліб, прохолодна вершкова рікота, тонкі скибки груші й мед з горіхами.",
+    i: [["khlib", 0.5, "4 скибки"], ["rikotta", 150, "150 г"], ["grushi", 1, "1 шт"], ["med", 20, "1 ст. л."], ["gorikhy", 20, "20 г"],
+        ["koryca", 0, "щіпка"], ["sil", 0, "щіпка крупної"]],
+    s: ["Підсмаж хліб на сухій сковороді до хрусту.",
+        "Горіхи підсмаж і порубай.",
+        "Намаж рікоту товстим шаром, виклади тонкі скибки груші.",
+        "Полий медом, посип горіхами, корицею й кількома кристалами солі."] },
+
+  { id: "krem_sup", t: "Картопляний крем-суп з хрустким беконом і сирними грінками", k: "main", time: "35 хв", serves: 2,
+    hook: "Оксамитовий суп на вершках, хрусткий бекон і грінки з пармезаном.",
+    i: [["kartoplia", 500, "500 г"], ["tsybulia", 1, "1 шт"], ["morkva", 1, "1 шт"], ["chasnyk", 1, "1 зубчик"],
+        ["vershky33", 150, "150 мл"], ["maslo", 20, "20 г"], ["bekon", 80, "80 г"], ["khlib", 0.5, "2 скибки"], ["parmezan", 20, "20 г"],
+        ["voda", 0, "600 мл"], ["sil", 0, "за смаком"]],
+    s: ["Обсмаж цибулю й моркву на маслі 5 хв, додай часник.",
+        "Додай картоплю кубиками й 600 мл води, вари 15 хв до м'якості.",
+        "Влий вершки, доведи до кипіння й перебий блендером до гладкості. Посоли й поперчи.",
+        "Бекон підсмаж до хрусту на сухій сковороді. Хліб наріж кубиками, підсмаж на беконному жирі й посип пармезаном.",
+        "Подавай суп з беконом, грінками й зеленою цибулею."] },
+
+  { id: "kurka_zapech", t: "Курячі стегна, запечені з картоплею у вершках", k: "main", time: "1 год, з них 15 хв активно", serves: 4,
+    hook: "Все на одному деку: рум'яна курка й картопля з морквою, що запеклися у вершках з часником.",
+    i: [["stegna", 800, "800 г"], ["kartoplia", 800, "800 г"], ["morkva", 2, "2 шт"], ["tsybulia", 1, "1 шт"],
+        ["chasnyk", 3, "3 зубчики"], ["vershky33", 180, "180 мл"], ["mocarela", 80, "80 г"], ["paprika", 0, "1 ч. л."],
+        ["oliya", 0, "2 ст. л."], ["sil", 0, "за смаком"]],
+    s: ["Розігрій духовку до 200 °C.",
+        "Картоплю наріж часточками, моркву кружальцями, цибулю пір'ям. Змішай у глибокій формі з олією, сіллю й часником.",
+        "Стегна натри сіллю й паприкою, виклади зверху шкірою догори. Запікай 30 хв.",
+        "Влий вершки між шматками курки, посип картоплю натертою моцарелою й запікай ще 20 хв.",
+        "Посип зеленою цибулею."],
+    tip: "Половина деку — на завтрашній обід: розігрівай у духовці, а не в мікрохвильовці, щоб шкірка лишилась хрусткою." },
+
+  { id: "syrnyk_mak", t: "Сирник з маком і ягідним соусом", k: "breakfast", time: "1 год + охолодити", serves: 6,
+    from: { place: "barykada", dish: "Сирник з маком «Остання Барикада»", what: "щедрий шмат домашнього сирника з вершковим творожним сиром і маком, з ягідним соусом" },
+    hook: "Високий запечений сирник з маком: вершковий, вологий, з кислинкою вишневого соусу.",
+    i: [["syr_kysl", 700, "700 г"], ["yaytsya", 3, "3 шт"], ["tsukor", 120, "120 г"], ["manka", 40, "3 ст. л."], ["vershky33", 100, "100 мл"],
+        ["mak", 60, "60 г"], ["vanilin", 1, "дрібка"], ["maslo", 10, "для форми"],
+        "#Соус", ["vyshni", 250, "250 г"], ["tsukor", 40, "3 ст. л."], ["krokhmal", 5, "1 ч. л."]],
+    s: ["Мак залий окропом на 15 хв, злий воду.",
+        "Перебий сир блендером до гладкості. Додай яйця, цукор, манку, вершки й ванілін, перемішай, вмішай мак. Дай 15 хв постояти.",
+        "Виклади у змащену форму 20 см, печи 50 хв при 170 °C, поки центр ледь тремтить. Остуди в духовці з прочиненими дверцятами, потім у холодильник.",
+        "Соус: прогрій вишні з цукром, введи крохмаль, розведений у 2 ст. л. води, провари до густоти.",
+        "Подавай скибку холодного сирника з теплим соусом."],
+    tip: "Вистачає на два недільні сніданки й кілька десертів." },
+
+  { id: "tomlena", t: "Томлена яловичина з картопляним пюре", k: "main", time: "3 год, з них 30 хв активно", serves: 6,
+    from: { place: "barykada", dish: "Томлені яловичі щоки на картопляному пюре", what: "вершкове пюре, соус деміглас, зелена цибуля; схожі щоки є й у «Публіцисті»" },
+    hook: "Яловичина, що томилася 3 години, поки не стала м'якою, як масло, у темному густому соусі на вершковому пюре.",
+    i: [["yalovychyna", 1400, "1,4 кг"], ["boroshno", 30, "для обвалювання"], ["tsybulia", 2, "2 шт"], ["morkva", 2, "2 шт"], ["chasnyk", 4, "4 зубчики"],
+        ["pelati", 400, "1 банка"], ["voda", 0, "500 мл"], ["tsukor", 10, "2 ч. л."], ["oliya", 0, "3 ст. л."], ["sil", 0, "за смаком"],
+        "#Пюре", ["kartoplia", 1200, "1,2 кг"], ["maslo", 60, "60 г"], ["vershky33", 150, "150 мл"]],
+    s: ["Наріж м'ясо великими шматками, посоли, обваляй у борошні й обсмаж до темної скоринки, вийми.",
+        "Обсмаж цибулю й моркву великими шматками 10 хв до рум'яності, додай часник і цукор.",
+        "Поклади м'ясо, додай пелаті й воду, накрий кришкою й томи 2,5–3 год при 160 °C у духовці.",
+        "Вийми м'ясо, соус процідь і уварюй на сильному вогні до густоти — це домашній деміглас.",
+        "Звари картоплю й потовчи з маслом і гарячими вершками. Подавай м'ясо з соусом на пюре."] },
+
+  { id: "forel", t: "Форель, томлена в сметані з картоплею", k: "main", time: "45 хв", serves: 4,
+    from: { place: "kanapa", dish: "Форель, томлена в сметані з картоплею", what: "цілою запікаємо у вершково-сметанному соусі" },
+    hook: "Ніжна риба, запечена у вершково-сметанному соусі разом з картоплею й часником.",
+    i: [["forel", 1000, "1 кг (або 600 г філе)"], ["kartoplia", 800, "800 г"], ["smetana", 200, "200 г"], ["vershky33", 100, "100 мл"],
+        ["chasnyk", 2, "2 зубчики"], ["krip", 0.5, "½ пучка"], ["maslo", 20, "20 г"], ["sil", 0, "за смаком"]],
+    s: ["Картоплю наріж кружальцями й відвари 7 хв у підсоленій воді.",
+        "Рибу почисть, посоли зсередини й зовні, всередину поклади кріп.",
+        "Змішай сметану, вершки, тертий часник і сіль.",
+        "Виклади картоплю у форму, рибу зверху, залий соусом, зверху шматочки масла.",
+        "Запікай 25–30 хв при 190 °C. Посип кропом."] },
+
+  { id: "garbuz_sup", t: "Гарбузовий крем-суп зі смаженими печерицями", k: "main", time: "45 хв", serves: 4,
+    from: { place: "barykada", dish: "Гарбузовий крем-суп зі смаженими гливами", what: "запечений гарбуз, вершки, гарбузове насіння, смажені гливи" },
+    hook: "Солодкий запечений гарбуз, вершки й гриби, підсмажені до хрусту.",
+    i: [["garbuz", 1000, "1 кг"], ["tsybulia", 1, "1 шт"], ["morkva", 1, "1 шт"], ["chasnyk", 2, "2 зубчики"], ["vershky33", 200, "200 мл"],
+        ["pecheryci", 200, "200 г"], ["maslo", 20, "20 г"], ["oliya", 0, "2 ст. л."], ["voda", 0, "600 мл"], ["sil", 0, "за смаком"]],
+    s: ["Гарбуз наріж кубиками, збризни олією й запікай 25 хв при 200 °C.",
+        "Обсмаж цибулю й моркву 7 хв, додай часник, гарбуз і воду, вари 10 хв.",
+        "Влий вершки й перебий блендером до гладкості, посоли.",
+        "Печериці наріж пластинами й обсмаж на маслі на сильному вогні до хрусту.",
+        "Подавай суп з грибами зверху."] },
+
+  // ════ Десерти до вечора ════
+  { id: "tiramisu_dom", t: "Тірамісу на заварних жовтках (рецепт Клопотенка)", k: "dessert", time: "35 хв + ніч у холодильнику", serves: 6,
+    hook: "Рецепт, який тобі сподобався: жовтки з цукром збиваються на паровій бані, крем з маскарпоне й вершків, кава з ромом.",
+    i: ["#Крем", ["yaytsya", 0, "6 жовтків (лишились від меренгового рулета)"], ["tsukor", 120, "6 ст. л."], ["maskarpone", 375, "375 г"], ["vershky33", 375, "375 мл (33%), холодних"],
+        "#Збирання", ["kava_zaklad", 0, "225 мл кави — візьми в закладі (≈ 2 еспресо або американо)"], ["rom", 0, "40 мл рому (чи коньяку)"], ["savoiardi", 150, "близько 150 г"], ["kakao_p", 0, "1,5 ст. л. какао-порошку"]],
+    s: ["Візьміть у закладі 225 мл кави (2 еспресо або американо) і остудіть до кімнатної температури. Додайте до кави 40 мл рому чи коньяку.",
+        "Помістіть 6 жовтків у вогнетривку миску. Додайте 6 ст. л. цукру й поставте миску на парову баню: вода не має кипіти надто інтенсивно, а миска не повинна торкатися води.",
+        "Збивайте жовтки віничком, поки суміш не побілішає й не стане однорідною. Зніміть з бані й мішайте ще 30–40 секунд. Дайте охолонути.",
+        "В іншій мисці збийте 375 мл холодних вершків міксером до стійких піків: першу хвилину на малій швидкості, потім на максимальній.",
+        "Силіконовою лопаткою з'єднайте жовткову суміш з маскарпоне, розтираючи, щоб не було грудочок. Потім так само введіть збиті вершки й ніжно перемішайте до однорідності.",
+        "На дно великої форми викладіть чверть крему. Печиво савоярді вмочуйте на 1 секунду в каву з ромом і викладайте рівним рядом на крем. Довше не тримайте, інакше печиво розкисне.",
+        "Змастіть шар печива кремом, зверху знову савоярді — і так по черзі, поки форма не заповниться. Останнім має бути крем.",
+        "Поставте в холодильник мінімум на 3 години, краще на ніч. Перед подачею посипте какао."],
+    note: "Рецепт Євгена Клопотенка з klopotenko.com («Смак, що підійме до небес»), кількості — ¾ від його рецепта (у нього 8 жовтків на 8 порцій): 6 порцій — рівно на три вечори для двох, і всі 6 жовтків — з меренгового рулета.",
+    tip: "Збирай 6.12 ввечері з 6 жовтків, що лишились від меренгового рулета 5.12. Свіжі яйця не потрібні." },
+
+  { id: "yabl_pyrig", t: "Яблучний пиріг зі сметанною заливкою", k: "dessert", time: "1 год 20 хв, з них 25 хв активно", serves: 8,
+    hook: "Розсипчасте пісочне тісто, кислуваті яблука й ніжна сметанна заливка, що застигає, як крем.",
+    i: ["#Тісто", ["boroshno", 220, "220 г"], ["maslo", 130, "130 г холодного"], ["smetana", 70, "70 г"], ["rozpush", 0, "½ ч. л."], ["sil", 0, "дрібка"],
+        "#Заливка", ["smetana", 250, "250 г"], ["yaytsya", 1, "1 шт"], ["tsukor", 130, "130 г"], ["boroshno", 25, "2 ст. л."], ["vanilin", 1, "дрібка"],
+        "#Начинка", ["yabluka", 4, "4 шт (~700 г)"], ["koryca", 0, "½ ч. л."]],
+    s: ["Порубай холодне масло з борошном, розпушувачем і сіллю в крихту, додай сметану й швидко збери тісто. 20 хв у холодильник.",
+        "Розкатай і виклади у форму 24 см з бортиками 3 см.",
+        "Яблука почисть від серцевини й наріж тонкими часточками, щільно виклади на тісто, посип корицею.",
+        "Збий сметану, яйце, цукор, борошно й ванілін, залий яблука.",
+        "Печи 50 хв при 180 °C, поки заливка не схопиться. Дай повністю охолонути у формі — тоді ріж."],
+    tip: "Наступного дня, з холодильника, він ще смачніший." },
+
+  { id: "grush_pyrig", t: "Грушевий пиріг з горіховим кремом", k: "dessert", time: "1 год 15 хв, з них 25 хв активно", serves: 4,
+    hook: "Пісочна основа, ніжний крем з волоських горіхів і половинки соковитої груші, що запеклися в ньому.",
+    i: ["#Тісто", ["boroshno", 120, "120 г"], ["maslo", 60, "60 г холодного"], ["tsukor", 25, "25 г"], ["yaytsya", 1, "1 шт"], ["sil", 0, "дрібка"],
+        "#Горіховий крем", ["gorikhy", 70, "70 г"], ["maslo", 50, "50 г м'якого"], ["tsukor", 50, "50 г"], ["yaytsya", 1, "1 шт"], ["boroshno", 10, "1 ч. л. з гіркою"],
+        "#Начинка", ["grushi", 2, "2 шт"], ["med", 10, "2 ч. л. для глянцю"]],
+    s: ["Порубай масло з борошном, цукром і сіллю в крихту, додай яйце, збери тісто, 20 хв у холодильник. Розкатай у форму 18–20 см, наколи виделкою й підпечи 10 хв при 190 °C.",
+        "Горіхи перемели в борошно. Збий м'яке масло з цукром, по одному вбий яйця, вмішай горіхи й борошно.",
+        "Виклади крем на основу. Груші почисть, розріж навпіл, вийми серцевину й наріж віялом, втисни в крем.",
+        "Печи 30–35 хв при 180 °C до золотистого крему.",
+        "Ще теплий пиріг змасти розтопленим медом."] },
+
+  { id: "slyv_pyrig", t: "Сливовий пиріг", k: "dessert", time: "45 хв", serves: 4, own: true,
+    hook: "Твій рецепт від polli_cooking: ніжне масляне тісто, половинки слив і хрустка скоринка з цукру й кориці.",
+    i: [["maslo", 120, "120 г"], ["tsukor", 140, "120 г + для посипки"], ["sil", 0, "дрібка"], ["yaytsya", 2, "2 шт"], ["boroshno", 120, "120 г"],
+        ["rozpush", 0, "1 ч. л."], ["slyvy", 400, "сливи (≈ 400 г)"], ["koryca", 0, "кориця + цукор для посипки"]],
+    s: ["До м'якого вершкового масла додаємо цукор та сіль, добре перемішуємо та додаємо яйця. Перемішуємо до однорідності.",
+        "Додаємо борошно з розпушувачем та замішуємо однорідне тісто.",
+        "Переливаємо тісто в форму для запікання та викладаємо половинки слив, трішки втискаємо в тісто.",
+        "Посипаємо цукром з корицею та відправляємо в розігріту до 200 градусів духовку на 25–30 хвилин. Готовність перевіряйте дерев'яною паличкою."],
+    note: "Рецепт polli_cooking зі скриншота, слово в слово. Кількість слив у рецепті не вказана — в закупці ≈ 400 г." },
+
+  { id: "tart_polun", t: "Полуничний тарт (готовий, з Metro)", k: "dessert", time: "розморозити за ніч", serves: 4,
+    hook: "Готовий полуничний тарт Metro Chef — нічого не печемо: тільки розморозити. Один тарт — на два вечори.",
+    i: [["tart_p", 1, "1 тарт 900 г"]],
+    s: ["Тарт тримай у морозилці до потрібного дня.",
+        "Напередодні ввечері переклади його в холодильник — за ніч розмерзнеться.",
+        "Ріж холодним; решту накрий і тримай у холодильнику на другий вечір."],
+    note: "Купуємо один тарт — на 3–4.12." },
+
+  { id: "shtrudel", t: "Штрудель з вишнями на тісті філо", k: "dessert", time: "45 хв", serves: 4, own: true,
+    hook: "Твій рецепт від polli_cooking: хрусткі шари філо з маслом і густа вишнева начинка, зверху цукрова пудра.",
+    i: [["vyshni", 400, "400 г замороженої вишні"], ["tsukor", 40, "2–3 ст. л."], ["krokhmal", 30, "2 ст. л. кукурудзяного крохмалю"], ["filo", 5, "5 листів"],
+        ["maslo", 70, "50–70 г вершкового масла (або олії)"], ["yaytsya", 1, "1 шт для змащування"], ["pudra", 15, "цукрова пудра для подачі"]],
+    s: ["До вишень додаємо цукор та крохмаль, проварюємо на середньому вогні до загущення, постійно помішуючи.",
+        "На пергамент викладаємо лист тіста філо та змащуємо розтопленим вершковим маслом або олією. Повторюємо так з кожним шаром, окрім останнього.",
+        "Викладаємо вишні та загортаємо штрудель, але не надто щільно, щоб він не тріснув під час випікання, змащуємо штрудель яйцем.",
+        "Випікаємо у розігрітій до 180 °C духовці 20–30 хвилин до золотистої скоринки.",
+        "Охолоджуємо та подаємо з цукровою пудрою!"],
+    note: "Рецепт polli_cooking зі скриншота, слово в слово." },
+
+  { id: "makivnyk", t: "Маківник", k: "dessert", time: "1 год 15 хв, з них 25 хв активно", serves: 4,
+    hook: "Вологий бісквіт, у якому маку більше, ніж тіста, під ніжним сметанним кремом.",
+    i: [["mak", 100, "100 г"], ["yaytsya", 3, "3 шт"], ["tsukor", 80, "80 г"], ["maslo", 30, "30 г"], ["boroshno", 20, "1 ст. л. з гіркою"],
+        ["rozpush", 0, "½ ч. л."], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"],
+        "#Сметанний крем", ["smetana", 150, "150 г (20%)"], ["tsukor", 30, "2 ст. л."], ["vanilin", 0, "дрібка"]],
+    s: ["Мак залий окропом на 30 хв, злий воду й перемели блендером або двічі через м'ясорубку — тоді він дасть сік і аромат.",
+        "Розділи яйця. Жовтки розітри з половиною цукру й розтопленим маслом, вмішай мак, борошно з розпушувачем і ванілін.",
+        "Білки зі щіпкою солі збий з рештою цукру до стійких піків і обережно вмішай у макову масу.",
+        "Печи у формі 18 см 30–35 хв при 175 °C до сухої шпажки. Остуди.",
+        "Збий сметану з цукром і ваніліном 3–4 хв, намаж зверху. Дай 2 год постояти в холодильнику."] },
+
+  { id: "keks_lohyna", t: "Кекс з лохиною і штрейзелем", k: "dessert", time: "1 год 15 хв", serves: 6, own: true,
+    hook: "Твій рецепт від polli_cooking: масляний кекс з лимонною цедрою, лохиною і хрусткою крихтою-штрейзелем зверху.",
+    i: [["maslo", 200, "150 г + 50 г у штрейзель"], ["tsukor", 180, "120–140 г + 50 г у штрейзель"], ["yaytsya", 3, "3 шт"], ["boroshno", 295, "180 г + 100 г у штрейзель + 1 ст. л. до лохини"],
+        ["rozpush", 0, "1 ч. л."], ["vanilin", 1, "ванільний ароматизатор"], ["limon", 1, "цедра лимона"], ["lohyna", 100, "100 г"], ["krokhmal", 0, "або 1 ст. л. крохмалю замість борошна до лохини"]],
+    s: ["До м'якого вершкового масла додаємо цукор та збиваємо до побіління маси.",
+        "Додаємо яйця та перемішуємо до однорідності.",
+        "Всипаємо борошно з розпушувачем, цедру, ваніль та перемішуємо до однорідності, довго вимішувати не потрібно.",
+        "До лохини додаємо борошно, перемішуємо та вводимо в тісто.",
+        "Штрейзель: м'яке вершкове масло перетираємо з борошном та цукром у крихту.",
+        "Переливаємо в форму для випікання, посипаємо штрейзелем та відправляємо в розігріту до 180 градусів духовку на 55–60 хвилин, готовність перевіряємо дерев'яною паличкою."],
+    note: "Рецепт polli_cooking зі скриншота, слово в слово." },
+
+  { id: "merenga", own: true, t: "Меренговий рулет з маковим кремом і вишневим кюлі", k: "dessert", time: "1 год 15 хв + 2 год у холодильнику", serves: 6,
+    hook: "Твій рецепт: хрустка зовні меренга кольору шампань, крем з маскарпоне з маком і вишневе кюлі замість лимонного курду.",
+    i: ["#Меренга", ["yaytsya", 6, "білок — 180 г (6 шт С1)"], ["tsukor", 250, "250 г"], ["limon", 1, "сік лимона — 1,5 ч. л."], ["sil", 0, "1 щіпка"],
+        ["krokhmal", 20, "кукурудзяний крохмаль — 20 г"],
+        "#Крем", ["maskarpone", 250, "маскарпоне — 250 г"], ["vershky33", 100, "вершки 33–35% — 100 г"], ["pudra", 40, "цукрова пудра — 40 г"], ["mak", 15, "мак — 15 г"],
+        "#Вишневе кюлі — замість курду (як вишневий соус з твого ролика)", ["vyshni", 300, "300 г заморожених вишень"], ["krokhmal", 8, "1,5 ч. л. крохмалю"],
+        ["voda", 0, "3 ст. л. води"], ["tsukor", 25, "1,5 ст. л. цукру"]],
+    s: ["Кюлі зроби заздалегідь (замість курду). Висип заморожені вишні в сотейник і прогрівай, доки не пустять сік. Розведи крохмаль у воді й влий до вишень, додай цукор. Вари, помішуючи, до загустіння, щоб кюлі обволікало ложку. Остуди.",
+        "Меренга. Найголовніше в приготуванні меренгового коржа правильно збити й запекти меренгу, це основа. Важливо!!! Ні грама жовтка, сухий посуд без краплі води — і тоді білки добре зіб'ються.",
+        "У білки кімнатної температури додати щіпку солі, лимонний сік і почати збивати на низьких обертах. Щойно з'явиться піна — збільшити оберти до середніх і починати поступово додавати цукор (але не затягуючи з цим процесом, бо цукор має повністю розчинитися).",
+        "Після введення цукру продовжувати збивати білки на середніх обертах (приблизно 10 хвилин), поки цукор повністю не розчиниться (не має бути крупинок).",
+        "Збільшити оберти міксера і збивати ще приблизно 5 хвилин. Меренга має вийти дуже густою. Якщо чашу з меренгою перевернути, меренга залишиться на місці.",
+        "Увімкнути духову шафу на 160 градусів, режим верх-низ, без конвекції, і поки нагрівається духовка, у готову меренгу додати кукурудзяний крохмаль і акуратно перемішати лопаткою.",
+        "На деко застелити силіконізований папір. Рівномірно розподілити всю меренгу силіконовою лопаткою (не по всьому деку — приблизно 30×20 см або 35×25 см) і відправити в розігріту духовку на 30–35 хвилин на рівень трохи нижче середнього. Духовку раніше 25 хвилин не відкривати; при готовності має з'явитися хрустка скоринка — по ній і визначаємо готовність.",
+        "Дістати корж. Він має бути кольору шампань. Накрити чистим аркушем силіконізованого паперу й решіткою, перевернути, прибрати деко й папір, на якому випікався корж. Дати охолонути до кімнатної температури.",
+        "Крем. Поки охолоджується меренга: вершки й маскарпоне мають бути холодними, щойно з холодильника. Вершки, маскарпоне й цукрову пудру збити міксером до однорідної густої маси. Збивати недовго, інакше крем може перезбитися. Додати мак і акуратно перемішати лопаткою.",
+        "Збірка. Відкласти частину крему на прикрашання й прибрати в холодильник. Решту крему перекласти в кондитерський мішок, відрізати кінчик. Відсадити по черзі крем і вишневе кюлі смужками на корж. Акуратно скрутити рулет, не натискаючи сильно на корж, відрізати краї ножем. Перенести на підкладку.",
+        "Залишений крем перекласти в мішок з насадкою «відкрита зірка 1М» і відсадити на верх рулета. Прикрасити за бажанням.",
+        "Дати рулету постояти 2 години в холодильнику для стабілізації."],
+    note: "Твій рецепт, слово в слово, тільки замість лимонного курду — вишневе кюлі, як ти сказала. 6 жовтків, що лишаться, збережи в закритій банці в холодильнику — вони підуть у тірамісу 6.12 (докласти ще 2)." },
+
+  // ════ Меню з закладів ════
+  { id: "pankeyky", t: "Панкейки з бананом, корицею і збитим маскарпоне", k: "breakfast", time: "30 хв", serves: 2,
+    from: { place: "publicist", dish: "Панкейки з бананом", what: "з корицею та збитим сиром маскарпоне" },
+    hook: "Пухкі панкейки стопкою, теплий банан з корицею і хмара маскарпоне.",
+    i: [["moloko", 200, "200 мл"], ["boroshno", 180, "180 г"], ["yaytsya", 1, "1 шт"], ["tsukor", 20, "1,5 ст. л."], ["maslo", 30, "30 г"],
+        ["rozpush", 0, "1 ч. л."], ["sil", 0, "дрібка"],
+        "#Зверху", ["maskarpone", 125, "125 г"], ["vershky33", 50, "50 мл"], ["tsukor", 15, "1 ст. л."], ["banany", 2, "2 шт"], ["koryca", 0, "½ ч. л."]],
+    s: ["Збий яйце з цукром, влий молоко й розтоплене масло, всип борошно з розпушувачем і сіллю, перемішай до гладкості.",
+        "Смаж на сухій антипригарній сковороді на середньому вогні: коли з'являться дірочки, переверни. По 1 хв з боку.",
+        "Збий маскарпоне з вершками й цукром до гладкого крему.",
+        "Банан наріж і прогрій на сухій сковороді з корицею 1 хв.",
+        "Склади панкейки стопкою, зверху банан і ложка маскарпоне."] },
+
+  { id: "linivi_hryby", t: "Ліниві вареники з грибами й моцарелою", k: "breakfast", time: "30 хв", serves: 2,
+    from: { place: "nai", dish: "Ліниві вареники з грибами й моцарелою", what: "солоний варіант з ресторану Ярославського (зі згадок у пресі)" },
+    hook: "Солоні ліниві у вершково-грибному соусі під розплавленою моцарелою.",
+    i: [["syr_kysl", 400, "400 г"], ["yaytsya", 1, "1 шт"], ["boroshno", 120, "100 г + на підсипку"], ["sil", 0, "½ ч. л."],
+        "#Соус", ["pecheryci", 200, "200 г"], ["vershky33", 120, "120 мл"], ["chasnyk", 1, "1 зубчик"], ["maslo", 15, "15 г"],
+        ["mocarela", 80, "80 г"], ["parmezan", 15, "15 г"], ["zel_tsyb", 0.3, "для подачі"]],
+    s: ["Розімни сир з яйцем і сіллю, всип 100 г борошна й заміси м'яке тісто. Скачай ковбаски й наріж шматочками.",
+        "Обсмаж гриби на маслі до золота, додай часник, влий вершки й протуши 2 хв.",
+        "Звари вареники в підсоленій воді 2–3 хв після спливання.",
+        "Переклади їх у сковороду з соусом, посип натертою моцарелою й пармезаном, накрий кришкою на 2 хв, щоб сир розплавився.",
+        "Посип зеленою цибулею."] },
+
+  { id: "banosh", t: "Банош з беконом і бринзою", k: "breakfast", time: "30 хв", serves: 2,
+    from: { place: "barykada", dish: "Банош з беконом та сиром будз", what: "правильний банош на вершках з беконом і тертим сиром" },
+    hook: "Карпатська кукурудзяна каша на вершках, хрусткий бекон і солона бринза.",
+    i: [["kukurudza_kr", 150, "150 г"], ["vershky33", 200, "200 мл"], ["moloko", 300, "300 мл"], ["maslo", 20, "20 г"],
+        ["bekon", 100, "100 г"], ["brynza", 80, "80 г"], ["zel_tsyb", 0.3, "для подачі"], ["sil", 0, "дрібка"]],
+    s: ["Доведи вершки з молоком і дрібкою солі до кипіння.",
+        "Тонкою цівкою всип кукурудзяну крупу, весь час помішуючи дерев'яною ложкою в один бік.",
+        "Вари на малому вогні 15–20 хв, помішуючи, поки на поверхні не з'являться краплі масла і каша не стане густою.",
+        "Бекон обсмаж на сухій сковороді до хрусту.",
+        "Виклади банош, зверху масло, бекон з жиром і натерту бринзу."] },
+
+  { id: "mlyntsi_zap", t: "Запечені млинці з вершковим сиром", k: "breakfast", time: "40 хв", serves: 2,
+    from: { place: "sho", dish: "Запечені млинці з вершковим сиром", what: "у меню SHO є тільки назва страви" },
+    hook: "Млинці з солодким сиром, запечені у вершках до золотистої скоринки.",
+    i: ["#Млинці (6 шт)", ["moloko", 250, "250 мл"], ["yaytsya", 1, "1 шт"], ["boroshno", 100, "100 г"], ["tsukor", 15, "1 ст. л."], ["oliya", 0, "1 ст. л."],
+        "#Начинка", ["syr_kysl", 300, "300 г"], ["yaytsya", 1, "1 жовток"], ["tsukor", 30, "2 ст. л."], ["vanilin", 1, "дрібка"],
+        "#Заливка", ["vershky33", 100, "100 мл"], ["tsukor", 15, "1 ст. л."], ["maslo", 20, "20 г"]],
+    s: ["Спечи 6 тонких млинців.",
+        "Перетри сир з жовтком, цукром і ваніліном.",
+        "Намаж млинці начинкою, згорни трубочками й щільно виклади в змащену маслом форму.",
+        "Залий вершками з цукром, зверху шматочки масла.",
+        "Запікай 15 хв при 200 °C до рум'яної скоринки."] },
+
+  { id: "kyivska", t: "Котлета по-київськи з картопляним пюре", k: "main", time: "1 год", serves: 4,
+    from: { place: "milkbar", dish: "Котлета по-київськи", what: "з вершковим маслом, кропом і картопляним мешем; є також в «Останній Барикаді» і SHO" },
+    hook: "Хрустка скоринка, з якої при першому розрізі витікає гаряче вершкове масло з кропом.",
+    i: [["file", 800, "4 філе"], ["maslo", 140, "100 г у начинку + 40 г у пюре"], ["krip", 0.5, "½ пучка"], ["yaytsya", 2, "2 шт"],
+        ["boroshno", 50, "50 г"], ["sukhari", 150, "150 г"], ["oliya", 0, "для фритюру"], ["sil", 0, "за смаком"],
+        "#Пюре", ["kartoplia", 1000, "1 кг"], ["moloko", 150, "150 мл"], ["girchytsia", 10, "2 ч. л. для подачі"]],
+    s: ["Змішай 100 г м'якого масла з дрібно порізаним кропом і сіллю, сформуй 4 брусочки й заморозь на 30 хв.",
+        "Відбий філе через плівку до 0,5 см, посоли. На кожне поклади брусочок масла й щільно загорни, підгинаючи краї.",
+        "Панірування: борошно, збиті яйця, сухарі, ще раз яйця й сухарі. Постав на 15 хв у морозилку.",
+        "Смаж у глибокій олії при 170 °C 4–5 хв до золота, потім доведи 8–10 хв у духовці при 180 °C.",
+        "Звари картоплю й потовчи з маслом і гарячими вершками. Подавай котлету на пюре з ложкою гірчиці."] },
+
+  { id: "smazhenytsia", t: "Смажениця з курки в димчастому томатному соусі", k: "main", time: "50 хв", serves: 4,
+    from: { place: "barykada", dish: "Смажениця з курки", what: "куряче стегно з димчастим томатним соусом" },
+    hook: "Підрум'янені курячі стегна, що томляться в густому томатному соусі з копченою паприкою.",
+    i: [["stegna", 1000, "1 кг"], ["tsybulia", 2, "2 шт"], ["chasnyk", 3, "3 зубчики"], ["pelati", 800, "2 банки"],
+        ["paprika", 0, "2 ч. л. копченої"], ["tsukor", 5, "1 ч. л."], ["oliya", 0, "2 ст. л."], ["sil", 0, "за смаком"],
+        "#Гарнір", ["kartoplia", 800, "800 г, відварити"], ["maslo", 20, "20 г"], ["zel_tsyb", 0.3, "для подачі"]],
+    s: ["Обсмаж стегна шкірою донизу до рум'яної скоринки, переверни, обсмаж ще 3 хв, вийми.",
+        "На жирі обсмаж цибулю півкільцями 5 хв, додай часник і копчену паприку.",
+        "Додай пелаті, цукор і сіль, поклади стегна назад і туши під кришкою 30 хв.",
+        "Звари картоплю, змасти маслом.",
+        "Подавай курку з соусом на картоплі, посип зеленою цибулею."] },
+
+  { id: "mac_cheese", t: "Mac & Cheese з хрустким беконом", k: "main", time: "35 хв", serves: 4,
+    from: { place: "milkbar", dish: "Mac&Cheese", what: "сирно-вершковий соус, моцарела, пармезан, пармезановий крамбл, чипси бекону" },
+    hook: "Тягучий сирно-вершковий соус, хрустка пармезанова скоринка й чипси з бекону.",
+    i: [["pasta", 400, "400 г"], ["maslo", 40, "40 г"], ["boroshno", 40, "40 г"], ["moloko", 500, "500 мл"], ["vershky33", 150, "150 мл"],
+        ["mocarela", 200, "200 г"], ["parmezan", 80, "80 г"], ["girchytsia", 5, "1 ч. л."], ["bekon", 150, "150 г"], ["muskat", 0, "дрібка"]],
+    s: ["Звари пасту на 2 хв менше, ніж на пачці.",
+        "Бекон розклади на пергаменті й запікай 10–12 хв при 200 °C до хрусту — це чипси.",
+        "Соус: розтопи масло, всип борошно, мішай 1 хв, влий молоко й вершки, вари до густоти. Додай гірчицю, мускатний горіх, моцарелу й половину пармезану.",
+        "Змішай пасту з соусом, переклади у форму, посип рештою пармезану.",
+        "Запікай 10 хв при 220 °C до скоринки. Подавай з беконовими чипсами."] },
+
+  { id: "osso", t: "Оссобуко з вершковою полентою", k: "main", time: "2 год 30 хв, з них 30 хв активно", serves: 4,
+    from: { place: "publicist", dish: "Особуко", what: "подаємо з вершковою полентою" },
+    hook: "Яловича гомілка, що 2 години томиться в томатах, поки м'ясо не відходить від кістки, на ніжній вершковій поленті.",
+    i: [["yalovychyna", 1200, "4 шматки по 300 г"], ["boroshno", 30, "для обвалювання"], ["tsybulia", 1, "1 шт"], ["morkva", 1, "1 шт"],
+        ["chasnyk", 3, "3 зубчики"], ["pelati", 400, "1 банка"], ["voda", 0, "300 мл бульйону або води"], ["oliya", 0, "3 ст. л."], ["sil", 0, "за смаком"],
+        "#Полента", ["kukurudza_kr", 200, "200 г"], ["moloko", 500, "500 мл"], ["vershky33", 100, "100 мл"], ["maslo", 30, "30 г"], ["parmezan", 40, "40 г"]],
+    s: ["Посоли гомілку, обваляй у борошні й обсмаж у глибокій каструлі до темної скоринки з обох боків, вийми.",
+        "Обсмаж дрібно нарізані цибулю й моркву 8 хв, додай часник.",
+        "Поклади м'ясо, додай пелаті й воду, накрий кришкою й томи 2 год на малому вогні або в духовці при 160 °C.",
+        "Полента: доведи молоко з дрібкою солі до кипіння, тонкою цівкою всип крупу й вари, помішуючи, 15–20 хв. Вмішай вершки, масло й пармезан.",
+        "Виклади поленту, зверху м'ясо з соусом."] },
+
+  { id: "bograch", t: "Бограч", k: "main", time: "2 год, з них 30 хв активно", serves: 6,
+    from: { place: "kanapa", dish: "Бограч", what: "на яловичині та свинині з помідорами, морквою, копченою паприкою й печеною картоплею" },
+    hook: "Густий закарпатський суп-гуляш з копченою паприкою, що зігріває до кінчиків пальців.",
+    i: [["yalovychyna", 800, "800 г (м'ясо з гомілки)"], ["tsybulia", 2, "2 шт"], ["morkva", 2, "2 шт"], ["chasnyk", 3, "3 зубчики"],
+        ["pelati", 400, "1 банка"], ["kartoplia", 600, "600 г"], ["paprika", 0, "2 ст. л. (солодка й копчена навпіл)"],
+        ["zira", 0, "½ ч. л."], ["oliya", 0, "3 ст. л."], ["sil", 0, "за смаком"]],
+    s: ["Наріж м'ясо кубиками по 2 см, цибулю — дрібно.",
+        "У товстостінній каструлі обсмаж цибулю до золота, зніми з вогню й вмішай паприку (вона не має горіти).",
+        "Додай м'ясо, зіру й часник, поверни на вогонь і обсмаж 5 хв.",
+        "Додай пелаті й 1,5 л води, томи під кришкою 1 год.",
+        "Додай моркву й картоплю кубиками, вари ще 30 хв. Посоли.",
+        "Дай настоятися 15 хв."],
+    note: "Без болгарського перцю, як ти просила. Бограч добре заморожується — дві порції можна заморозити." },
+
+  { id: "shepherd", t: "Пастуший (вівчарський) пиріг", k: "main", time: "1 год 30 хв", serves: 6, own: true,
+    hook: "Твій пиріг з ролика: копчені спеції, темне пиво і пюре на жовтках під двома сирами.",
+    i: ["#Пюре", ["kartoplia", 1000, "1 кг"], ["yaytsya", 4, "4 шт", "жовтки"], ["sil", 0, "за смаком"], ["muskat", 0, "за смаком"],
+        ["maslo", 150, "150 г"], ["moloko", 200, "200 мл"], ["girchytsia", 15, "1 ст. л."],
+        "#Начинка", ["oliya", 0, "для смаження"], ["tsybulia", 2, "300 г (2 шт)"], ["morkva", 2, "250 г (2 шт)"],
+        ["farsh_mix", 800, "400 г свинини + 400 г телятини (або 800 г свино-яловичого)", "фарш"], ["pyvo", 150, "100–150 мл"], ["pelati", 400, "400 г"],
+        ["pomidory", 2, "2 шт", "свіжі помідори"], ["chasnyk", 3, "3 зубчики"], ["worcester", 30, "2 ст. л."], ["goroshok", 250, "250 г"],
+        ["spetsii_kopch", 0, "по 1 ч. л.: мелений копчений томат, стружка копченої паприки, стружка копченого томату, сушений базилік з томатом, мелена копчена паприка, пластівці чилі"],
+        "#Зверху", ["mocarela", 200, "200 г", "твердий сир (беремо моцарелу-брусок)"], ["parmezan", 70, "70 г", "витриманий сир"], ["zel_tsyb", 0.5, "½ пучка"]],
+    s: ["Почисть картоплю, наріж кубиками, залий водою і вари до мʼякості.",
+        "Поки вона вариться, розігрій олію на сковороді й обсмаж цибулю до золотавого кольору, потім так само моркву, і переклади їх на тарілку.",
+        "На тій самій сковороді на олії обсмаж фарш до золотавості й переклади в каструлю, а до нього цибулю з морквою.",
+        "Влий темне пиво, додай томати пелаті й нарізані свіжі помідори, натри часник. Всип спеції, додай зелений горошок і вустерширський соус, перемішай і тушкуй 30 хвилин.",
+        "Поки начинка тушкується, злий воду з картоплі й додай до неї жовтки, сіль, мускатний горіх, вершкове масло й молоко. Потовчи, додай ложку гірчиці і збий до гладкого пюре. Переклади його в кондитерський мішок.",
+        "Начинку викладай у форму рівним шаром, а зверху смужками видави пюре. Посип натертими обома сирами і запікай при 180 °C 25 хвилин, до золотистої скоринки.",
+        "Перед подачею посип зеленою цибулею."] },
+
+  { id: "mus", t: "Шоколадний мус з морською сіллю", k: "dessert", time: "20 хв + 3 год у холодильнику", serves: 4,
+    from: { place: "publicist", dish: "Шоколадний мус", what: "чорний шоколад, яйця, вершки, морська сіль" },
+    hook: "Глибокий гіркуватий шоколад, повітряна текстура і кристали солі зверху.",
+    i: [["shokolad", 150, "150 г"], ["vershky33", 200, "200 мл"], ["yaytsya", 2, "2 шт"], ["tsukor", 30, "2 ст. л."], ["maslo", 20, "20 г"],
+        ["sil", 0, "кілька кристалів крупної"]],
+    s: ["Розтопи шоколад з маслом на водяній бані, трохи остуди.",
+        "Розділи яйця. Жовтки по одному вмішай у шоколад.",
+        "Збий білки з цукром до стійких піків, окремо — холодні вершки до м'яких піків.",
+        "Обережно вмішай у шоколад спершу вершки, потім білки, знизу вгору.",
+        "Розклади в склянки й постав у холодильник на 3 год. Перед подачею посип кількома кристалами солі."],
+    tip: "Яйця тут сирі: бери свіжі, з надійного місця." },
+
+  { id: "salami", t: "Шоколадна ковбаска з горіхами", k: "dessert", time: "20 хв + 3 год у холодильнику", serves: 8,
+    from: { place: "milkbar", dish: "Шоколадна салямі", what: "какао, хрустке пісочне печиво, волоський горіх, цукрова пудра" },
+    hook: "Шоколадно-масляна ковбаска з хрусткими шматочками печива й горіхів, як у дитинстві, тільки краще.",
+    i: [["pechyvo", 250, "250 г"], ["gorikhy", 80, "80 г"], ["maslo", 120, "120 г"], ["zgushchenka", 150, "150 г"],
+        ["kakao_p", 0, "3 ст. л. какао"], ["shokolad", 50, "50 г"], ["sil", 0, "дрібка"]],
+    s: ["Поламай печиво руками на шматочки різного розміру, горіхи порубай.",
+        "Розтопи масло з шоколадом, вмішай згущене молоко, какао й сіль.",
+        "Змішай з печивом і горіхами.",
+        "Виклади на плівку, сформуй ковбаску й щільно загорни. У холодильник на 3 год.",
+        "Ріж кружальцями товщиною 1 см."] },
+];
+
+const MENUS = {
+  nashe: {
+    title: "Наше меню",
+    must: [
+      { k: "oliya_ol_buy", n: "Олія оливкова", why: "закінчилась — для пасти, піци, соусів", qty: "1 пляшка" },
+      { k: "kopch_sil", n: "Сіль копчена", why: "до м'яса, картоплі, пюре й яєць — для димного смаку", qty: "1 баночка" },
+      { k: "foil_round", n: "Форми з міцної фольги, круглі", why: "пироги, запіканки, заморозка", qty: "1 упаковка" },
+      { k: "foil_big", n: "Форми з міцної фольги, великі", why: "лазанья, плов, курка, залишки на кілька днів", qty: "1 упаковка" },
+      { k: "foil_small", n: "Форми з міцної фольги, маленькі", why: "порції в морозилку: хачапурі, котлети, десерти", qty: "1 упаковка" },
+      { k: "makarony_extra", n: "Макарони, просто про запас", why: "на швидку вечерю, коли не хочеться готувати", qty: "2–3 пачки" },
+      { k: "khlib_extra", n: "Хліб, додатково", why: "до супів і бутербродів", qty: "1–2 шт" },
+      { k: "kovbaska", n: "Ковбаска для бутербродів", why: "щоб іноді просто зробити бутербродики", qty: "1 шт" },
+      { k: "solodoshchi", n: "Солодощі", why: "на вибір: печиво, вафлі, зефір, батончики", qty: "2–3 позиції" },
+      { k: "sneky", n: "Снеки", why: "на вибір: чипси, горішки, сухарики", qty: "2–3 позиції" },
+      { k: "tsukerky", n: "Цукерки", why: "на вибір", qty: "2–3 позиції" },
+      { k: "pepsi", n: "Pepsi «Полуниця та вершки»", why: "саме цей смак; у Metro Івано-Франківськ зараз немає в наявності — пошукай на полиці або візьми в іншому магазині", qty: "1–2 банки по 0,33 л" },
+      { k: "chai_zel", n: "Чай зелений", why: "обов'язково", qty: "1 упаковка" },
+    ],
+    extras: [
+      { k: "forma_rozjemna", n: "Форма для пирога роз'ємна, 20–22 см", why: "грушевий пиріг з горіховим кремом; підійде й для чізкейків і тортів" },
+      { k: "forma_keks", n: "Форма для кексу, ~24 см", why: "кекс з лохиною; запасний варіант — та сама роз'ємна форма" },
+      { k: "sudky", n: "Судочки з кришками, набір 4–6 шт (краще скляні, що йдуть у духовку й мікрохвильовку)", why: "залишки на завтрашній обід, паштет, заморожені хачапурі й білки для меренги" },
+    ],
+    lede: "Порції — ситні, але не величезні: ≈ 350 г тобі й ≈ 400 г Васі на прийом. Наші страви — без зайвих: повторюються через 4–5 днів — і десерт щовечора: 5 домашніх десертів (кекс і сливовий пиріг — двічі), кожен на два-три вечори. Одна й та сама страва повертається не раніше ніж через 4 дні. Великі страви (плов, лазанья, курка в кисло-солодкому соусі, тефтелі) розподілені на наступний обід і вечерю. Продукти переходять зі страви в страву.",
+    days: [
+      { d: "2026-11-29", m: [["Вечеря", "tefteli_bulgur", "4 порції: половина — на завтрашній обід. Засмажку з цибулі й моркви зроби подвійну — половину в морозилку на 8.12"]] },
+      { d: "2026-11-30", m: [["Сніданок", "kroke"], ["Перекус", "granola", "печемо банку на 2 тижні: сніданки 7.12, 11.12, 13.12 і перекуси, коли захочеться"], ["Обід", "tefteli_bulgur", null, true], ["Вечеря", "kurka_ks", "4 порції: половина — на завтрашній обід"], ["Десерт", "keks_lohyna", "печемо кекс — на три вечори (до 2.12)"]] },
+      { d: "2026-12-01", m: [["Сніданок", "linivi_krem", "ліпимо на 2 рази: половину — в морозилку"], ["Обід", "kurka_ks", null, true], ["Вечеря", "plov", "6 порцій: на обіди в середу й четвер. Моркву соломкою наріж подвійно — половину в морозилку на 12.12"], ["Десерт", "keks_lohyna", null, true]] },
+      { d: "2026-12-02", m: [["Сніданок", "chiznyky", "крем і вишні лишились з 1.12"], ["Обід", "plov", null, true], ["Вечеря", "pure_oseledets", "і ввечері готуємо паштет"], ["Десерт", "keks_lohyna", null, true]] },
+      { d: "2026-12-03", m: [["Сніданок", "pashtet", "паштет приготований учора"], ["Обід", "plov", null, true], ["Вечеря", "pasta_trufel"], ["Десерт", "slyv_pyrig", "1-й сливовий пиріг — на два вечори"]] },
+      { d: "2026-12-04", m: [["Сніданок", "khachapuri", "печемо всю порцію, решту — в морозилку"], ["Обід", "pasta_rikotta", "екстра-страва: можна будь-коли"], ["Вечеря", "pizza_grusha", "дві піци — на нас двох"], ["Десерт", "slyv_pyrig", null, true]] },
+      { d: "2026-12-05", m: [["Сніданок", "kroke"], ["Обід", "kartoplia_bekon"], ["Закуска", "pashtet", "до вечері: грінки з паштетом і грушею", true], ["Вечеря", "lasagna", "6 порцій: на обіди в неділю й понеділок"], ["Десерт", "merenga", "на два вечори; жовтки збережи для тірамісу"]] },
+      { d: "2026-12-06", m: [["Сніданок", "linivi_3m", "вареники з морозилки, крем «три молока» — половину на 8.12"], ["Обід", "lasagna", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "merenga", null, true]] },
+      { d: "2026-12-07", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "lasagna", null, true], ["Вечеря", "kurka_ks", "4 порції: половина — на завтрашній обід"], ["Десерт", "tiramisu_dom", "на три вечори; зібрати 6.12 ввечері"]] },
+      { d: "2026-12-08", m: [["Сніданок", "chiznyky_3m", "крем лишився з 6.12"], ["Обід", "kurka_ks", null, true], ["Вечеря", "tefteli_bulgur", "4 порції: половина — на обід. Засмажка з морозилки"], ["Десерт", "tiramisu_dom", null, true]] },
+      { d: "2026-12-09", m: [["Сніданок", "khachapuri", "з морозилки, розігріти на сковорідці", true], ["Обід", "tefteli_bulgur", null, true], ["Вечеря", "pasta_rikotta"], ["Десерт", "tiramisu_dom", null, true]] },
+      { d: "2026-12-10", m: [["Сніданок", "kroke"], ["Обід", "kartoplia_bekon"], ["Вечеря", "pasta_trufel"], ["Десерт", "slyv_pyrig", "на два вечори"]] },
+      { d: "2026-12-11", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "kurka_ks", "4 порції: половина — на завтрашній обід"], ["Вечеря", "pizza_grusha", "дві піци — на нас двох"], ["Десерт", "slyv_pyrig", null, true]] },
+      { d: "2026-12-12", m: [["Сніданок", "khachapuri", "з морозилки, розігріти на сковорідці", true], ["Обід", "kurka_ks", null, true], ["Вечеря", "plov", "6 порцій: на обіди 13-го й 14-го. Морква з морозилки"], ["Десерт", "keks_lohyna", "печемо НОВИЙ кекс (той, з 30.11, давно з'їдений) — на два вечори"]] },
+      { d: "2026-12-13", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "plov", null, true], ["Вечеря", "tefteli_bulgur", "4 порції: половина — на обід 14.12"], ["Десерт", "keks_lohyna", null, true]] },
+    ],
+  },
+  zaklady: {
+    title: "Меню з закладів",
+    lede: "Страви з меню закладів: київських Milk Bar, REMI, «Публіцист» Олександра Якутова, «Канапа», «Остання Барикада», франківської «Делікації» і ліниві вареники Володимира Ярославського за його власним рецептом. 22 страви на 14 днів: кожна з\'являється максимум двічі, велику готуємо один раз на два прийоми. М\'ясо тільки двох видів — курка й свинина, — щоб купувати менше позицій, але більші упаковки.",
+    days: [
+      { d: "2026-11-30", m: [["Сніданок", "syrnyky"], ["Обід", "terchanyky"], ["Вечеря", "kyivska", "4 порції: половина — на завтрашній обід"], ["Десерт", "mus", "вистачить на три дні"]] },
+      { d: "2026-12-01", m: [["Сніданок", "banosh"], ["Обід", "kyivska", null, true], ["Вечеря", "smazhenytsia", "4 порції: половина — на обід"], ["Десерт", "mus", null, true]] },
+      { d: "2026-12-02", m: [["Сніданок", "pankeyky"], ["Обід", "smazhenytsia", null, true], ["Вечеря", "sup", "6 порцій: на обід у четвер і вечерю в п'ятницю"], ["Десерт", "mus", null, true]] },
+      { d: "2026-12-03", m: [["Сніданок", "linivi_hryby"], ["Обід", "sup", null, true], ["Вечеря", "mac_cheese", "4 порції: половина — на обід"], ["Десерт", "salami", "вистачить до неділі"]] },
+      { d: "2026-12-04", m: [["Сніданок", "mlyntsi_zap"], ["Обід", "mac_cheese", null, true], ["Вечеря", "sup", null, true], ["Десерт", "salami", null, true]] },
+      { d: "2026-12-05", m: [["Сніданок", "terchanyky", "на сніданок, як деруни"], ["Обід", "osso", "готується 2,5 год; 4 порції"], ["Вечеря", "osso", null, true], ["Десерт", "salami", null, true]] },
+      { d: "2026-12-06", m: [["Сніданок", "syrnyk_mak", "печемо зранку або в суботу ввечері"], ["Обід", "tomlena", "6 порцій: на вечерю й обід у понеділок"], ["Вечеря", "tomlena", null, true], ["Десерт", "syrnyk_mak", null, true]] },
+      { d: "2026-12-07", m: [["Сніданок", "syrnyky"], ["Обід", "tomlena", null, true], ["Вечеря", "forel", "4 порції: половина — на обід"], ["Десерт", "mus", "вистачить на три дні"]] },
+      { d: "2026-12-08", m: [["Сніданок", "banosh"], ["Обід", "forel", null, true], ["Вечеря", "kyivska", "4 порції: половина — на обід"], ["Десерт", "mus", null, true]] },
+      { d: "2026-12-09", m: [["Сніданок", "pankeyky"], ["Обід", "kyivska", null, true], ["Вечеря", "garbuz_sup", "4 порції: половина — на обід"], ["Десерт", "mus", null, true]] },
+      { d: "2026-12-10", m: [["Сніданок", "linivi_hryby"], ["Обід", "garbuz_sup", null, true], ["Вечеря", "bograch", "6 порцій: на обід, вечерю й ще один обід"], ["Десерт", "salami", "вистачить до неділі"]] },
+      { d: "2026-12-11", m: [["Сніданок", "mlyntsi_zap"], ["Обід", "bograch", null, true], ["Вечеря", "smazhenytsia", "4 порції: половина — на обід"], ["Десерт", "salami", null, true]] },
+      { d: "2026-12-12", m: [["Сніданок", "banosh"], ["Обід", "smazhenytsia", null, true], ["Вечеря", "bograch", null, true], ["Десерт", "salami", null, true]] },
+      { d: "2026-12-13", m: [["Сніданок", "syrnyk_mak", "печемо в суботу ввечері"], ["Обід", "mac_cheese", "4 порції: половина — на вечерю"], ["Вечеря", "mac_cheese", null, true], ["Десерт", "syrnyk_mak", null, true]] },
+    ],
+  },
+};
+
+const TRIP1 = SITE === "nashe" ? { date: "2026-11-29", title: "Metro: закупка на два тижні", when: "одна закупка — все, що потрібно на 29.11–13.12" } : { date: "2026-11-29", title: "Metro: велика закупка", when: "Нд 29.11 або Пн 30.11 зранку" };
+const TRIP2 = { date: "2026-12-05", title: "Metro: свіже на другий тиждень", when: "Сб 5.12" };
+const ONE_TRIP = SITE === "nashe"; // наше меню: одна закупка на два тижні
+const TRIP2_FROM = ONE_TRIP ? "2099-01-01" : "2026-12-06";
+const FREEZE_FROM_1 = "2026-12-03";
+const FREEZE_FROM_2 = "2026-12-10";
+// Меню з закладів, версія 2: 22 страви, курка + свинина, кожна страва максимум двічі.
+const Z_RECIPES = [
+  // ── Сніданки (кожен двічі) ──
+  { id: "z_syrnyky", t: "Сирники «Три молока», запечені в духовці", k: "breakfast", time: "50 хв, з них 15 хв активно", serves: 2,
+    from: { place: "milkbar", dish: "Сирники «Три молока»", what: "соус з вершків, згущеного, вареного згущеного та пряженого молока, крем на основі Філадельфії, горіхова крихта" },
+    hook: "Ніжні запечені сирники в молочному соусі з трьох видів згущеного молока, крем з маскарпоне й горіхова крихта.",
+    i: ["#Сирники", ["syr_kysl", 400, "400 г (9%)"], ["yaytsya", 1, "1 шт"], ["manka", 30, "2 ст. л. + на панірування"], ["tsukor", 20, "1,5 ст. л."],
+        ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"], ["maslo", 15, "15 г змастити"],
+        "#Соус «три молока»", ["zgushchenka", 50, "50 г"], ["varene", 40, "40 г"], ["vershky33", 80, "80 мл"], ["moloko", 40, "40 мл"],
+        "#Крем і крихта", ["maskarpone", 80, "80 г"], ["vershky33", 50, "50 мл"], ["gorikhy", 30, "30 г"]],
+    s: ["Перебий сир з яйцем, цукром, ваніліном і сіллю до гладкості, вмішай манку. Накрий і дай 30 хв постояти: манка набухне, і сирники не розпливуться.",
+        "Розігрій духовку до 180 °C. Сформуй 6 високих сирників склянкою, обваляй у манці й виклади на пергамент.",
+        "Змасти зверху розтопленим маслом і запікай 20–25 хв до золотистого верху.",
+        "Соус: прогрій вершки з молоком, розмішай у них звичайне й варене згущене молоко до гладкості.",
+        "Крем: збий маскарпоне з 50 мл холодних вершків. Горіхи підсмаж на сухій сковороді й поруб у крихту.",
+        "Виклади сирники в глибоку тарілку, залий теплим соусом, зверху ложка крему й горіхова крихта."],
+    note: "Milk Bar рецепт не публікує. Склад — з їхнього меню. Замість пряженого молока тут звичайне, щоб не купувати окрему позицію." },
+
+  { id: "z_linivi", t: "Ліниві вареники Ярославського з вершковим соусом і карамелізованим насінням", k: "breakfast", time: "30 хв", serves: 2,
+    from: { place: "nai", dish: "Ліниві вареники", what: "рецепт Володимира Ярославського, опублікований в УП.Життя: 450 г сиру, 100 г борошна, 2 жовтки, 50 г цукру; вершковий соус і карамелізоване насіння" },
+    hook: "Рецепт самого Ярославського: тільки жовтки, мало борошна, тому вареники виходять ніжні, як хмаринки.",
+    i: [["syr_kysl", 450, "450 г (9%), відтиснутого"], ["boroshno", 120, "100 г + на підсипку"], ["yaytsya", 2, "2 великі жовтки"],
+        ["tsukor", 50, "50 г"], ["vanilin", 1, "1 пакетик ванільного цукру"], ["sil", 0, "дрібка у воду"],
+        "#Вершковий соус", ["vershky33", 150, "150 мл"], ["tsukor", 20, "1,5 ст. л."], ["maslo", 20, "20 г"],
+        "#Карамелізоване насіння", ["nasinnia", 30, "30 г"], ["tsukor", 20, "1,5 ст. л."]],
+    s: ["Відтисни сир від вологи й перетри через сито. Змішай з жовтками, цукром і ваніліном, всип 100 г борошна й замісь м'яке тісто.",
+        "Скачай кульки розміром з волоський горіх і злегка притисни пальцем — так роблять у Ярославського.",
+        "Насіння: на сухій сковороді розтопи цукор до золота, всип насіння, перемішай і виклади на пергамент. Коли застигне — поламай.",
+        "Соус: доведи вершки з цукром і маслом до кипіння й уварюй 3–4 хв до легкої густоти.",
+        "Вари вареники в злегка підсоленій воді 2–3 хв після того, як спливуть.",
+        "Виклади в соус, зверху карамелізоване насіння."] },
+
+  { id: "z_banosh", t: "Банош на сметані з беконом і бринзою", k: "breakfast", time: "25 хв", serves: 2,
+    from: { place: "barykada", dish: "Банош з беконом та сиром будз", what: "правильний банош на вершках з беконом і тертим сиром" },
+    hook: "Карпатська кукурудзяна каша на сметані й вершках, хрусткий бекон з його жиром і солона бринза.",
+    i: [["kukurudza_kr", 120, "120 г"], ["smetana", 300, "300 г"], ["vershky33", 200, "200 мл"], ["sil", 0, "дрібка"],
+        ["bekon", 100, "100 г"], ["brynza", 80, "80 г"], ["krip", 0.3, "для подачі"]],
+    s: ["Доведи сметану з вершками й дрібкою солі до кипіння в казанку або товстостінній каструлі.",
+        "Тонкою цівкою всип крупу, весь час помішуючи дерев'яною ложкою в один бік.",
+        "Вари на малому вогні 10–15 хв, не перестаючи мішати, поки на поверхні не виступить масло, а каша не почне відставати від стінок.",
+        "Бекон наріж смужками й обсмаж на сухій сковороді до хрусту.",
+        "Виклади банош, полий беконним жиром, зверху бекон і натерта бринза."],
+    note: "Будз — гуцульський сир, в Metro його немає; бринза — найближча заміна." },
+
+  { id: "z_mlyntsi", t: "Млинці з куркою та грибами", k: "breakfast", time: "50 хв", serves: 2,
+    from: { place: "remi", dish: "Млинці з куркою та грибами", what: "начинка зі смаженого курчати з чебрецем, грибами та фініками, подаємо з мусом з копченого сиру та свіжими огірками; тут мус зі сметани й бринзи, без фініків" },
+    hook: "Тонкі млинці з соковитою куркою, чебрецем і грибами, а до них прохолодний сирний мус.",
+    i: ["#Млинці (6 шт)", ["moloko", 250, "250 мл"], ["yaytsya", 1, "1 шт"], ["boroshno", 100, "100 г"], ["tsukor", 5, "1 ч. л."], ["oliya", 0, "1 ст. л."], ["sil", 0, "дрібка"],
+        "#Начинка", ["stegna", 300, "300 г без кісток"], ["pecheryci", 200, "200 г"], ["tsybulia", 1, "1 шт"], ["chebrets2", 0, "½ ч. л."], ["vershky33", 50, "50 мл"], ["maslo", 20, "20 г"],
+        "#Сирний мус", ["smetana", 100, "100 г"], ["brynza", 40, "40 г"], ["krip", 0.3, "трохи"]],
+    s: ["Спечи 6 тонких млинців.",
+        "Курку наріж дрібно й обсмаж на маслі з чебрецем до рум'яності. Додай цибулю й печериці, смаж 7 хв, влий вершки, посоли — начинка має бути соковитою, але не рідкою.",
+        "Загорни начинку в млинці конвертиками й підсмаж на сухій сковороді по 1 хв з боку.",
+        "Мус: збий сметану з покришеною бринзою й кропом.",
+        "Подавай млинці з мусом."],
+    tip: "Начинку можна зробити з вечора: зранку тільки млинці." },
+
+  { id: "z_pankeyky", t: "Панкейки з бананом, корицею і збитим маскарпоне", k: "breakfast", time: "30 хв", serves: 2,
+    from: { place: "publicist", dish: "Панкейки з бананом", what: "з корицею та збитим сиром маскарпоне" },
+    hook: "Пухкі панкейки стопкою, теплий банан з корицею і хмара маскарпоне.",
+    i: [["moloko", 200, "200 мл"], ["boroshno", 180, "180 г"], ["yaytsya", 1, "1 шт"], ["tsukor", 20, "1,5 ст. л."], ["maslo", 30, "30 г"],
+        ["rozpush", 0, "1 ч. л."], ["sil", 0, "дрібка"],
+        "#Зверху", ["maskarpone", 100, "100 г"], ["vershky33", 40, "40 мл"], ["tsukor", 10, "2 ч. л."], ["banany", 2, "2 шт"], ["koryca", 0, "½ ч. л."]],
+    s: ["Збий яйце з цукром, влий молоко й розтоплене масло, всип борошно з розпушувачем і сіллю, перемішай до гладкості. Дай 10 хв постояти.",
+        "Смаж на сухій антипригарній сковороді на середньому вогні: коли з'являться дірочки, переверни. По 1 хв з боку.",
+        "Збий маскарпоне з вершками й цукром.",
+        "Банан наріж і прогрій на сухій сковороді з корицею 1 хв.",
+        "Склади стопкою, зверху банан і ложка маскарпоне."] },
+
+  { id: "z_vivsianka", t: "Каша з плющеного вівса з білими грибами, пармезаном та яйцем пашот", k: "breakfast", time: "25 хв", serves: 2,
+    from: { place: "delikacia", dish: "Каша з плющеного вівса з білими грибами, пармезаном та яйцем пашот", what: "цільнозернова вівсянка, зварена на бульйоні (овочевому або курячому), з ароматними білими грибами, пармезаном, грецьким горіхом та яйцем пашот" },
+    hook: "Як у франківській «Делікації»: вівсянка на курячому бульйоні, білі гриби, пармезан, горіхи й жовток, що розтікається.",
+    i: [["vivsianka", 100, "100 г (цільнозернові пластівці)"], ["bulyon", 0, "400 мл курячого бульйону"], ["bili_suhi", 10, "10 г"], ["pecheryci", 150, "150 г"],
+        ["maslo", 25, "25 г"], ["chasnyk", 1, "1 зубчик"], ["yaytsya", 2, "2 шт"], ["otset", 0, "1 ст. л. у воду"],
+        ["parmezan", 30, "30 г"], ["gorikhy", 20, "20 г"], ["sil", 0, "за смаком"]],
+    s: ["Сушені білі гриби залий 100 мл окропу на 15 хв. Вийми й поріж, настій процідь — він піде в кашу.",
+        "Звари вівсянку в бульйоні з грибним настоєм 7–8 хв, помішуючи. Вмішай 10 г масла й половину пармезану.",
+        "Печериці й білі гриби обсмаж на решті масла на сильному вогні до золота, наприкінці додай часник. Посоли.",
+        "Пашот: доведи воду з оцтом до ледь помітного кипіння, зроби вир і випусти яйце з чашки. 2,5–3 хв.",
+        "Горіхи підсмаж і поруб. Виклади кашу, зверху гриби, яйце, решта пармезану й горіхи."],
+    tip: "Бульйон можна відлити з курячого навару 6.12 і заморозити порціями — тоді на 12.12 він уже буде." },
+
+  { id: "z_omlet", t: "Супер сирний омлет з трьома сирами", k: "breakfast", time: "20 хв", serves: 2,
+    from: { place: "remi", dish: "Супер сирний омлет", what: "готуємо з трьома видами сиру та соусом ромеско, подаємо з хлібом на заквасці; тут соус без перцю, з печених томатів і горіхів" },
+    hook: "Ніжний омлет, всередині якого тануть три сири, і густий горіховий соус з томатів.",
+    i: [["yaytsya", 5, "5 шт"], ["vershky33", 40, "3 ст. л."], ["maslo", 20, "20 г"],
+        "#Три сири", ["parmezan", 30, "30 г"], ["brynza", 50, "50 г"], ["maskarpone", 50, "50 г"],
+        "#Соус «ромеско» без перцю", ["pelati", 150, "150 г"], ["gorikhy", 30, "30 г"], ["chasnyk", 1, "1 зубчик"], ["oliya_ol", 0, "2 ст. л."],
+        ["paprika", 0, "½ ч. л. копченої"], ["otset", 0, "кілька крапель"], ["sil", 0, "за смаком"]],
+    s: ["Соус: підсмаж горіхи на сухій сковороді. Пелаті уварюй на сковороді 5 хв до густоти. Перебий блендером з горіхами, часником, олією, паприкою, сіллю й краплею оцту.",
+        "Збий яйця з вершками й дрібкою солі виделкою, без піни.",
+        "Розтопи масло на середньому вогні, вилий яйця й повільно підтягуй краї до центру.",
+        "Поки верх ще вологий, на половину виклади ложками маскарпоне, покришену бринзу й натертий пармезан.",
+        "Склади навпіл, 30 с під кришкою, щоб сири розтанули. Подавай з соусом."],
+    note: "Справжній ромеско — з печеного болгарського перцю; тут його немає, бо перець ти не їси." },
+
+  // ── Обіди й вечері (кожна страва готується один раз і йде на 2 прийоми) ──
+  { id: "z_kartoplia_hryby", t: "Печена картопля зі смаженими грибами", k: "main", time: "45 хв", serves: 2,
+    from: { place: "publicist", dish: "Печена картопля зі смаженими грибами", what: "гливи, печериці, єрінги, шпинат, часник, цибуля порей" },
+    hook: "Хрустка картопля з духовки й гриби, обсмажені на маслі з часником.",
+    i: [["kartoplia", 600, "600 г"], ["pecheryci", 300, "300 г"], ["tsybulia", 1, "1 шт"], ["chasnyk", 2, "2 зубчики"], ["maslo", 30, "30 г"],
+        ["smetana", 60, "для подачі"], ["krip", 0.3, "для подачі"], ["oliya", 0, "2 ст. л."], ["chebrets2", 0, "щіпка"], ["sil", 0, "за смаком"]],
+    s: ["Картоплю наріж часточками, змішай з олією, сіллю й чебрецем і запікай 30–35 хв при 210 °C, раз перевернувши.",
+        "Печериці наріж навпіл і обсмаж на маслі на сильному вогні до темного золота, не мішаючи перші 3 хв.",
+        "Додай цибулю й часник, смаж ще 3 хв, посоли.",
+        "Змішай картоплю з грибами, посип кропом, подавай зі сметаною."] },
+
+  { id: "z_kyivska", t: "Котлета по-київськи з картопляним пюре", k: "main", time: "1 год", serves: 4,
+    from: { place: "milkbar", dish: "Котлета по-київськи", what: "з вершковим маслом, кропом і картопляним мешем, зверху гірчиця й зелена олія; є також в «Останній Барикаді» і SHO" },
+    hook: "Хрустка скоринка, з якої при першому розрізі витікає гаряче масло з кропом, і ніжне пюре з гірчицею.",
+    i: [["file", 800, "4 філе"], ["maslo", 140, "100 г у начинку + 40 г у пюре"], ["krip", 0.5, "½ пучка"], ["yaytsya", 2, "2 шт"],
+        ["boroshno", 50, "50 г"], ["sukhari", 150, "150 г"], ["oliya", 0, "для смаження"], ["sil", 0, "за смаком"],
+        "#Пюре", ["kartoplia", 1000, "1 кг"], ["moloko", 150, "150 мл"], ["girchytsia", 15, "1 ст. л. для подачі"]],
+    s: ["Змішай 100 г м'якого масла з дрібно порізаним кропом і сіллю, сформуй 4 брусочки й заморозь на 30 хв.",
+        "Відбий філе через плівку до 0,5 см, посоли. Поклади брусочок масла й щільно загорни, підгинаючи краї.",
+        "Панірування двічі: борошно, яйце, сухарі, ще раз яйце й сухарі. 15 хв у морозилку — інакше скоринка відпаде.",
+        "Смаж у глибокій олії при 170 °C 4–5 хв до золота й доведи 8–10 хв у духовці при 180 °C.",
+        "Звари картоплю й потовчи з маслом і гарячим молоком. Подавай котлету на пюре з ложкою гірчиці."] },
+
+  { id: "z_navar", t: "Курячий навар з домашньою локшиною та яйцем", k: "main", time: "1 год 30 хв, з них 25 хв активно", serves: 4,
+    from: { place: "kanapa", dish: "Навар з півня", what: "з домашньою локшиною та яйцем; схожий бульйон є в «Публіцисті» й Milk Bar" },
+    hook: "Глибокий золотий бульйон з запечених курячих стегон, власноруч розкатана локшина й половинка яйця.",
+    i: [["stegna", 800, "800 г на кістці"], ["morkva", 2, "2 шт"], ["tsybulia", 1, "1 шт"], ["chasnyk", 2, "2 зубчики"], ["lavr", 0, "1 лист"],
+        ["perets_ch", 0, "5 горошин"], ["sil", 0, "за смаком"],
+        "#Локшина", ["boroshno", 150, "150 г"], ["yaytsya", 1, "1 шт"], ["voda", 0, "2 ст. л."],
+        "#Подача", ["yaytsya", 2, "2 шт, зварити"], ["krip", 0.3, "для подачі"]],
+    s: ["Підрум'ян стегна в духовці 20 хв при 220 °C — від цього бульйон стане золотим і насиченим, як навар у «Канапі».",
+        "Переклади в каструлю, залий 2,5 л холодної води, додай цілу цибулю, моркву, часник, лавровий лист і перець. Вари 1 год на дуже малому вогні, не даючи кипіти.",
+        "Локшина: заміси круте тісто з борошна, яйця, води й дрібки солі, 20 хв відпочинку, розкатай тонко й наріж смужками.",
+        "Процідь бульйон, м'ясо зніми з кісток, морква — кружальцями назад.",
+        "Локшину вари окремо в підсоленій воді 2–3 хв, щоб бульйон лишився прозорим. Подавай з яйцем і кропом."] },
+
+  { id: "z_smazhenytsia", t: "Смажениця з курки в димчастому томатному соусі", k: "main", time: "50 хв", serves: 4,
+    from: { place: "barykada", dish: "Смажениця з курки", what: "куряче стегно з димчастим томатним соусом" },
+    hook: "Підрум'янені стегна, що томляться в густому томатному соусі з копченою паприкою, з картоплею.",
+    i: [["stegna", 1000, "1 кг"], ["tsybulia", 2, "2 шт"], ["chasnyk", 3, "3 зубчики"], ["pelati", 800, "2 банки"],
+        ["paprika", 0, "2 ч. л. копченої"], ["tsukor", 5, "1 ч. л."], ["oliya", 0, "2 ст. л."], ["sil", 0, "за смаком"],
+        "#Гарнір", ["kartoplia", 800, "800 г"], ["maslo", 20, "20 г"], ["krip", 0.3, "для подачі"]],
+    s: ["Обсмаж стегна шкірою донизу до рум'яної скоринки, переверни, ще 3 хв, вийми.",
+        "На жирі обсмаж цибулю півкільцями 5 хв, додай часник і копчену паприку — вона дає «дим».",
+        "Додай пелаті, цукор і сіль, поклади стегна й туши під кришкою 30 хв.",
+        "Звари картоплю, змасти маслом, посип кропом."],
+    note: "У меню «Барикади» тільки опис; рецепт складений за ним." },
+
+  { id: "z_mac", t: "Mac & Cheese з беконними чипсами", k: "main", time: "35 хв", serves: 4,
+    from: { place: "milkbar", dish: "Mac&Cheese", what: "сирно-вершковий соус, моцарела, пармезан, пармезановий крамбл, чипси бекону та базиліку; тут бринза замість моцарели" },
+    hook: "Густий сирно-вершковий соус з пармезаном і бринзою, хрустка пармезанова скоринка й чипси з бекону.",
+    i: [["pasta", 400, "400 г ріжків"], ["maslo", 40, "40 г"], ["boroshno", 40, "40 г"], ["moloko", 500, "500 мл"], ["vershky33", 150, "150 мл"],
+        ["parmezan", 100, "100 г"], ["brynza", 100, "100 г"], ["girchytsia", 5, "1 ч. л."], ["bekon", 150, "150 г"], ["muskat", 0, "дрібка"]],
+    s: ["Звари пасту на 2 хв менше, ніж на пачці.",
+        "Бекон розклади на пергаменті й запікай 10–12 хв при 200 °C до хрусту — це чипси.",
+        "Соус: розтопи масло, всип борошно, мішай 1 хв, влий молоко й вершки, вари до густоти. Додай гірчицю, мускатний горіх, покришену бринзу й половину пармезану.",
+        "Змішай пасту з соусом, переклади у форму, зверху решта пармезану — це крамбл.",
+        "Запікай 10 хв при 220 °C до скоринки. Подавай з беконовими чипсами."] },
+
+  { id: "z_bograch", t: "Бограч на свинині з копченою паприкою", k: "main", time: "1 год 30 хв, з них 25 хв активно", serves: 4,
+    from: { place: "kanapa", dish: "Бограч", what: "на яловичині та свинині, з помідорами, морквою, копченою паприкою та печеною картоплею" },
+    hook: "Густий закарпатський суп-гуляш з копченою паприкою, що зігріває до кінчиків пальців.",
+    i: [["svynyna", 700, "700 г (лопатка)"], ["bekon", 50, "50 г, замість сала"], ["tsybulia", 2, "2 шт"], ["morkva", 2, "2 шт"], ["chasnyk", 3, "3 зубчики"],
+        ["pelati", 400, "1 банка"], ["kartoplia", 600, "600 г"], ["paprika", 0, "2 ст. л. (солодка й копчена навпіл)"],
+        ["zira", 0, "½ ч. л."], ["koriandr", 0, "½ ч. л."], ["sil", 0, "за смаком"]],
+    s: ["Витопи бекон у товстостінній каструлі, на жирі обсмаж цибулю до золота.",
+        "Зніми з вогню й вмішай паприку — вона не має горіти, інакше гірчить.",
+        "Додай свинину кубиками, зіру, коріандр і часник, обсмаж 5 хв.",
+        "Додай пелаті й 1,5 л води, томи під кришкою 40 хв.",
+        "Додай моркву й картоплю кубиками, вари ще 25 хв. Посоли й дай настоятися 15 хв."],
+    note: "Без болгарського перцю, як ти просила." },
+
+  { id: "z_galushky", t: "Галушки з куркою в сирному соусі", k: "main", time: "50 хв", serves: 4,
+    from: { place: "barykada", dish: "Галушки з м'ясом кролика", what: "з сирним соусом та ароматним трюфелем; тут з куркою, без трюфеля" },
+    hook: "М'які галушки, ніжна курка й вершковий соус з пармезаном і бринзою.",
+    i: ["#Галушки", ["boroshno", 300, "300 г"], ["yaytsya", 1, "1 шт"], ["voda", 0, "120 мл"], ["maslo", 20, "20 г розтопленого"], ["sil", 0, "½ ч. л."],
+        "#Курка", ["stegna", 600, "600 г без кісток"], ["tsybulia", 1, "1 шт"], ["chasnyk", 2, "2 зубчики"],
+        "#Сирний соус", ["vershky33", 250, "250 мл"], ["parmezan", 50, "50 г"], ["brynza", 50, "50 г"], ["krip", 0.3, "для подачі"]],
+    s: ["Заміси тісто з борошна, яйця, води, масла й солі, 20 хв у холодильник.",
+        "Розкатай у джгут товщиною з палець і наріж шматочками по 2 см. Вари в підсоленому окропі 4–5 хв після спливання.",
+        "Курку наріж шматочками й обсмаж до рум'яності, додай цибулю й часник, ще 5 хв.",
+        "Влий вершки, доведи до кипіння, вмішай пармезан і бринзу до гладкості.",
+        "Переклади галушки в соус, прогрій 2 хв, посип кропом."] },
+
+  { id: "z_deruny", t: "Рьості з грибами та вершковим сиром", k: "main", time: "45 хв", serves: 4,
+    from: { place: "remi", dish: "Рьості з грибами, страчателою та ікрою щуки", what: "картопляний дерун зі смаженими грибами (шімеджі та гливи), вершковою страчателою та свіжою зеленню; тут без ікри, маскарпоне замість страчатели" },
+    hook: "Великий хрусткий картопляний корж, гриби на маслі й прохолодний вершковий сир зверху.",
+    i: [["kartoplia", 1000, "1 кг"], ["maslo", 60, "40 г для смаження + 20 г для грибів"], ["sil", 0, "1 ч. л."], ["perets_ch", 0, "за смаком"],
+        "#Зверху", ["pecheryci", 400, "400 г"], ["tsybulia", 1, "1 шт"], ["chasnyk", 1, "1 зубчик"], ["maskarpone", 150, "150 г"], ["smetana", 50, "2 ст. л."], ["krip", 0.3, "для подачі"]],
+    s: ["Звари картоплю в мундирі 10 хв (недоварити), остуди й натри на крупній тертці. Посоли й поперчи. Так рьості виходять хрусткими й не розвалюються.",
+        "Розтопи половину масла на сковороді, виклади картоплю шаром 1,5 см і притисни. Смаж 8–10 хв на середньому вогні до золота.",
+        "Переверни за допомогою тарілки, додай решту масла й смаж ще 8 хв.",
+        "Гриби обсмаж на маслі з цибулею й часником до золота.",
+        "Маскарпоне розмішай зі сметаною й дрібкою солі. Подавай рьості шматками, зверху гриби й ложка вершкового сиру, посип кропом."],
+    tip: "Зроби два рьості: один — на вечерю, другий — на завтрашній обід, розігрій у духовці 10 хв при 200 °C." },
+
+  { id: "z_pasta_kurka", t: "Паста з куркою, беконом і вершковою підливою", k: "main", time: "30 хв", serves: 4,
+    from: { place: "milkbar", dish: "Паста кавателі з індичкою", what: "індичка, хрусткий бекон, соус Gravy з журавлиною, козячий сир, чипси з кейлу; тут з куркою, без кейлу" },
+    hook: "Шматочки курки й хрусткий бекон у густій підливі на вершках, з пармезаном.",
+    i: [["pasta", 400, "400 г"], ["stegna", 500, "500 г без кісток"], ["bekon", 100, "100 г"], ["tsybulia", 1, "1 шт"], ["chasnyk", 2, "2 зубчики"],
+        ["boroshno", 15, "1 ст. л."], ["vershky33", 200, "200 мл"], ["voda", 0, "200 мл води з-під пасти"], ["parmezan", 40, "40 г"],
+        ["brynza", 40, "40 г", "бринза (у Milk Bar козячий сир)"], ["chebrets2", 0, "щіпка"]],
+    s: ["Звари пасту, залиш склянку води.",
+        "Бекон обсмаж до хрусту, вийми. На жирі обсмаж курку шматочками до рум'яності, додай цибулю, часник і чебрець.",
+        "Всип борошно, перемішай 1 хв — це основа підливи.",
+        "Влий вершки й воду з-під пасти, вари 3 хв до густоти, вмішай пармезан.",
+        "Змішай з пастою, виклади бекон і покришену бринзу."] },
+
+  { id: "z_tomlena", t: "Томлена свинина на кукурудзяній каші з густою підливою", k: "main", time: "2 год 30 хв, з них 30 хв активно", serves: 4,
+    from: { place: "barykada", dish: "Качана каша з томленими щоками", what: "качана каша з Опішні, томлені яловичі щоки, соус деміглас; тут свинина замість яловичини" },
+    hook: "Свинина, що томилася дві години до м'якості, темна густа підлива й вершкова кукурудзяна каша.",
+    i: [["svynyna", 900, "900 г (лопатка або ошийок)"], ["boroshno", 20, "для обвалювання"], ["tsybulia", 2, "2 шт"], ["morkva", 1, "1 шт"],
+        ["chasnyk", 3, "3 зубчики"], ["pelati", 200, "½ банки"], ["voda", 0, "500 мл"], ["tsukor", 5, "1 ч. л."], ["oliya", 0, "2 ст. л."], ["lavr", 0, "1 лист"],
+        "#Каша", ["kukurudza_kr", 150, "150 г"], ["moloko", 400, "400 мл"], ["vershky33", 100, "100 мл"], ["maslo", 30, "30 г"], ["parmezan", 30, "30 г"]],
+    s: ["Наріж свинину великими шматками, посоли, обваляй у борошні й обсмаж до темної скоринки.",
+        "Обсмаж великими шматками цибулю й моркву до рум'яності, додай часник і цукор.",
+        "Поверни м'ясо, додай пелаті, лавровий лист і воду. Томи під кришкою 2 год при 160 °C у духовці.",
+        "Вийми м'ясо, соус процідь і уварюй на сильному вогні до густоти — домашній деміглас.",
+        "Каша: доведи молоко з дрібкою солі до кипіння, всип крупу, вари 15 хв, мішаючи. Вмішай вершки, масло й пармезан.",
+        "Виклади кашу, зверху м'ясо й підливу."] },
+
+  { id: "z_kotlety", t: "Домашні курячі котлетки з вершковим картопляним пюре", k: "main", time: "50 хв", serves: 4,
+    from: { place: "remi", dish: "Домашні котлетки з картопляним пюре", what: "котлети з фермерського курчати, вершкове картопляне пюре й мариновані томати черрі; тут без томатів" },
+    hook: "Соковиті котлетки з курячого філе й дуже ніжне пюре на вершках з маслом.",
+    i: [["file", 700, "700 г"], ["tsybulia", 1, "1 шт"], ["yaytsya", 1, "1 шт"], ["vershky33", 50, "50 мл"], ["maslo", 40, "20 г у фарш + 20 г смажити"],
+        ["sukhari", 40, "для панірування"], ["krip", 0.3, "трохи"], ["sil", 0, "за смаком"],
+        "#Вершкове пюре", ["kartoplia", 1000, "1 кг"], ["vershky33", 150, "150 мл"], ["maslo", 50, "50 г"], ["muskat", 0, "дрібка"]],
+    s: ["Наріж філе дрібно ножем або прокрути крупно. Додай натерту цибулю, яйце, вершки, кріп, сіль і 20 г холодного масла кубиками — так котлети лишаються соковитими.",
+        "Сформуй 8 котлет, обваляй у сухарях, обсмаж на маслі по 3 хв з боку й доведи 10 хв у духовці при 180 °C.",
+        "Картоплю звари, злий воду, підсуши на вогні 1 хв і потовчи з маслом і гарячими вершками до шовковистості. Посоли, додай мускатний горіх."] },
+
+  { id: "z_vareniky", t: "Вареники з картоплею і шкварками з бекону", k: "main", time: "1 год 15 хв", serves: 4,
+    from: { place: "kanapa", dish: "Вареники", what: "«Канапа» робить вареники на заварному тісті (в меню — з качкою та з вишнями); тут класична картопляна начинка" },
+    hook: "Тонке еластичне заварне тісто, ніжна картопля з цибулею і хрусткі шкварки зверху.",
+    i: ["#Заварне тісто", ["boroshno", 400, "400 г"], ["voda", 0, "220 мл окропу"], ["oliya", 0, "2 ст. л."], ["sil", 0, "½ ч. л."],
+        "#Начинка", ["kartoplia", 800, "800 г"], ["tsybulia", 2, "2 шт"], ["maslo", 30, "30 г"],
+        "#Подача", ["bekon", 100, "100 г"], ["smetana", 200, "200 г"], ["krip", 0.3, "для подачі"]],
+    s: ["Тісто: до борошна з сіллю влий окріп з олією, перемішай ложкою, потім вимісь руками до гладкості. 20 хв під мискою.",
+        "Картоплю звари й потовчи з маслом. Одну цибулю обсмаж до золота й вмішай, посоли й поперчи.",
+        "Розкатай тісто тонко, виріж кружечки склянкою, зліпи вареники.",
+        "Вари в підсоленому окропі 3–4 хв після спливання.",
+        "Обсмаж бекон з другою цибулею до хрусту — це шкварки. Полий вареники, подавай зі сметаною й кропом."],
+    tip: "Ліпи одразу більше й заморозь на дошці: варяться прямо з морозилки." },
+
+  { id: "z_garbuz", t: "Гарбузовий крем-суп зі смаженими грибами", k: "main", time: "45 хв", serves: 4,
+    from: { place: "barykada", dish: "Гарбузовий крем-суп зі смаженими гливами", what: "запечений з білим вином гарбуз, вершки, гарбузове насіння, смажені гливи; є також у Milk Bar і «Публіцисті»" },
+    hook: "Солодкий запечений гарбуз, вершки й гриби, підсмажені до хрусту.",
+    i: [["garbuz", 1000, "1 кг"], ["tsybulia", 1, "1 шт"], ["morkva", 1, "1 шт"], ["chasnyk", 2, "2 зубчики"], ["vershky33", 200, "200 мл"],
+        ["pecheryci", 200, "200 г"], ["maslo", 20, "20 г"], ["nasinnia", 20, "20 г для подачі"], ["oliya", 0, "2 ст. л."], ["voda", 0, "600 мл"], ["sil", 0, "за смаком"]],
+    s: ["Гарбуз наріж кубиками, збризни олією й запікай 25 хв при 200 °C — так смак стане глибшим.",
+        "Обсмаж цибулю й моркву 7 хв, додай часник, гарбуз і воду, вари 10 хв.",
+        "Влий вершки й перебий блендером до гладкості, посоли.",
+        "Печериці наріж пластинами й обсмаж на маслі до хрусту.",
+        "Подавай суп з грибами й підсмаженим насінням."] },
+
+  { id: "z_kari", t: "Курча в карі з печеною картоплею і часниковою сметаною", k: "main", time: "50 хв", serves: 4,
+    from: { place: "publicist", dish: "Курча з табуле", what: "половина курчати в жовтій пасті карі, запікається, з соусом дзадзикі й табуле; тут з печеною картоплею й сметанним соусом" },
+    hook: "Курка, запечена в пряному маринаді карі до золотої скоринки разом з картоплею, і прохолодний часниковий соус.",
+    i: [["stegna", 1000, "1 кг"], ["kari", 0, "2 ст. л."], ["oliya", 0, "3 ст. л."], ["tsukor", 10, "2 ч. л."], ["chasnyk", 3, "3 зубчики"], ["sil", 0, "1 ч. л."],
+        ["kartoplia", 800, "800 г"],
+        "#Соус", ["smetana", 200, "200 г"], ["krip", 0.5, "½ пучка"], ["chasnyk", 1, "1 зубчик"]],
+    s: ["Змішай карі, олію, цукор, тертий часник і сіль, натри стегна й залиш на 20 хв (або на ніч).",
+        "Картоплю наріж часточками, змішай із залишком маринаду й виклади навколо курки. Запікай 35–40 хв при 200 °C до темно-золотої скоринки.",
+        "Соус: змішай сметану з дрібно порізаним кропом, тертим часником і дрібкою солі.",
+        "Подавай курку з картоплею й соусом."] },
+
+  { id: "z_grechka", t: "Зелена гречка з печерицями, вершками і яйцем пашот", k: "main", time: "30 хв", serves: 4,
+    from: { place: "milkbar", dish: "Гречана каша з грибами", what: "зелена гречана каша на курячому бульйоні з вершками, грибами, яйцем пашот і пармезановим крамблом" },
+    hook: "Ніжна зелена гречка на бульйоні з вершками, гриби, жовток, що розтікається, і пармезан.",
+    i: [["grechka_z", 300, "300 г"], ["voda", 0, "600 мл бульйону (з навару) або води"], ["vershky33", 100, "100 мл"], ["pecheryci", 300, "300 г"],
+        ["maslo", 30, "30 г"], ["yaytsya", 4, "4 шт"], ["otset", 0, "1 ст. л."], ["parmezan", 40, "40 г"], ["krip", 0.3, "для подачі"], ["sil", 0, "за смаком"]],
+    s: ["Промий гречку, залий бульйоном або водою, посоли й вари 15 хв під кришкою. Вмішай вершки й половину масла.",
+        "Печериці обсмаж на решті масла до золота.",
+        "Звари яйця пашот по 3 хв.",
+        "Виклади гречку, гриби, яйце, натертий пармезан і кріп."] },
+
+  // ── Десерти (кожен на 2–3 вечори) ──
+  { id: "z_mus", t: "Шоколадний мус з морською сіллю", k: "dessert", time: "20 хв + 3 год у холодильнику", serves: 4,
+    from: { place: "publicist", dish: "Шоколадний мус", what: "чорний шоколад, яйця, желатин, вершки, морська сіль" },
+    hook: "Гіркуватий шоколад, повітряна текстура і кристали солі зверху.",
+    i: [["shokolad", 150, "150 г"], ["vershky33", 200, "200 мл"], ["yaytsya", 2, "2 шт"], ["tsukor", 30, "2 ст. л."], ["maslo", 20, "20 г"],
+        ["sil", 0, "кілька кристалів крупної"]],
+    s: ["Розтопи шоколад з маслом на водяній бані, трохи остуди.",
+        "Розділи яйця. Жовтки по одному вмішай у шоколад.",
+        "Збий білки з цукром до стійких піків, вершки — до м'яких.",
+        "Вмішай у шоколад спершу вершки, потім білки, знизу вгору.",
+        "Розклади в склянки, 3 год у холодильник. Перед подачею — кілька кристалів солі."],
+    tip: "Яйця сирі: бери найсвіжіші." },
+
+  { id: "z_salami", t: "Шоколадна ковбаска з печивом і горіхами", k: "dessert", time: "20 хв + 3 год у холодильнику", serves: 6,
+    from: { place: "milkbar", dish: "Шоколадна салямі", what: "какао, хрустке пісочне печиво, волоський горіх, цукрова пудра" },
+    hook: "Шоколадно-масляна ковбаска з хрусткими шматочками печива й горіхів.",
+    i: [["pechyvo", 200, "200 г"], ["gorikhy", 70, "70 г"], ["maslo", 100, "100 г"], ["zgushchenka", 120, "120 г"],
+        ["kakao_p", 0, "3 ст. л. какао"], ["shokolad", 50, "50 г"], ["sil", 0, "дрібка"]],
+    s: ["Поламай печиво на шматочки різного розміру, горіхи порубай.",
+        "Розтопи масло з шоколадом, вмішай згущене молоко, какао й сіль.",
+        "Змішай з печивом і горіхами.",
+        "Сформуй на плівці ковбаску, щільно загорни, 3 год у холодильник.",
+        "Ріж кружальцями по 1 см."] },
+
+  { id: "z_vafelnyi", t: "Вафельний торт з вареним згущеним молоком і горіхами", k: "dessert", time: "20 хв + 4 год", serves: 6,
+    from: { place: "barykada", dish: "Вафельний торт з горіхами та помаранчевим джемом", what: "тонкі вафлі, згущене молоко, горішки, помаранчевий джем; тут з вишнею замість джему" },
+    hook: "Хрусткі вафлі, масляний крем з вареної згущенки, горіхи й прошарок вишні.",
+    i: [["vafli", 6, "6 коржів"], ["varene", 370, "1 банка"], ["maslo", 150, "150 г м'якого"], ["gorikhy", 100, "100 г"],
+        ["vyshni", 150, "150 г"], ["tsukor", 40, "3 ст. л."]],
+    s: ["Збий м'яке масло з вареним згущеним молоком до пишного крему.",
+        "Вишні з цукром уварюй 10 хв до густоти, остуди.",
+        "Горіхи підсмаж і порубай.",
+        "Збери: корж, крем, горіхи; на середньому шарі — вишня. Зверху й з боків крем і горіхи.",
+        "Притисни дошкою й залиш у холодильнику на 4 год."] },
+
+  { id: "z_vareniky_vyshni", t: "Вареники з вишнями на заварному тісті", k: "dessert", time: "1 год", serves: 4,
+    from: { place: "kanapa", dish: "Вареники з вишнями та м'ятним соусом", what: "заварне тісто, томлені з цукром вишні, вишневий гель, м'ятний соус, сметана" },
+    hook: "Як у «Канапі»: тонке заварне тісто, томлені вишні й вишневий сироп зі сметаною.",
+    i: ["#Тісто", ["boroshno", 300, "300 г"], ["voda", 0, "170 мл окропу"], ["oliya", 0, "1 ст. л."], ["sil", 0, "дрібка"],
+        "#Начинка", ["vyshni", 400, "400 г"], ["tsukor", 80, "80 г"], ["krokhmal", 15, "1 ст. л."],
+        "#Подача", ["smetana", 150, "150 г"]],
+    s: ["Вишні з половиною цукру прогрій 5 хв — вони «томляться» й пускають сік. Відкинь на сито, сік збережи.",
+        "Тісто: до борошна з сіллю влий окріп з олією, вимісь, 20 хв під мискою.",
+        "Вишні змішай з рештою цукру й крохмалем — так начинка не витече.",
+        "Зліпи вареники, вари 3–4 хв після спливання.",
+        "Сік вишень уварюй 5 хв до сиропу — це «гель». Подавай зі сметаною й сиропом."],
+    note: "М'ятного соусу немає, щоб не купувати м'яту." },
+
+  { id: "z_syrnyk_mak", t: "Сирник з маком і ягідним соусом", k: "dessert", time: "1 год + охолодити", serves: 6,
+    from: { place: "barykada", dish: "Сирник з маком «Остання Барикада»", what: "домашній сирник з вершковим творожним сиром і маком, з ягідним соусом" },
+    hook: "Високий запечений сирник з маком: вершковий, вологий, з кислинкою вишневого соусу.",
+    i: [["syr_kysl", 600, "600 г"], ["maskarpone", 100, "100 г — це «вершковий» сир"], ["yaytsya", 3, "3 шт"], ["tsukor", 120, "120 г"], ["manka", 40, "3 ст. л."],
+        ["mak", 60, "60 г"], ["vanilin", 1, "дрібка"], ["maslo", 10, "для форми"],
+        "#Соус", ["vyshni", 200, "200 г"], ["tsukor", 40, "3 ст. л."], ["krokhmal", 5, "1 ч. л."]],
+    s: ["Мак залий окропом на 15 хв, злий воду.",
+        "Перебий сир з маскарпоне до гладкості, додай яйця, цукор, манку й ванілін, вмішай мак. 15 хв постояти.",
+        "Печи у формі 20 см 50 хв при 170 °C, поки центр ледь тремтить. Остуди в духовці, потім у холодильник.",
+        "Соус: прогрій вишні з цукром, введи крохмаль з 2 ст. л. води, провари до густоти.",
+        "Подавай холодний сирник з теплим соусом."] },
+];
+
+const Z_DAYS = [
+ {
+  "d": "2026-11-30",
+  "m": [
+   [
+    "Сніданок",
+    "z_syrnyky"
+   ],
+   [
+    "Обід",
+    "z_kartoplia_hryby"
+   ],
+   [
+    "Вечеря",
+    "z_kyivska",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_mus",
+    "на два вечори"
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-01",
+  "m": [
+   [
+    "Сніданок",
+    "z_banosh"
+   ],
+   [
+    "Обід",
+    "z_kyivska",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_bograch",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_mus",
+    null,
+    true
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-02",
+  "m": [
+   [
+    "Сніданок",
+    "z_pankeyky"
+   ],
+   [
+    "Обід",
+    "z_bograch",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_galushky",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_salami",
+    "на три вечори"
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-03",
+  "m": [
+   [
+    "Сніданок",
+    "z_linivi"
+   ],
+   [
+    "Обід",
+    "z_galushky",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_garbuz",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_salami",
+    null,
+    true
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-04",
+  "m": [
+   [
+    "Сніданок",
+    "z_omlet"
+   ],
+   [
+    "Обід",
+    "z_garbuz",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_smazhenytsia",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_salami",
+    null,
+    true
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-05",
+  "m": [
+   [
+    "Сніданок",
+    "z_vivsianka"
+   ],
+   [
+    "Обід",
+    "z_smazhenytsia",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_tomlena",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_vafelnyi",
+    "на два вечори"
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-06",
+  "m": [
+   [
+    "Сніданок",
+    "z_mlyntsi"
+   ],
+   [
+    "Обід",
+    "z_tomlena",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_navar",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_vafelnyi",
+    null,
+    true
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-07",
+  "m": [
+   [
+    "Сніданок",
+    "z_syrnyky"
+   ],
+   [
+    "Обід",
+    "z_navar",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_deruny",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_vareniky_vyshni",
+    "на два вечори"
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-08",
+  "m": [
+   [
+    "Сніданок",
+    "z_banosh"
+   ],
+   [
+    "Обід",
+    "z_deruny",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_kari",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_vareniky_vyshni",
+    null,
+    true
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-09",
+  "m": [
+   [
+    "Сніданок",
+    "z_pankeyky"
+   ],
+   [
+    "Обід",
+    "z_kari",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_grechka",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_syrnyk_mak",
+    "на три вечори"
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-10",
+  "m": [
+   [
+    "Сніданок",
+    "z_linivi"
+   ],
+   [
+    "Обід",
+    "z_grechka",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_kotlety",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_syrnyk_mak",
+    null,
+    true
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "m": [
+   [
+    "Сніданок",
+    "z_omlet"
+   ],
+   [
+    "Обід",
+    "z_kotlety",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_mac",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_syrnyk_mak",
+    null,
+    true
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-12",
+  "m": [
+   [
+    "Сніданок",
+    "z_vivsianka"
+   ],
+   [
+    "Обід",
+    "z_mac",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_pasta_kurka",
+    "4 порції: половина — на завтрашній обід"
+   ],
+   [
+    "Десерт",
+    "z_mus",
+    "на два вечори"
+   ]
+  ]
+ },
+ {
+  "d": "2026-12-13",
+  "m": [
+   [
+    "Сніданок",
+    "z_mlyntsi"
+   ],
+   [
+    "Обід",
+    "z_pasta_kurka",
+    null,
+    true
+   ],
+   [
+    "Вечеря",
+    "z_vareniky",
+    "4 порції: половина — на обід 14.12"
+   ],
+   [
+    "Десерт",
+    "z_mus",
+    null,
+    true
+   ]
+  ]
+ }
+];
+RECIPES.push(...Z_RECIPES); MENUS.zaklady.days = Z_DAYS;
+const DAYS = MENUS[SITE].days;
+const SITE_RECIPES = RECIPES.filter(r => DAYS.some(d => d.m.some(m => m[1] === r.id)));
+const R = Object.fromEntries(RECIPES.map(r => [r.id, r]));
+const withAlt = id => R[id].alt ? [id, R[id].alt] : [id];
+const uniq = a => [...new Set(a)];
+function addDays(iso, n) { const t = new Date(iso + "T12:00:00"); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); }
+
+function buildShopping() {
+  const trips = { 1: {}, 2: {} };
+  const pantry = {};
+  for (const day of DAYS) {
+    for (const [slot, id, note, left] of day.m) {
+      if (left) continue;
+      for (const rid of withAlt(id)) for (const row of R[rid].i) {
+        if (typeof row === "string") continue;
+        const [k, q] = row;
+        if (k === "voda") continue;
+        if (!ITEMS[k]) { (pantry[k] = pantry[k] || []).push({ id: rid, show: row[2] || "" }); continue; }
+        if (!q) continue;
+        const it = ITEMS[k];
+        const trip = (it.fresh || it.meat) && day.d >= TRIP2_FROM ? 2 : 1;
+        const e = trips[trip][k] || (trips[trip][k] = { k, need: 0, freeze: 0, uses: [] });
+        e.need += q;
+        if (it.meat && day.d >= (trip === 1 ? FREEZE_FROM_1 : FREEZE_FROM_2)) e.freeze += q;
+        e.uses.push({ d: day.d, id: rid });
+      }
+    }
+  }
+  const STAPLES = ["morkva", "tsybulia", "boroshno", "yaytsya", "maslo", "vershky33", "moloko", "tsukor", "kartoplia", "chasnyk", "syr_kysl", "smetana", "parmezan", "vyshni"];
+  for (const t of [1, 2]) for (const e of Object.values(trips[t])) {
+    const it = ITEMS[e.k];
+    e.base = e.need;
+    if (it.have || !["г", "мл", "шт", "зубчик"].includes(it.u)) { if (it.u === "упаковка") e.need = Math.ceil(e.need); continue; }
+    if (e.k === "maskarpone") { e.need = Math.ceil(e.need / 250) * 250; continue; }
+    const f = STAPLES.includes(e.k) ? 1.2 : 1.1;
+    e.need = it.u === "г" || it.u === "мл" ? Math.ceil(e.need * f / 50) * 50 : Math.ceil(e.need * f);
+    if (it.homeQty && SITE === "nashe") e.need = Math.max(0, Math.ceil((e.base - it.homeQty) * f / 50) * 50);
+  }
+  return { trips, pantry };
+}
+
+function defrostReminders() {
+  const out = {};
+  for (const day of DAYS) {
+    const frozen = day.d >= TRIP2_FROM ? day.d >= FREEZE_FROM_2 : day.d >= FREEZE_FROM_1;
+    if (!frozen) continue;
+    for (const [slot, id, note, left] of day.m) {
+      if (left) continue;
+      const meats = withAlt(id).flatMap(rid => R[rid].i).filter(r => typeof r !== "string" && ITEMS[r[0]] && ITEMS[r[0]].meat).map(r => ITEMS[r[0]].n.toLowerCase()); meats.splice(0, meats.length, ...uniq(meats));
+      if (!meats.length) continue;
+      const prev = addDays(day.d, R[id].prepDayBefore ? -2 : -1);
+      (out[prev] = out[prev] || []).push({ id, meats });
+    }
+  }
+  return out;
+}
+
+function fmtQty(q, u) {
+  const r = x => Math.round(x * 1000) / 1000;
+  if (u === "г") return q >= 1000 ? `${r(q / 1000).toString().replace(".", ",")} кг` : `${Math.round(q)} г`;
+  if (u === "мл") return q >= 1000 ? `${r(q / 1000).toString().replace(".", ",")} л` : `${Math.round(q)} мл`;
+  if (u === "зубчик") return `${q} зубч. (≈ ${Math.max(1, Math.ceil(q / 9))} гол.)`;
+  if (u === "пучок") return `${Math.ceil(q)} пуч.`;
+  if (u === "упаковка") return `${Math.ceil(q)} уп.`;
+  if (u === "стебло") return `${q} стебл.`;
+  if (u === "скибка") return `${q} скибок`;
+  if (u === "пакетик") return `${Math.ceil(q)} пак.`;
+  return Number.isInteger(q) || q > 3 ? `${Math.ceil(q)} шт` : `${String(Math.round(q * 10) / 10).replace(".", ",")} шт`;
+}
+function packHint(it, q) {
+  if (!it.pack) return "";
+  const n = Math.ceil(q / it.pack - 1e-9);
+  return `${n} × ${it.packName}`;
+}
+const WD = ["неділя", "понеділок", "вівторок", "середа", "четвер", "пʼятниця", "субота"];
+const WD_S = ["нд", "пн", "вт", "ср", "чт", "пт", "сб"];
+const MON = ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const dt = iso => new Date(iso + "T12:00:00");
+const todayIso = (() => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; })();
+const short = iso => { const t = dt(iso); return `${WD_S[t.getDay()]} ${t.getDate()}.${String(t.getMonth() + 1).padStart(2, "0")}`; };
+const hashOf = id => "r-" + id.replace(/_/g, "-");
+const idOfHash = h => h.slice(2).replace(/-/g, "_");
+
+const store = {
+  key: "menu-2w-checks-" + SITE,
+  read() { try { return JSON.parse(localStorage.getItem(this.key) || "{}") || {}; } catch (e) { return {}; } },
+  write(v) { try { localStorage.setItem(this.key, JSON.stringify(v)); } catch (e) {} },
+};
+let checks = store.read();
+
+function whenCooked() {
+  const map = {};
+  for (const day of DAYS) for (const [slot, id, note, left] of day.m) {
+    for (const rid of withAlt(id)) (map[rid] = map[rid] || []).push(`${short(day.d)} — ${slot.toLowerCase()}${left ? " (залишки)" : ""}`);
+  }
+  return map;
+}
+
+function credit(r) {
+  if (r.own) return r.note && /зі скриншота/.test(r.note) ? "Твій рецепт зі скриншота." : (r.dictated || r.id === "khachapuri") ? "Твій рецепт, як ти його надиктувала." : "Твій рецепт з ролика, слово в слово.";
+  if (!r.from) return "";
+  const p = PLACES[r.from.place];
+  return `Натхнення: «${esc(r.from.dish)}» у <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>${p.who ? ` (${esc(p.who)})` : ""}. У меню закладу: ${esc(r.from.what)}. Рецепт для дому написаний за цим описом.`;
+}
+
+function renderMenu() {
+  const defrost = defrostReminders();
+  const pre = DAYS.filter(d => d.d < "2026-11-30");
+  const main = DAYS.filter(d => d.d >= "2026-11-30");
+  const weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
+  const seen = {};
+  let html = "";
+  const cookNo = {}, cooksTotal = {};
+  for (const d of DAYS) for (const [, cid, , cl] of d.m) if (!cl) cooksTotal[cid] = (cooksTotal[cid] || 0) + 1;
+  weeks.forEach((w, wi) => {
+    const label = pre.length && wi === 0 ? "Сьогодні" : `Тиждень ${pre.length ? wi : wi + 1}`;
+    html += `<h2 class="week">${label} <small>${short(w[0].d)}${w.length > 1 ? " — " + short(w[w.length - 1].d) : ""}</small></h2><div class="days">`;
+    for (const day of w) {
+      const t = dt(day.d);
+      const isToday = day.d === todayIso;
+      html += `<article class="day${isToday ? " today" : ""}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
+      for (const [slot, id, note, left] of day.m) {
+        const r = R[id];
+        if (!left) { cookNo[id] = (cookNo[id] || 0) + 1; seen[id] = day.d; }
+        const n = cookNo[id] || 1, many = (cooksTotal[id] || 0) > 1;
+        const ORD = ["", "1-ше", "2-ге", "3-тє", "4-те", "5-те"];
+        const sub = left ? `<span class="tag-left">залишки ${many ? `з ${n}-го приготування (${short(seen[id] || day.d)})` : seen[id] ? `з ${short(seen[id])}` : ""}</span>${note ? " · " + esc(note) : ""}`
+          : `${many ? `<span class="tag-again">${ORD[n] || n + "-те"} приготування</span> · ` : ""}${esc(r.time)}${note ? " · " + esc(note) : ""}`;
+        html += `<div class="meal${left ? " left" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub}</div></div></div>`;
+      }
+      if (defrost[day.d]) {
+        const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
+        html += `<div class="defrost">Увечері переклади з морозилки в холодильник: ${esc(txt)}.</div>`;
+      }
+      html += `</div></article>`;
+    }
+    html += `</div>`;
+  });
+  if (typeof PLACES !== "undefined" && SITE === "zaklady") {
+    const usedPlaces = {};
+    for (const r of SITE_RECIPES) if (r.from) (usedPlaces[r.from.place] = usedPlaces[r.from.place] || []).push(r);
+    html += `<h2 class="week">Звідки страви</h2><div class="places">` + Object.entries(usedPlaces).map(([k, rs]) => {
+      const p = PLACES[k];
+      return `<div class="place"><div class="place-name"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>${p.who ? `<small>${esc(p.who)}</small>` : ""}</div><ul>${rs.map(r => `<li><a href="#${hashOf(r.id)}">${esc(r.from.dish)}</a></li>`).join("")}</ul></div>`;
+    }).join("") + `</div>`;
+  }
+  document.getElementById("view-menu").innerHTML = html;
+}
+
+const FILTERS = [["all", "Усі"], ["breakfast", "Сніданки"], ["main", "Обід і вечеря"], ["dessert", "Десерти"]];
+let filter = "all";
+function renderRecipes() {
+  const when = whenCooked();
+  document.getElementById("filters").innerHTML = FILTERS.map(([k, l]) => `<button class="filter" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("");
+  const list = SITE_RECIPES.filter(r => filter === "all" || (filter === "main" ? (r.k === "main" || r.k === "lunch") : r.k === filter));
+  document.getElementById("recipe-list").innerHTML = list.map(r => {
+    const ing = r.i.map(row => {
+      if (typeof row === "string") return `<li class="grp">${esc(row.slice(1))}</li>`;
+      const [k, q, show, label] = row;
+      const name = label || (ITEMS[k] ? ITEMS[k].n : PANTRY[k]);
+      return `<li><span>${esc(name.charAt(0).toUpperCase() + name.slice(1))}</span><span>${esc(show || "")}</span></li>`;
+    }).join("");
+    const steps = r.s.map(s => `<li>${esc(s)}</li>`).join("");
+    const times = (when[r.id] || []).filter(x => !x.includes("залишки"));
+    const placeChip = r.from ? `<span class="chip chef">${esc(PLACES[r.from.place].name)}</span>` : (r.own ? `<span class="chip own">твій рецепт</span>` : "");
+    return `<details class="recipe" id="${hashOf(r.id)}"><summary>
+        <span class="r-head"><span class="r-meta">${placeChip}<span class="chip">${esc(KINDS[r.k])}</span><span class="chip">${esc(r.time)}</span>${times.length > 1 ? `<span class="chip again">${times.length} рази в меню</span>` : ""}</span>
+        <span class="r-title">${esc(r.t)}</span><span class="r-hook">${esc(r.hook || "")}</span><span class="r-open">Відкрити рецепт</span></span></summary>
+      <div class="r-body"><div><h3>Що треба <small>· ${r.serves} ${r.serves >= 5 ? "порцій" : r.serves === 1 ? "порція" : "порції"}</small></h3><ul class="ing">${ing}</ul></div>
+      <div><h3>Як готувати</h3><ol class="steps">${steps}</ol>${r.tip ? `<div class="tip">${esc(r.tip)}</div>` : ""}${r.note ? `<div class="tip note">${esc(r.note)}</div>` : ""}<div class="when">У меню: ${esc((when[r.id] || []).join(", "))}</div><div class="credit">${credit(r)}</div></div></div></details>`;
+  }).join("");
+}
+
+function buyHint(k, need) {
+  if (k === "morkva") { const kg = Math.ceil(need * 0.14 * 2) / 2; return `Бери середню моркву, ≈ 120–150 г штука (як долоня завдовжки): ${need} шт ≈ ${String(kg).replace(".", ",")} кг. Для плову — рівну й товстеньку, щоб гарно різалась соломкою.`; }
+  if (k === "kartoplia") { const pcs = Math.ceil(need / 150); return `Бери середню, розміром з кулак (≈ 150 г): ≈ ${pcs} шт. Для пюре — розсипчасту з жовтуватою м'якоттю, для смаження з беконом — щільну (рожеву чи білу), щоб не розварювалась.`; }
+  if (k === "tsybulia") { const w = Math.ceil(need * 0.55), r = Math.ceil(need * 0.25), sh = Math.ceil(need * 0.2) * 2; return `≈ ${need} цибулин разом: ~${w} білої (ріпчастої), ~${r} червоної, ~${sh} шалотів (2 шалоти ≈ 1 цибулина). Шалот — у бешамель, соуси, паштет; червона — до оселедця й засмажки; біла — у плов, лазанью, тефтелі.`; }
+  return "";
+}
+
+let shopView = "metro";
+let hideDone = false;
+try { hideDone = localStorage.getItem("menu-2w-hidedone-" + SITE) === "1"; } catch (e) {}
+try { const v = localStorage.getItem("menu-2w-shopview2-" + SITE); if (v === "dishes" || v === "metro") shopView = v; } catch (e) {}
+const ddmm = d => d.slice(8, 10) + "." + d.slice(5, 7);
+function dishPlan(n) {
+  const out = {};
+  for (const day of DAYS) for (const [slot, id, note, left] of day.m) {
+    if (left) continue;
+    for (const rid of withAlt(id)) for (const row of R[rid].i) {
+      if (typeof row === "string") continue;
+      const [k, q] = row;
+      if (!ITEMS[k] || !q) continue;
+      const it = ITEMS[k];
+      const trip = (it.fresh || it.meat) && day.d >= TRIP2_FROM ? 2 : 1;
+      if (trip !== n) continue;
+      const g = out[rid] || (out[rid] = { id: rid, first: day.d, dates: new Set(), items: {}, times: {} });
+      g.dates.add(day.d);
+      g.items[k] = (g.items[k] || 0) + q;
+      (g.times[k] = g.times[k] || new Set()).add(day.d);
+    }
+  }
+  return Object.values(out).sort((a, b) => a.first.localeCompare(b.first));
+}
+function twoWeeks(k, trips) {
+  const e1 = trips[1][k], e2 = trips[2][k];
+  if (!e1 || !e2) return "";
+  const it = ITEMS[k], per = {};
+  for (const n of [1, 2]) for (const g of dishPlan(n)) if (g.items[k]) per[g.id] = (per[g.id] || 0) + g.items[k];
+  const list = Object.entries(per).map(([id, q]) => `${esc(R[id].t)} — ${fmtQty(q, it.u)}`).join("; ");
+  return `<br><span class="twoweeks"><b>За два тижні:</b> ${list}. Разом у рецептах ${fmtQty(e1.base + e2.base, it.u)} → купуємо ${fmtQty(e1.need, it.u)} у першу закупку + ${fmtQty(e2.need, it.u)} у другу = ${fmtQty(e1.need + e2.need, it.u)}.</span>`;
+}
+function pantryAmount(uses) {
+  const sums = {}, other = [];
+  for (const u of uses) {
+    const m = String(u.show || "").replace(",", ".").match(/(\d+(?:\.\d+)?)\s*(мл|г|ст\. л\.|ч\. л\.|шт)(?![а-яіїє])/);
+    if (m) sums[m[2]] = (sums[m[2]] || 0) + parseFloat(m[1]); else other.push(u.show);
+  }
+  const parts = Object.entries(sums).map(([unit, n]) => `${String(Math.round(n * 10) / 10).replace(".", ",")} ${unit}`);
+  return esc(parts.length ? parts.join(" + ") : "на око");
+}
+function renderShop() {
+  const { trips, pantry } = buildShopping();
+  const mustKeys = (MENUS[SITE].must || []).map(x => x.k);
+  const pantryKeys = Object.keys(pantry).filter(k => k !== "voda" && k !== "kava_zaklad" && !(k === "oliya_ol" && mustKeys.includes("oliya_ol_buy"))).sort((x, y) => PANTRY[x].localeCompare(PANTRY[y], "uk"));
+  const row = (key, name, forTxt, qty, pack, extra) => `<div class="item${checks[key] ? " done" : ""}"><label><input type="checkbox" data-key="${key}" ${checks[key] ? "checked" : ""}>
+        <span class="nm">${esc(name)}${extra || ""}</span>
+        <span class="qty">${qty}${pack ? `<span class="pack">${esc(pack)}</span>` : ""}</span></label>${forTxt ? `<details class="more"><summary>куди йде</summary><div>${forTxt.replace(/^<br>/, "")}</div></details>` : ""}</div>`;
+  const trip = (n, meta) => {
+    const rows = Object.values(trips[n]).sort((a, b) => ITEMS[a.k].c - ITEMS[b.k].c || ITEMS[a.k].n.localeCompare(ITEMS[b.k].n, "uk"));
+    const keys = rows.map(e => `${n}:${e.k}`).concat(n === 1 ? pantryKeys.map(k => "p:" + k).concat((MENUS[SITE].must || []).map(x => "m:" + x.k)) : []);
+    const done = keys.filter(k => checks[k]).length;
+    let html = `<section class="trip" data-trip="${n}"><div class="trip-head"><h2>${n}. ${esc(meta.title)}</h2><p class="when">${esc(meta.when)}</p></div>
+      <div class="bar"><i style="width:${keys.length ? Math.round(done / keys.length * 100) : 0}%"></i></div><div class="count">Відмічено ${done} з ${keys.length}</div>`;
+    if (shopView === "dishes") {
+      const groups = dishPlan(n);
+      const shared = {};
+      for (const g of groups) for (const k in g.items) (shared[k] = shared[k] || []).push(g.id);
+      const pantryByDish = {};
+      if (n === 1) for (const k of pantryKeys) for (const u of pantry[k]) {
+        const m = pantryByDish[u.id] || (pantryByDish[u.id] = {});
+        (m[k] = m[k] || new Set()).add(u.show);
+      }
+      for (const g of groups) {
+        const r = R[g.id];
+        const dates = [...g.dates].sort().map(ddmm).join(", ");
+        html += `<div class="cat dish"><h3><a href="#r-${g.id}">${esc(r.t)}</a> <span class="dates">${esc(dates)}</span></h3>`;
+        const ks = Object.keys(g.items).sort((a, b) => ITEMS[a].c - ITEMS[b].c || ITEMS[a].n.localeCompare(ITEMS[b].n, "uk"));
+        for (const k of ks) {
+          const it = ITEMS[k], e = trips[n][k];
+          const parts = groups.filter(x => x.items[k]).map(x => `${x.id === g.id ? "<b>" : ""}${esc(R[x.id].t)} — ${fmtQty(x.items[k], it.u)}${x.times[k].size > 1 ? ` (${x.times[k].size} рази по ${fmtQty(x.items[k] / x.times[k].size, it.u)})` : ""}${x.id === g.id ? "</b>" : ""}`);
+          const have = it.have ? ` <span class="have">вже є вдома</span>` : it.homeQty && SITE === "nashe" ? ` <span class="have">${fmtQty(it.homeQty, it.u)} вже є вдома — докупити</span>` : "";
+          const qty = `<span class="buy">${it.have ? "треба" : ONE_TRIP ? "купити" : n === 1 ? "купити зараз" : "купити 5.12"}</span>${fmtQty(e.need, it.u)}`;
+          const forTxt = `${parts.length > 1 ? "Іде в:" : "Іде в"} ${parts.join("; ")}` + (e.need !== e.base ? `<br>разом у рецептах ${fmtQty(e.base, it.u)}, купуємо з запасом` : "") + twoWeeks(k, trips) + (e.freeze ? `<br><span class="freeze">${fmtQty(e.freeze, it.u)} одразу в морозилку</span>` : "");
+          html += row(`${n}:${k}`, it.n, forTxt, qty, packHint(it, e.need), have);
+        }
+        const pk = Object.keys(pantryByDish[g.id] || {}).sort((x, y) => PANTRY[x].localeCompare(PANTRY[y], "uk"));
+        for (const k of pk) {
+          const name = PANTRY[k].charAt(0).toUpperCase() + PANTRY[k].slice(1);
+          html += row("p:" + k, name, "", (k === "sil" ? "на око" : pantryAmount([...pantryByDish[g.id][k]].map(show => ({ show })))), "", "");
+        }
+        html += `</div>`;
+      }
+      if (n === 1 && (MENUS[SITE].must || []).length) {
+        html += `<div class="cat"><h3>Обов'язково, поза рецептами</h3>${MENUS[SITE].must.map(x => row("m:" + x.k, x.n, esc(x.why), esc(x.qty), "", "")).join("")}</div>`;
+      }
+      return html + `</section>`;
+    }
+    let cat = -1;
+    for (const e of rows) {
+      const it = ITEMS[e.k];
+      if (it.c !== cat) { if (cat !== -1) html += `</div>`; cat = it.c; html += `<div class="cat"><h3>${esc(CATS[cat])}</h3>`; }
+      const uses = [...new Set(e.uses.map(u => R[u.id].t))];
+      const freeze = e.freeze ? `<br><span class="freeze">${fmtQty(e.freeze, it.u)} одразу в морозилку</span>` : "";
+      const have = it.have ? ` <span class="have">вже є вдома</span>` : it.homeQty && SITE === "nashe" ? ` <span class="have">${fmtQty(it.homeQty, it.u)} вже є вдома — докупити</span>` : "";
+      const base = e.base !== undefined && e.base !== e.need ? `<span class="pack">у рецептах ${fmtQty(e.base, it.u)}</span>` : "";
+      const hint = buyHint(e.k, e.need);
+      html += row(`${n}:${e.k}`, it.n, esc(uses.join(", ")) + (e.base !== undefined && e.base !== e.need ? `<br>у рецептах ${fmtQty(e.base, it.u)}, купуємо з запасом` : "") + twoWeeks(e.k, trips) + freeze + (hint ? `<br><span class="buyhint">${esc(hint)}</span>` : ""), fmtQty(e.need, it.u), packHint(it, e.need), have);
+    }
+    if (cat !== -1) html += `</div>`;
+    if (n === 1 && (MENUS[SITE].must || []).length) {
+      html += `<div class="cat"><h3>Обов'язково, поза рецептами</h3>${MENUS[SITE].must.map(x => row("m:" + x.k, x.n, esc(x.why), esc(x.qty), "", "")).join("")}</div>`;
+    }
+    if (n === 1 && pantryKeys.length) {
+      html += `<div class="cat"><h3>Спеції, олія, сіль і дрібниці — на обидва тижні</h3>`;
+      for (const k of pantryKeys) {
+        const uses = pantry[k];
+        const byDish = {};
+        for (const u of uses) (byDish[R[u.id].t] = byDish[R[u.id].t] || new Set()).add(u.show);
+        const forTxt = Object.entries(byDish).map(([t, set]) => `${esc(t)}: ${esc([...set].filter(Boolean).join(" / ") || "трохи")}`).join("; ");
+        const name = PANTRY[k].charAt(0).toUpperCase() + PANTRY[k].slice(1);
+        html += row("p:" + k, name, forTxt, k === "sil" ? "на око" : pantryAmount(uses), "", "");
+      }
+      html += `</div>`;
+    }
+    return html + `</section>`;
+  };
+  const allBuy = new Set([...Object.keys(trips[1]), ...Object.keys(trips[2])]);
+  const haveCount = [...allBuy].filter(k => ITEMS[k].have).length;
+  document.getElementById("view-shop").innerHTML = `
+    <details class="howto"><summary>Як читати список</summary><div class="shop-intro">
+      <p style="margin:0"><b>${allBuy.size} продуктів і ${pantryKeys.length} спецій та дрібниць.</b> Праворуч — скільки купити всього (з запасом). Під кожним продуктом є «куди йде» — натисни, щоб побачити, в які страви і скільки.</p>
+      <p style="margin:0">${ONE_TRIP ? "Закупка одна, на всі два тижні. Мʼясо для страв з 3.12 одразу клади в морозилку." : "Перша закупка — усе, що довго лежить, усе мʼясо на два тижні і свіже на перший тиждень. Друга — молочне, зелень, хліб і свіже мʼясо на другий тиждень."}</p>
+      <p style="margin:0">«За стравами» — продукти під кожною стравою; «За відділами» — кожен продукт один раз. Галочки спільні. Вони зберігаються лише в цьому браузері.</p>
+    </div></details>
+    <div class="shopbar">
+      <button class="btn${shopView === "metro" ? " on" : ""}" data-shopview="metro" aria-pressed="${shopView === "metro"}">За відділами</button>
+      <button class="btn${shopView === "dishes" ? " on" : ""}" data-shopview="dishes" aria-pressed="${shopView === "dishes"}">За стравами</button>
+      <button class="btn${hideDone ? " on" : ""}" data-hidedone="1" aria-pressed="${hideDone}">${hideDone ? "Показати куплене" : "Сховати куплене"}</button>
+    </div>
+    ${trip(1, TRIP1)}${Object.keys(trips[2]).length ? trip(2, TRIP2) : ""}
+    ${(MENUS[SITE].extras || []).length ? `<section class="trip"><div class="trip-head"><h2>Екстра, за бажанням</h2><p class="when">не обов'язково, якщо буде настрій</p></div><div class="cat">${MENUS[SITE].extras.map(x => row("x:" + x.k, x.n, esc(x.why), "1", "", "")).join("")}</div></section>` : ""}
+    <div class="reset"><button class="btn" id="reset">Зняти всі галочки</button><span id="reset-confirm" hidden><button class="btn danger" id="reset-yes">Так, зняти</button> <button class="btn" id="reset-no">Ні</button></span></div>`;
+  document.getElementById("view-shop").classList.toggle("hide-done", hideDone);
+}
+
+function show(view) {
+  for (const v of ["menu", "recipes", "shop"]) document.getElementById("view-" + v).hidden = v !== view;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === view ? "page" : "false"));
+}
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith("r-") && R[idOfHash(h)]) {
+    if (filter !== "all") { filter = "all"; renderRecipes(); }
+    show("recipes");
+    const el = document.getElementById(h);
+    if (el) { el.open = true; requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); }
+    return;
+  }
+  show(["recipes", "shop"].includes(h) ? h : "menu");
+  if (!h || h === "menu") window.scrollTo(0, 0);
+}
+
+document.title = MENUS[SITE].title;
+document.getElementById("site-title").textContent = MENUS[SITE].title;
+document.getElementById("site-lede").textContent = MENUS[SITE].lede;
+if (SITE === "nashe") document.getElementById("site-footer").textContent = "Меню на двох. Вася не їсть болгарського перцю, свіжих помідорів шматочками, капусти, броколі й листя салату; Ксюша не любить родзинок. Таких страв тут немає.";
+renderMenu(); renderRecipes(); renderShop(); route();
+window.addEventListener("hashchange", route);
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  filter = b.dataset.f; renderRecipes();
+});
+document.getElementById("view-shop").addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.key; if (!k) return;
+  if (e.target.checked) checks[k] = true; else delete checks[k];
+  store.write(checks); const y = window.scrollY; renderShop(); window.scrollTo(0, y);
+});
+document.getElementById("view-shop").addEventListener("click", e => {
+  const c = document.getElementById("reset-confirm");
+  const hd = e.target.closest("[data-hidedone]");
+  if (hd) { hideDone = !hideDone; try { localStorage.setItem("menu-2w-hidedone-" + SITE, hideDone ? "1" : "0"); } catch (err) {} const y = window.scrollY; renderShop(); window.scrollTo(0, y); return; }
+  const sv = e.target.closest("[data-shopview]");
+  if (sv) { shopView = sv.dataset.shopview; try { localStorage.setItem("menu-2w-shopview2-" + SITE, shopView); } catch (err) {} renderShop(); document.getElementById("view-shop").scrollIntoView({ block: "start" }); return; }
+  if (e.target.id === "reset") c.hidden = false;
+  if (e.target.id === "reset-no") c.hidden = true;
+  if (e.target.id === "reset-yes") { checks = {}; store.write(checks); renderShop(); }
+});
+</script>
+
+</body>
+</html>
