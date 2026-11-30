@@ -139,6 +139,10 @@ ol.steps li::marker { font-family: var(--f-hand); color: var(--beet); font-size:
 .shopview-note { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
 .cat.dish h3 a { color: inherit; text-decoration: none; }
 .cat.dish h3 .dates { font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.ownform { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; gap: 8px; margin: 10px 0 6px; }
+.ownform input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; min-width: 0; }
+.ownform .btn { min-height: 44px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.trip.own .ownempty { margin: 4px 0 0; }
 .item { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); cursor: pointer; }
 .item input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ok); cursor: pointer; }
 .item .nm { font-weight: 600; }
@@ -1937,6 +1941,9 @@ let flags = null;
 try { flags = JSON.parse(localStorage.getItem("menu-2w-flags-" + SITE) || "null"); } catch (e) { flags = null; }
 if (!flags || typeof flags !== "object") flags = SITE === "nashe" ? { "m:oliya_ol_buy": true } : {};
 const saveFlags = () => { try { localStorage.setItem("menu-2w-flags-" + SITE, JSON.stringify(flags)); } catch (e) {} };
+let own = [];
+try { own = JSON.parse(localStorage.getItem("menu-2w-own-" + SITE) || "[]") || []; if (!Array.isArray(own)) own = []; } catch (e) { own = []; }
+const saveOwn = () => { try { localStorage.setItem("menu-2w-own-" + SITE, JSON.stringify(own)); } catch (e) {} };
 const saveRemoved = () => { try { localStorage.setItem("menu-2w-removed-" + SITE, JSON.stringify(removed)); } catch (e) {} };
 try {
   if (!localStorage.getItem("menu-2w-restore-1-" + SITE)) {
@@ -2166,6 +2173,10 @@ function renderShop() {
       <button class="btn${shopView === "dishes" ? " on" : ""}" data-shopview="dishes" aria-pressed="${shopView === "dishes"}">За стравами</button>
       <button class="btn${hideDone ? " on" : ""}" data-hidedone="1" aria-pressed="${hideDone}">${hideDone ? "Показати куплене" : "Сховати куплене"}</button>
     </div>
+    <section class="trip own"><div class="trip-head"><h2>Докупити</h2><p class="when">що вирішили докупити цього тижня — додавайте самі</p></div>
+      <form class="ownform" id="ownform" autocomplete="off"><input id="own-n" type="text" placeholder="Що купити" aria-label="Що купити" maxlength="80" required><input id="own-q" type="text" placeholder="Скільки" aria-label="Скільки" maxlength="20"><button class="btn" type="submit">Додати</button></form>
+      ${own.length ? `<div class="cat">${own.map(o => row("o:" + o.id, o.n, "", esc(o.q || ""), "", "")).join("")}</div>` : `<p class="when ownempty">Поки нічого — напиши вище й натисни «Додати».</p>`}
+    </section>
     ${trip(1, TRIP1)}${Object.keys(trips[2]).length ? trip(2, TRIP2) : ""}
     ${(MENUS[SITE].extras || []).length ? `<section class="trip"><div class="trip-head"><h2>Екстра, за бажанням</h2><p class="when">не обов'язково, якщо буде настрій</p></div><div class="cat">${MENUS[SITE].extras.map(x => row("x:" + x.k, x.n, esc(x.why), "1", "", "")).join("")}</div></section>` : ""}
     ${Object.keys(removed).length ? `<section class="trip removed"><div class="trip-head"><h2>Прибрані позиції</h2><button class="btn" type="button" data-restore-all="1">Повернути всі</button></div>${Object.entries(removed).map(([k, nm]) => `<div class="item restore"><span class="nm">${esc(nm)}</span><button class="btn" type="button" data-restore="${k}">Повернути</button></div>`).join("")}</section>` : ""}
@@ -2205,12 +2216,22 @@ document.getElementById("view-shop").addEventListener("change", e => {
   if (e.target.checked) checks[k] = true; else delete checks[k];
   store.write(checks); const y = window.scrollY; renderShop(); window.scrollTo(0, y);
 });
+document.getElementById("view-shop").addEventListener("submit", e => {
+  if (e.target.id !== "ownform") return;
+  e.preventDefault();
+  const n = document.getElementById("own-n").value.trim(), q = document.getElementById("own-q").value.trim();
+  if (!n) return;
+  own.push({ id: String(Date.now()) + Math.floor(Math.random() * 1000), n, q });
+  saveOwn(); const y = window.scrollY; renderShop(); window.scrollTo(0, y);
+  const f = document.getElementById("own-n"); if (f) f.focus();
+});
 document.getElementById("view-shop").addEventListener("click", e => {
   const c = document.getElementById("reset-confirm");
   const fl = e.target.closest("[data-flag]");
   if (fl) { const k = fl.dataset.flag; if (flags[k]) delete flags[k]; else flags[k] = true; saveFlags(); const y = window.scrollY; renderShop(); window.scrollTo(0, y); return; }
   const del = e.target.closest("[data-del]"), res = e.target.closest("[data-restore]"), resAll = e.target.closest("[data-restore-all]");
   if (del || res || resAll) {
+    if (del && del.dataset.del.startsWith("o:")) { const id = del.dataset.del.slice(2); own = own.filter(o => o.id !== id); saveOwn(); delete checks[del.dataset.del]; delete flags[del.dataset.del]; store.write(checks); saveFlags(); const y = window.scrollY; renderShop(); window.scrollTo(0, y); return; }
     if (del) removed[del.dataset.del] = del.dataset.name;
     if (res) delete removed[res.dataset.restore];
     if (resAll) removed = {};
