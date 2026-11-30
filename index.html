@@ -139,6 +139,9 @@ ol.steps li::marker { font-family: var(--f-hand); color: var(--beet); font-size:
 .shopview-note { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
 .cat.dish h3 a { color: inherit; text-decoration: none; }
 .cat.dish h3 .dates { font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 6px; }
+.bought { display: block; font-size: 13px; font-weight: 500; color: #2F6B3A; margin-top: 2px; }
+.bought.short, .bought.none { color: #B3261E; }
+.extra-list { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
 .ownform { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; gap: 8px; margin: 10px 0 6px; }
 .ownform input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; font-size: 16px; min-width: 0; }
 .ownform .btn { min-height: 44px; background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -1153,6 +1156,86 @@ const ONE_TRIP = SITE === "nashe"; // наше меню: одна закупка
 const TRIP2_FROM = ONE_TRIP ? "2099-01-01" : "2026-12-06";
 const FREEZE_FROM_1 = "2026-12-03";
 const FREEZE_FROM_2 = "2026-12-10";
+
+// ════ Чек Metro 29.11 — що куплено насправді (наше меню) ════
+// [скільки куплено в одиницях продукту або null, як написано в чеку]
+const BOUGHT_RECEIPT = { date: "29.11", total: "14 700,02 грн" };
+const BOUGHT = SITE !== "nashe" ? {} : {
+  farsh_yag: [2000, "фарш домашній Глобино, 4 × 500 г"],
+  file: [1945, "філе куряче, 0,969 + 0,976 кг"],
+  svynyna: [1888, "вирізка свиняча (не лопатка), 0,920 + 0,968 кг"],
+  pechinka: [700, "печінка куряча, 0,7 кг"],
+  oseledets: [null, "філе оселедця Zigmas в олії, 1 уп."],
+  rulet: [500, "рулет з філе курки, 500 г"],
+  bekon: [812, "грудинка копчено-варена Глобино (замість бекону), 0,812 кг"],
+  smetana: [300, "сметана Ферма 20%, 300 г"],
+  moloko_bl: [1800, "молоко безлактозне 2,5%, 2 × 900 г"],
+  maslo: [1000, "масло 73%, 5 × 200 г"],
+  yaytsya: [30, "яйця: 2 уп. по 10 + 1 уп. 10"],
+  syr_kysl: [1000, "сир к/м 9%, 5 × 200 г"],
+  maskarpone: [750, "маскарпоне Granarolo, 3 × 250 г"],
+  vershky33: [950, "вершки 33%, 950 г"],
+  kefir: [420, "кефір 2,5%, 420 г"],
+  moloko: [0, "звичайного молока в чеку немає — є 2 л безлактозного"],
+  suluguni_kh: [360, "сир сулугуні Ферма, 2 × 180 г"],
+  mocarela_kh: [360, "сир моцарела Ферма, 2 × 180 г"],
+  cheddar: [300, "замість чедеру — сир «Голландія» Комо (з куска 0,964 кг)"],
+  syr_lazania: [400, "сир «Голландія» Комо (з того ж куска 0,964 кг)"],
+  parmezan: [300, "грана падано терта, 3 × 100 г"],
+  gorgonzola: [0, "у чеку немає"],
+  morkva: [10, "морква, сітка 1,5 кг (≈ 10 шт)"],
+  tsybulia: [8, "цибуля мікс, 1 кг (≈ 8 шт)"],
+  limon: [4, "лимони, 0,485 кг (≈ 4 шт)"],
+  ohirok: [4, "огірки корнішони, 0,4 кг (≈ 4 шт)"],
+  chasnyk: [27, "часник фасований, 3 головки (≈ 27 зубч.)"],
+  kartoplia: [2500, "картопля для варіння, 2,5 кг"],
+  apelsyn: [0, "у чеку немає (на мюслі взяли з дому)"],
+  banany: [3, "банани, 0,635 кг — пішли в мюслі"],
+  grushi: [4, "груші конференція, 0,715 кг (≈ 4 шт)"],
+  khlib: [1, "хліб бородинський, 400 г"],
+  briosh: [18, "хліб тостовий пшеничний XXL, 750 г (≈ 18 скибок)"],
+  pasta: [1000, "Barilla pipe rigate, 2 × 500 г (+ ньоки De Cecco 500 г)"],
+  vivsianka: [500, "вівсянка плющена, 500 г"],
+  boroshno: [2000, "борошно, 2 кг"],
+  pelati: [2400, "томати різані МС, 3 × 800 г (замість пелаті)"],
+  ogirky_kv: [0, "у чеку немає"],
+  sous_barilla: [0, "у чеку немає (у чеку є соус TAR Jimmy трюфель/песто 320 г)"],
+  lohyna: [1000, "лохина, 1 кг"],
+  vyshni: [1000, "вишня без кісточки, 1 кг"],
+  slyvy: [2500, "слива половинки, 2,5 кг"],
+  gorikhy: [240, "суміш горіхів Activita, 2 × 120 г — 200 г пішли в мюслі"],
+  tsukor: [1105, "цукор 1 кг + ванільний цукор 3 × 35 г"],
+  vanilin: [3, "ванільний цукор, 3 × 35 г"],
+  zgushchenka: [440, "молоко згущене 8,5%, 440 г"],
+  prypr_plov: [2, "приправа до плову, 150 г (вистачить на обидва плови)"],
+  pudra: [250, "пудра цукрова, 250 г"],
+  savoiardi: [500, "печиво для тірамісу, 500 г"],
+  "p:paprika": [null, "паприка червона копчена"],
+  "p:koryca": [null, "кориця мелена, 20 г"],
+  "p:kakao_p": [null, "какао-порошок, 80 г"],
+  "p:rom": [null, "рому в чеку немає — є Ballantine's 2 × 50 мл"],
+  "m:foil_big": [null, "форми з фольги 2,1 л, 10 шт"],
+  "m:khlib_extra": [null, "тостовий хліб XXL — з запасом"],
+  "m:solodoshchi": [null, "Ritter Sport, Bob Snail ×3, M&M's ×2"],
+  "m:sneky": [null, "Lay's Baked ×2, брускети Maretti ×3"],
+  "m:tsukerky": [null, "After Eight, Toffifee ×2, Lukas ×3"],
+  "m:chai_zel": [null, "чай Lovare «3 асорті» — перевір, чи є зелений"],
+  "m:makarony_extra": [null, "ньоки De Cecco, 500 г"],
+  "m:pepsi": [0, "Pepsi немає — замість неї лимонади Натахтарі ×4"],
+  "m:oliya_ol_buy": [0, "у чеку немає"],
+  "m:kopch_sil": [0, "копченої немає — купили сіль морську з часником і цибулею"],
+};
+const BOUGHT_EXTRA = SITE !== "nashe" ? [] : [
+  "Яловичина, лопатка — 1,433 кг (750 г пішли на рвану телятину, ≈ 680 г лишилось)",
+  "Пиво Kozel темне — 2 × 0,5 л (одне пішло в телятину)",
+  "Гвоздика ціла — 10 г (у телятину)",
+  "Ньоки картопляні De Cecco — 500 г",
+  "Соус TAR Jimmy трюфель/песто — 320 г",
+  "Бульйон курячий Vegeta — 60 г",
+  "Ballantine's — 2 × 50 мл",
+  "Лимонади Натахтарі: лимон-крем-вершки ×2, барбарис ×2",
+  "Побутове: Perwoll, Finish, Sonat, Silan, рушники й туалетний папір Ruta, вологі серветки Huggies, ємність LAV",
+];
 // Меню з закладів, версія 2: 22 страви, курка + свинина, кожна страва максимум двічі.
 const Z_RECIPES = [
   // ── Сніданки (кожен двічі) ──
@@ -1944,6 +2027,21 @@ const saveFlags = () => { try { localStorage.setItem("menu-2w-flags-" + SITE, JS
 let own = [];
 try { own = JSON.parse(localStorage.getItem("menu-2w-own-" + SITE) || "[]") || []; if (!Array.isArray(own)) own = []; } catch (e) { own = []; }
 const saveOwn = () => { try { localStorage.setItem("menu-2w-own-" + SITE, JSON.stringify(own)); } catch (e) {} };
+try {
+  if (SITE === "nashe" && !localStorage.getItem("menu-2w-bought-1-" + SITE)) {
+    for (const [k, v] of Object.entries(BOUGHT)) if (v[0] !== 0) checks[k.includes(":") ? k : "1:" + k] = true;
+    localStorage.setItem("menu-2w-checks-" + SITE, JSON.stringify(checks));
+    localStorage.setItem("menu-2w-bought-1-" + SITE, "1");
+  }
+} catch (e) {}
+function boughtTag(key, base, u) {
+  const b = BOUGHT[key]; if (!b) return "";
+  const [q, txt] = b;
+  if (q === 0) return `<span class="bought none">не купили: ${esc(txt)}</span>`;
+  let short = "";
+  if (q !== null && base !== undefined && q < base - 1e-9) short = ` · <b>бракує ≈ ${fmtQty(base - q, u)}</b>`;
+  return `<span class="bought${short ? " short" : ""}">купили: ${esc(txt)}${short}</span>`;
+}
 const saveRemoved = () => { try { localStorage.setItem("menu-2w-removed-" + SITE, JSON.stringify(removed)); } catch (e) {} };
 try {
   if (!localStorage.getItem("menu-2w-restore-1-" + SITE)) {
@@ -2117,7 +2215,7 @@ function renderShop() {
           const have = it.have ? ` <span class="have">вже є вдома</span>` : it.homeQty && SITE === "nashe" ? ` <span class="have">${fmtQty(it.homeQty, it.u)} вже є вдома — докупити</span>` : "";
           const qty = `<span class="buy">${it.have ? "треба" : ONE_TRIP ? "купити" : n === 1 ? "купити зараз" : "купити 5.12"}</span>${fmtQty(e.need, it.u)}`;
           const forTxt = `${parts.length > 1 ? "Іде в:" : "Іде в"} ${parts.join("; ")}` + (e.need !== e.base ? `<br>разом у рецептах ${fmtQty(e.base, it.u)}, купуємо з запасом` : "") + twoWeeks(k, trips) + (e.freeze ? `<br><span class="freeze">${fmtQty(e.freeze, it.u)} одразу в морозилку</span>` : "");
-          html += row(`${n}:${k}`, it.n, forTxt, qty, packHint(it, e.need), have);
+          html += row(`${n}:${k}`, it.n, forTxt, qty, packHint(it, e.need), have + boughtTag(k, e.base, it.u));
         }
         const pk = Object.keys(pantryByDish[g.id] || {}).sort((x, y) => PANTRY[x].localeCompare(PANTRY[y], "uk"));
         for (const k of pk) {
@@ -2127,7 +2225,7 @@ function renderShop() {
         html += `</div>`;
       }
       if (n === 1 && (MENUS[SITE].must || []).length) {
-        html += `<div class="cat"><h3>Обов'язково, поза рецептами</h3>${MENUS[SITE].must.map(x => row("m:" + x.k, x.n, esc(x.why), esc(x.qty), "", "")).join("")}</div>`;
+        html += `<div class="cat"><h3>Обов'язково, поза рецептами</h3>${MENUS[SITE].must.map(x => row("m:" + x.k, x.n, esc(x.why), esc(x.qty), "", boughtTag("m:" + x.k))).join("")}</div>`;
       }
       return html + `</section>`;
     }
@@ -2140,11 +2238,11 @@ function renderShop() {
       const have = it.have ? ` <span class="have">вже є вдома</span>` : it.homeQty && SITE === "nashe" ? ` <span class="have">${fmtQty(it.homeQty, it.u)} вже є вдома — докупити</span>` : "";
       const base = e.base !== undefined && e.base !== e.need ? `<span class="pack">у рецептах ${fmtQty(e.base, it.u)}</span>` : "";
       const hint = buyHint(e.k, e.need);
-      html += row(`${n}:${e.k}`, it.n, esc(uses.join(", ")) + (e.base !== undefined && e.base !== e.need ? `<br>у рецептах ${fmtQty(e.base, it.u)}, купуємо з запасом` : "") + twoWeeks(e.k, trips) + freeze + (hint ? `<br><span class="buyhint">${esc(hint)}</span>` : ""), fmtQty(e.need, it.u), packHint(it, e.need), have);
+      html += row(`${n}:${e.k}`, it.n, esc(uses.join(", ")) + (e.base !== undefined && e.base !== e.need ? `<br>у рецептах ${fmtQty(e.base, it.u)}, купуємо з запасом` : "") + twoWeeks(e.k, trips) + freeze + (hint ? `<br><span class="buyhint">${esc(hint)}</span>` : ""), fmtQty(e.need, it.u), packHint(it, e.need), have + boughtTag(e.k, e.base, it.u));
     }
     if (cat !== -1) html += `</div>`;
     if (n === 1 && (MENUS[SITE].must || []).length) {
-      html += `<div class="cat"><h3>Обов'язково, поза рецептами</h3>${MENUS[SITE].must.map(x => row("m:" + x.k, x.n, esc(x.why), esc(x.qty), "", "")).join("")}</div>`;
+      html += `<div class="cat"><h3>Обов'язково, поза рецептами</h3>${MENUS[SITE].must.map(x => row("m:" + x.k, x.n, esc(x.why), esc(x.qty), "", boughtTag("m:" + x.k))).join("")}</div>`;
     }
     if (n === 1 && pantryKeys.length) {
       html += `<div class="cat"><h3>Спеції, олія, сіль і дрібниці — на обидва тижні</h3>`;
@@ -2154,7 +2252,7 @@ function renderShop() {
         for (const u of uses) (byDish[R[u.id].t] = byDish[R[u.id].t] || new Set()).add(u.show);
         const forTxt = Object.entries(byDish).map(([t, set]) => `${esc(t)}: ${esc([...set].filter(Boolean).join(" / ") || "трохи")}`).join("; ");
         const name = PANTRY[k].charAt(0).toUpperCase() + PANTRY[k].slice(1);
-        html += row("p:" + k, name, forTxt, k === "sil" ? "на око" : pantryAmount(uses), "", "");
+        html += row("p:" + k, name, forTxt, k === "sil" ? "на око" : pantryAmount(uses), "", boughtTag("p:" + k));
       }
       html += `</div>`;
     }
@@ -2164,7 +2262,7 @@ function renderShop() {
   const haveCount = [...allBuy].filter(k => ITEMS[k].have).length;
   document.getElementById("view-shop").innerHTML = `
     <details class="howto"><summary>Як читати список</summary><div class="shop-intro">
-      <p style="margin:0"><b>${allBuy.size} продуктів і ${pantryKeys.length} спецій та дрібниць.</b> Праворуч — скільки купити всього (з запасом). Під кожним продуктом є «куди йде» — натисни, щоб побачити, в які страви і скільки.</p>
+      <p style="margin:0"><b>${allBuy.size} продуктів і ${pantryKeys.length} спецій та дрібниць.</b> Праворуч — скільки я писав купити (з запасом).${Object.keys(BOUGHT).length ? ` Під назвою — що купили за чеком ${BOUGHT_RECEIPT.date}; червоним — чого бракує на рецепти або чого не купили.` : ""} Під кожним продуктом є «куди йде» — натисни, щоб побачити, в які страви і скільки.</p>
       <p style="margin:0">${ONE_TRIP ? "Закупка одна, на всі два тижні. Мʼясо для страв з 3.12 одразу клади в морозилку." : "Перша закупка — усе, що довго лежить, усе мʼясо на два тижні і свіже на перший тиждень. Друга — молочне, зелень, хліб і свіже мʼясо на другий тиждень."}</p>
       <p style="margin:0">«За стравами» — продукти під кожною стравою; «За відділами» — кожен продукт один раз. Галочки спільні. Вони зберігаються лише в цьому браузері.</p>
     </div></details>
@@ -2177,7 +2275,8 @@ function renderShop() {
       <form class="ownform" id="ownform" autocomplete="off"><input id="own-n" type="text" placeholder="Що купити" aria-label="Що купити" maxlength="80" required><input id="own-q" type="text" placeholder="Скільки" aria-label="Скільки" maxlength="20"><button class="btn" type="submit">Додати</button></form>
       ${own.length ? `<div class="cat">${own.map(o => row("o:" + o.id, o.n, "", esc(o.q || ""), "", "")).join("")}</div>` : `<p class="when ownempty">Поки нічого — напиши вище й натисни «Додати».</p>`}
     </section>
-    ${trip(1, TRIP1)}${Object.keys(trips[2]).length ? trip(2, TRIP2) : ""}
+    ${trip(1, TRIP1)}
+    ${BOUGHT_EXTRA.length ? `<section class="trip"><div class="trip-head"><h2>У чеку понад список</h2><p class="when">чек Metro ${BOUGHT_RECEIPT.date}: разом ${BOUGHT_RECEIPT.total}</p></div><ul class="extra-list">${BOUGHT_EXTRA.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}${Object.keys(trips[2]).length ? trip(2, TRIP2) : ""}
     ${(MENUS[SITE].extras || []).length ? `<section class="trip"><div class="trip-head"><h2>Екстра, за бажанням</h2><p class="when">не обов'язково, якщо буде настрій</p></div><div class="cat">${MENUS[SITE].extras.map(x => row("x:" + x.k, x.n, esc(x.why), "1", "", "")).join("")}</div></section>` : ""}
     ${Object.keys(removed).length ? `<section class="trip removed"><div class="trip-head"><h2>Прибрані позиції</h2><button class="btn" type="button" data-restore-all="1">Повернути всі</button></div>${Object.entries(removed).map(([k, nm]) => `<div class="item restore"><span class="nm">${esc(nm)}</span><button class="btn" type="button" data-restore="${k}">Повернути</button></div>`).join("")}</section>` : ""}
     <div class="reset"><button class="btn" id="reset">Зняти всі галочки</button><span id="reset-confirm" hidden><button class="btn danger" id="reset-yes">Так, зняти</button> <button class="btn" id="reset-no">Ні</button></span></div>`;
