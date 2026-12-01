@@ -33,6 +33,9 @@ header.top { display: grid; gap: 10px; margin-bottom: 18px; }
 h1 { font-family: var(--f-hand); font-weight: 400; font-size: clamp(38px, 7vw, 64px); line-height: 1.02; margin: 0; text-wrap: balance; }
 h1 em { font-style: normal; color: var(--beet); }
 .lede { margin: 0; color: var(--muted); max-width: 62ch; }
+.title-toggle { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.title-toggle::after { content: "▾"; display: inline-block; margin-left: .35em; font-size: .5em; vertical-align: middle; color: var(--muted); transition: transform .2s; }
+.title-toggle[aria-expanded="true"]::after { transform: rotate(180deg); }
 
 nav.tabs { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); display: flex; gap: 6px; padding-block: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--line); overflow-x: auto; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
@@ -2379,6 +2382,16 @@ function route() {
 document.title = MENUS[SITE].title;
 document.getElementById("site-title").textContent = MENUS[SITE].title;
 document.getElementById("site-lede").textContent = MENUS[SITE].lede;
+if (SITE === "nashe") {
+  const t = document.getElementById("site-title"), l = document.getElementById("site-lede");
+  l.hidden = true;
+  t.classList.add("title-toggle");
+  t.setAttribute("role", "button"); t.tabIndex = 0;
+  t.setAttribute("aria-expanded", "false"); t.setAttribute("aria-controls", "site-lede");
+  const flip = () => { l.hidden = !l.hidden; t.setAttribute("aria-expanded", String(!l.hidden)); };
+  t.addEventListener("click", flip);
+  t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+}
 if (SITE === "nashe") document.getElementById("site-footer").textContent = "Меню на двох. Вася не їсть болгарського перцю, свіжих помідорів шматочками, капусти, броколі й листя салату; Ксюша не любить родзинок. Таких страв тут немає.";
 renderMenu(); renderRecipes(); renderShop(); route();
 window.addEventListener("hashchange", route);
