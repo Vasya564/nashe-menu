@@ -83,6 +83,20 @@ h2.week small { font-family: var(--f-body); font-size: 14px; color: var(--muted)
 .meal a { text-decoration: none; font-weight: 600; display: block; padding: 2px 0; }
 .meal a:hover { color: var(--beet); }
 .meal .sub { font-size: 13px; color: var(--muted); }
+.meal-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.meal-acts button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.meal-acts .act-done[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: #fff; }
+.meal-acts .act-swap[aria-expanded="true"] { background: var(--surface-2); }
+.meal.cooked a { color: var(--ok); }
+.tag-moved { color: var(--frost); font-weight: 600; }
+.swap-panel { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--frost-soft); display: grid; gap: 8px; }
+.swap-h { font-size: 13px; font-weight: 600; }
+.swap-opt { text-align: left; padding: 10px 12px; min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; display: grid; gap: 2px; }
+.swap-opt small { color: var(--muted); font-size: 12px; }
+.swap-none { font-size: 13px; color: var(--muted); }
+.swap-undo, .swap-close { min-height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--frost); font: inherit; font-weight: 600; cursor: pointer; text-align: left; padding: 0 4px; }
+.swap-undo { color: var(--beet); }
+
 .meal.left a { font-weight: 500; color: var(--muted); }
 .tag-left { color: var(--mustard); font-weight: 600; }
 .defrost { margin-top: 6px; font-size: 13px; background: var(--frost-soft); color: var(--frost); border-radius: 10px; padding: 7px 10px; }
@@ -2012,6 +2026,62 @@ const short = iso => { const t = dt(iso); return `${WD_S[t.getDay()]} ${t.getDat
 const hashOf = id => "r-" + id.replace(/_/g, "-");
 const idOfHash = h => h.slice(2).replace(/-/g, "_");
 
+
+// ---- заміни страв і позначки «приготували» (лише в цьому браузері) ----
+const SWAP_KEY = "menu-2w-swaps-" + SITE, DONE_KEY = "menu-2w-cooked-" + SITE;
+let swaps = [], cooked = {};
+try { swaps = JSON.parse(localStorage.getItem(SWAP_KEY) || "[]") || []; if (!Array.isArray(swaps)) swaps = []; } catch (e) { swaps = []; }
+try { cooked = JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { cooked = {}; }
+const saveSwaps = () => { try { localStorage.setItem(SWAP_KEY, JSON.stringify(swaps)); } catch (e) {} };
+const saveCooked = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(cooked)); } catch (e) {} };
+const ORIG_DAYS = DAYS.map(d => ({ d: d.d, m: d.m.map(x => x.slice()) }));
+const slotKey = (d, i) => d + "|" + i;
+let moved = {};
+function applySwaps() {
+  ORIG_DAYS.forEach((od, di) => { DAYS[di].m = od.m.map(x => x.slice()); });
+  moved = {};
+  const at = k => { const [d, i] = k.split("|"); const day = DAYS.find(x => x.d === d); return day && day.m[+i]; };
+  swaps = swaps.filter(sw => at(sw.a) && at(sw.b));
+  for (const sw of swaps) {
+    const A = at(sw.a), B = at(sw.b);
+    const ma = moved[sw.a] || sw.a, mb = moved[sw.b] || sw.b;
+    [A[1], B[1]] = [B[1], A[1]]; [A[2], B[2]] = [B[2], A[2]]; [A[3], B[3]] = [B[3], A[3]];
+    moved[sw.a] = mb; moved[sw.b] = ma;
+  }
+  for (const k of Object.keys(moved)) if (moved[k] === k) delete moved[k];
+  // залишки не можуть стояти раніше за приготування: міняємо позначки місцями
+  const seq = [];
+  DAYS.forEach(day => day.m.forEach(m => seq.push(m)));
+  const ids = [...new Set(seq.map(m => m[1]))];
+  for (const id of ids) {
+    if (R[id] && R[id].done) continue;
+    const occ = seq.filter(m => m[1] === id);
+    let cooks = 0;
+    occ.forEach((m, i) => {
+      if (!m[3]) { cooks++; return; }
+      if (cooks > 0) return;
+      const j = occ.findIndex((x, xi) => xi > i && !x[3]);
+      if (j < 0) return;
+      m[3] = false; occ[j][3] = true; cooks++;
+    });
+  }
+}
+function swapOptions(dayIso, idx) {
+  const day = DAYS.find(x => x.d === dayIso), cur = day.m[idx][1];
+  const grp = id => { const k = R[id].k; return k === "lunch" ? "main" : k; };
+  const order = [];
+  DAYS.forEach(d => d.m.forEach((m, i) => order.push({ d: d.d, i, m })));
+  const pos = order.findIndex(o => o.d === dayIso && o.i === idx);
+  const out = {}, list = [];
+  for (const o of order.slice(pos + 1)) {
+    const id = o.m[1];
+    if (id === cur || out[id] || !R[id] || grp(id) !== grp(cur) || cooked[slotKey(o.d, o.i)]) continue;
+    out[id] = 1; list.push(o);
+  }
+  return list;
+}
+if (SITE === "nashe") applySwaps();
+
 const store = {
   key: "menu-2w-checks-" + SITE,
   read() { try { return JSON.parse(localStorage.getItem(this.key) || "{}") || {}; } catch (e) { return {}; } },
@@ -2066,6 +2136,7 @@ function credit(r) {
   return `Натхнення: «${esc(r.from.dish)}» у <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>${p.who ? ` (${esc(p.who)})` : ""}. У меню закладу: ${esc(r.from.what)}. Рецепт для дому написаний за цим описом.`;
 }
 
+let openSwap = "";
 function renderMenu() {
   const defrost = defrostReminders();
   const pre = DAYS.filter(d => d.d < "2026-11-30");
@@ -2082,14 +2153,19 @@ function renderMenu() {
       const t = dt(day.d);
       const isToday = day.d === todayIso;
       html += `<article class="day${isToday ? " today" : ""}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
-      for (const [slot, id, note, left] of day.m) {
+      for (const [mi, [slot, id, note, left]] of day.m.entries()) {
         const r = R[id];
         if (!left) { cookNo[id] = (cookNo[id] || 0) + 1; seen[id] = day.d; }
         const n = cookNo[id] || 1, many = (cooksTotal[id] || 0) > 1;
         const ORD = ["", "1-ше", "2-ге", "3-тє", "4-те", "5-те"];
         const sub = left ? `<span class="tag-left">залишки ${many ? `з ${n}-го приготування (${short(seen[id] || day.d)})` : seen[id] ? `з ${short(seen[id])}` : ""}</span>${note ? " · " + esc(note) : ""}`
           : `${many ? `<span class="tag-again">${ORD[n] || n + "-те"} приготування</span> · ` : ""}${esc(r.time)}${note ? " · " + esc(note) : ""}`;
-        html += `<div class="meal${left ? " left" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub}</div></div></div>`;
+        if (SITE !== "nashe") { html += `<div class="meal${left ? " left" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub}</div></div></div>`; continue; }
+        const sk = slotKey(day.d, mi), isDone = !!cooked[sk], from = moved[sk];
+        const sub2 = from ? sub.replace(note ? " · " + esc(note) : "\u0000", "") + ` · <span class="tag-moved">переставлено з ${short(from.split("|")[0])}</span>` : sub;
+        const opts = openSwap === sk ? swapOptions(day.d, mi) : null;
+        const panel = opts ? `<div class="swap-panel"><div class="swap-h">Не готували? Що було замість «${esc(r.t)}»:</div>${opts.length ? opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : `<div class="swap-none">Далі в меню немає інших страв цього типу.</div>`}${swaps.some(w => w.a === sk || w.b === sk) ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>` : "";
+        html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div><div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button></div>${panel}</div></div>`;
       }
       if (defrost[day.d]) {
         const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
@@ -2306,6 +2382,15 @@ document.getElementById("site-lede").textContent = MENUS[SITE].lede;
 if (SITE === "nashe") document.getElementById("site-footer").textContent = "Меню на двох. Вася не їсть болгарського перцю, свіжих помідорів шматочками, капусти, броколі й листя салату; Ксюша не любить родзинок. Таких страв тут немає.";
 renderMenu(); renderRecipes(); renderShop(); route();
 window.addEventListener("hashchange", route);
+document.getElementById("view-menu").addEventListener("click", e => {
+  const b = e.target.closest("[data-cooked],[data-swap-open],[data-swap-a],[data-swap-undo]"); if (!b) return;
+  if (b.dataset.cooked) { const k = b.dataset.cooked; if (cooked[k]) delete cooked[k]; else cooked[k] = true; saveCooked(); }
+  else if (b.dataset.swapA) { swaps.push({ a: b.dataset.swapA, b: b.dataset.swapB }); saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
+  else if (b.dataset.swapUndo) { const k = b.dataset.swapUndo; for (let i = swaps.length - 1; i >= 0; i--) if (swaps[i].a === k || swaps[i].b === k) { swaps.splice(i, 1); break; } saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
+  else openSwap = b.dataset.swapOpen;
+  const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
+});
+
 document.getElementById("filters").addEventListener("click", e => {
   const b = e.target.closest("[data-f]"); if (!b) return;
   filter = b.dataset.f; renderRecipes();
