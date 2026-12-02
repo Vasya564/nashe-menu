@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F1F4EF">
+<meta name="theme-color" content="#fbf8ec">
 <title>Наше меню</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Neucha&family=Golos+Text:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Unbounded:wght@500;700&display=swap">
 <style>
 /* Layout: кухонний блокнот — рукописні дати як у ваших роликах, спокійна шавлієва основа, буряковий акцент; три вкладки: меню, рецепти, закупка */
 :root {
@@ -217,6 +217,181 @@ details.howto summary { cursor: pointer; font-weight: 600; color: var(--ink); }
   .cat h3 { position: sticky; top: 112px; background: var(--surface); padding: 6px 0; z-index: 2; }
   .item .nm { font-size: 15.5px; }
 }
+
+/* ════ Тема «Лимон» — як у апці «Наша кухня» ════ */
+:root {
+  --bg: #fbf8ec; --surface: #ffffff; --surface-2: #f3efdf; --track: #efe9d2; --ink: #2b2a1e; --muted: #6a6650; --faint: #75705a; --line: #e7e1c6;
+  --accent: #5f6d12; --accent-pressed: #46510b; --accent-soft: #eef0cf; --lemon: #f2d24b; --lemon-soft: #fbf1c2;
+  --beet: #a33d5e; --beet-soft: #f7e4ea; --mustard: #5f6d12; --mustard-soft: #fbf1c2; --frost: #5f6d12; --frost-soft: #eef0cf; --ok: #5f6d12;
+  --danger: #b42318; --danger-soft: #fbe7e5;
+  --f-hand: "Unbounded", "Manrope", sans-serif; --f-body: "Manrope", system-ui, -apple-system, sans-serif; --r: 16px;
+}
+body { margin: 0; font-size: 15px; line-height: 1.45; background-color: var(--bg); background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMzAiIGhlaWdodD0iMzMwIiB2aWV3Qm94PSIwIDAgMzMwIDMzMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNWY2ZDEyIiBzdHJva2Utb3BhY2l0eT0iMC4xNiIgc3Ryb2tlLXdpZHRoPSIyLjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PGRlZnM+PHN5bWJvbCBpZD0iY2Fycm90IiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0yOSAxNyA5IDM5Yy0yIDIgMCA0IDIgMmwyMi0yMGMzLTMtMS03LTQtNHoiLz48cGF0aCBkPSJNMzEgMTVjMC01IDItOCA2LTEwTTMyIDE2YzQtMiA4LTIgMTEgME0zMCAxNWMtMi00LTItOCAwLTExTTE3IDMwbDMgM00yMiAyNWwzIDMiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJhcHBsZSIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cGF0aCBkPSJNMjQgMTRjLTQtMy0xNC0zLTE0IDkgMCAxMCA3IDE5IDE0IDE3IDcgMiAxNC03IDE0LTE3IDAtMTItMTAtMTItMTQtOXoiLz48cGF0aCBkPSJNMjQgMTRjMC00IDEtNyA0LTlNMjYgMTBjNC0zIDktMiAxMSAxLTQgMy04IDMtMTEtMXoiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJib3dsIiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik02IDIyaDM2YTE4IDE2IDAgMCAxLTM2IDB6Ii8+PHBhdGggZD0iTTE4IDE2Yy0yLTMgMi01IDAtOE0yNCAxNmMtMi0zIDItNSAwLThNMzAgMTZjLTItMyAyLTUgMC04TTE1IDQwaDE4Ii8+PC9zeW1ib2w+PHN5bWJvbCBpZD0ibGVtb24iIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTcgMjljMC0xMCA5LTE3IDIwLTE3IDUgMCA4IDEgMTAtMSAxIDMgMCA1IDMgOCAxIDEwLTggMTctMTkgMTctNSAwLTgtMS0xMCAxLTEtMyAwLTUtNC04eiIvPjxwYXRoIGQ9Ik0xNSAyN2MyLTUgNy04IDEzLTgiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJwZWFyIiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0yNCAxMGMtNCAwLTUgNC01IDggMCA0LTcgNy03IDE1YTEyIDExIDAgMCAwIDI0IDBjMC04LTctMTEtNy0xNSAwLTQtMS04LTUtOHoiLz48cGF0aCBkPSJNMjQgMTBWNU0yNSA3YzMtMiA2LTEgNyAxIi8+PC9zeW1ib2w+PHN5bWJvbCBpZD0icG90IiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0xMCAxOGgyOHYxOGE2IDYgMCAwIDEtNiA2SDE2YTYgNiAwIDAgMS02LTZ6Ii8+PHBhdGggZD0iTTUgMjFoNU0zOCAyMWg1TTE3IDE4YzAtNCAzLTYgNy02czcgMiA3IDZNMjIgMTJoNCIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9ImNoZXJyeSIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48Y2lyY2xlIGN4PSIxNSIgY3k9IjM0IiByPSI3Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIzNiIgcj0iNyIvPjxwYXRoIGQ9Ik0xNSAyN2MyLTkgOC0xNSAxNC0xOU0zMiAyOWMtMS04LTEtMTUtMy0yMSIvPjxwYXRoIGQ9Ik0yOSA4YzQtMyA5LTIgMTIgMS00IDMtOCAzLTEyLTF6Ii8+PC9zeW1ib2w+PHN5bWJvbCBpZD0icGxhdGUiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGNpcmNsZSBjeD0iMjciIGN5PSIyNSIgcj0iMTQiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjI1IiByPSI5Ii8+PHBhdGggZD0iTTYgOHY5YTMgMyAwIDAgMCAzIDN2MjBNMTIgOHY5YTMgMyAwIDAgMS0zIDNNOSA4djgiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJwb3RhdG8iIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTEwIDIyYzItOSAxMi0xMyAyMS0xMXMxMSAxMCA4IDE4LTEyIDEyLTIwIDEwLTExLTktOS0xN3oiLz48cGF0aCBkPSJNMjAgMTloLjFNMzAgMjJoLjFNMjMgMzFoLjEiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJtdXNocm9vbSIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cGF0aCBkPSJNNyAyNEM3IDE0IDE1IDggMjQgOHMxNyA2IDE3IDE2eiIvPjxwYXRoIGQ9Ik0xOCAyNHYxMmE2IDYgMCAwIDAgMTIgMFYyNE0xNiAxNmguMU0yOCAxNGguMU0zMyAxOWguMSIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9ImNha2UiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTggMjZoMzJ2MTRIOHpNOCAzMmMzIDMgNiAzIDggMCAzIDMgNiAzIDggMCAzIDMgNiAzIDggMCAzIDMgNiAzIDggMCIvPjxwYXRoIGQ9Ik0xNCAyNnYtNk0yNCAyNnYtNk0zNCAyNnYtNk0xNCAxNnYtMk0yNCAxNnYtMk0zNCAxNnYtMiIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9ImhlcmIiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTI0IDQyVjEyIi8+PHBhdGggZD0iTTI0IDMwYy04IDAtMTItNS0xMi0xMSA3IDAgMTIgNCAxMiAxMXpNMjQgMjJjOCAwIDEyLTUgMTItMTEtNyAwLTEyIDQtMTIgMTF6TTI0IDEyYy0zLTMtMy03IDAtOCAzIDEgMyA1IDAgOHoiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJmaXNoIiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik02IDI0YzYtOSAxNi0xMiAyNi03bDgtNnYyNmwtOC02Yy0xMCA1LTIwIDItMjYtN3oiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjIyIiByPSIxLjUiLz48cGF0aCBkPSJNMjIgMThjMiA0IDIgOCAwIDEyIi8+PC9zeW1ib2w+PHN5bWJvbCBpZD0iYnJlYWQiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTggMjJjLTMtOCA0LTEyIDE2LTEyczE5IDQgMTYgMTJ2MTZhMiAyIDAgMCAxLTIgMkgxMGEyIDIgMCAwIDEtMi0yeiIvPjxwYXRoIGQ9Ik0xNyAxOGwzIDRNMjQgMTdsMyA0TTMxIDE4bDMgNCIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9InN0cmF3YmVycnkiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTI0IDE0Yy05LTMtMTYgMy0xNCAxMSAyIDkgOSAxNSAxNCAxNyA1LTIgMTItOCAxNC0xNyAyLTgtNS0xNC0xNC0xMXoiLz48cGF0aCBkPSJNMjQgMTRsLTUtNk0yNCAxNGw1LTZNMjQgMTRWNk0xOCAyMmguMU0yNCAyNmguMU0zMCAyMmguMU0yMSAzMmguMU0yOCAzMmguMSIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9InBhbiIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48Y2lyY2xlIGN4PSIyMCIgY3k9IjI2IiByPSIxMyIvPjxwYXRoIGQ9Ik0zMyAyNmgxMU0xNyAyM2MyLTIgNS0yIDYgMCIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9ImVnZyIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cGF0aCBkPSJNMjQgNmMtOCAwLTE0IDEyLTE0IDIxYTE0IDE0IDAgMCAwIDI4IDBDMzggMTggMzIgNiAyNCA2eiIvPjxwYXRoIGQ9Ik0xNyAyNmMwIDQgMiA3IDUgOCIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9ImNoZWVzZSIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cGF0aCBkPSJNNiAzMCAzNCAxMmw4IDZ2MTRINnoiLz48cGF0aCBkPSJNNiAzMGgzNiIvPjxjaXJjbGUgY3g9IjE4IiBjeT0iMzYiIHI9IjIuNSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjQiIHI9IjIiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjM3IiByPSIxLjUiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJvbmlvbiIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cGF0aCBkPSJNMjQgMTBjLTIgNi0xNCAxMC0xNCAyMGExNCAxMiAwIDAgMCAyOCAwYzAtMTAtMTItMTQtMTQtMjB6Ii8+PHBhdGggZD0iTTI0IDEwVjRNMjEgNmwzIDQgMy00TTI0IDQyYy00LTYtNS0xNCAwLTIyTTI0IDQyYzQtNiA1LTE0IDAtMjIiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJnYXJsaWMiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTI0IDhjLTIgNi0xNCA5LTE0IDIwIDAgOCA2IDEzIDE0IDEzczE0LTUgMTQtMTNjMC0xMS0xMi0xNC0xNC0yMHoiLz48cGF0aCBkPSJNMjQgNDFjLTUtNS02LTEzIDAtMjEgNiA4IDUgMTYgMCAyMU0yMiA4aDQiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJjdWN1bWJlciIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cGF0aCBkPSJNMTAgMzNjLTMtMy0yLTcgMi0xMEwzMyAxMGM0LTMgOC0yIDkgMiAxIDMtMSA2LTQgOEwxNyAzNGMtMyAyLTUgMS03LTF6Ii8+PHBhdGggZD0iTTE4IDI2aC4xTTI1IDIxaC4xTTMyIDE2aC4xTTIyIDMwaC4xTTI5IDI1aC4xIi8+PC9zeW1ib2w+PHN5bWJvbCBpZD0iY3VwY2FrZSIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cGF0aCBkPSJNMTIgMjZoMjRsLTQgMTZIMTZ6Ii8+PHBhdGggZD0iTTEwIDI2Yy0yLTYgMy0xMCA3LTkgMS01IDYtOCAxMS02IDUtMSA5IDQgOCA5IDMgMSAzIDUgMiA2TTIwIDI2bDEgMTZNMjggMjZsLTEgMTZNMjQgOHYtMyIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9IndoaXNrIiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0yNCA0MlYzMCIvPjxwYXRoIGQ9Ik0yNCAzMGMtOC00LTEwLTIwIDAtMjQgMTAgNCA4IDIwIDAgMjR6TTI0IDMwYy0zLTYtMy0xOCAwLTI0TTI0IDMwYzMtNiAzLTE4IDAtMjQiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJtaWxrIiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0xNiAxNiAyMCA4aDhsNCA4djI0YTMgMyAwIDAgMS0zIDNIMTlhMyAzIDAgMCAxLTMtM3oiLz48cGF0aCBkPSJNMjAgOGg4TTE2IDIyaDE2TTIxIDMwaDYiLz48L3N5bWJvbD48c3ltYm9sIGlkPSJudXQiIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHBhdGggZD0iTTI0IDhjLTggMC0xNCA2LTE0IDE0IDAgMTAgNyAxOCAxNCAxOHMxNC04IDE0LTE4YzAtOC02LTE0LTE0LTE0eiIvPjxwYXRoIGQ9Ik0yNCA4djMyTTE3IDE2YzIgMiAyIDYgMCA4TTMxIDIyYy0yIDItMiA2IDAgOCIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9ImhvbmV5IiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0xMiAxOGgyNHYxOGE2IDYgMCAwIDEtNiA2SDE4YTYgNiAwIDAgMS02LTZ6Ii8+PHBhdGggZD0iTTE0IDEyaDIwdjZIMTR6TTEyIDI2YzQgMiA4IDIgMTIgMHM4LTIgMTIgMCIvPjwvc3ltYm9sPjxzeW1ib2wgaWQ9InNwb29uIiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0yNCA0MlYyMiIvPjxwYXRoIGQ9Ik0yNCAyMmMtNSAwLTgtNC04LTlzMy04IDgtOCA4IDMgOCA4LTMgOS04IDl6Ii8+PC9zeW1ib2w+PHN5bWJvbCBpZD0iZHJ1bXN0aWNrIiB2aWV3Qm94PSIwIDAgNDggNDgiPjxwYXRoIGQ9Ik0zMCA2YzcgMCAxMiA1IDEyIDEyIDAgOS0xMCAxNC0xNiAxMmwtOCA4Ii8+PHBhdGggZD0iTTMwIDZjLTcgMC0xMiA2LTEwIDE0bC04IDgiLz48cGF0aCBkPSJNMTIgMjhsLTMgMWE0IDQgMCAxIDAgMyA1IDQgNCAwIDEgMCA1IDNsMS0zIi8+PC9zeW1ib2w+PC9kZWZzPjx1c2UgaHJlZj0iI2NhcnJvdCIgeD0iLTExLjMiIHk9Ii0xMS4zIiB3aWR0aD0iMjIuNSIgaGVpZ2h0PSIyMi41IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMCA4KSByb3RhdGUoLTEzNikiLz48dXNlIGhyZWY9IiNjYXJyb3QiIHg9Ii0xMS4zIiB5PSItMTEuMyIgd2lkdGg9IjIyLjUiIGhlaWdodD0iMjIuNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTAgMzM4KSByb3RhdGUoLTEzNikiLz48dXNlIGhyZWY9IiNjYXJyb3QiIHg9Ii0xMS4zIiB5PSItMTEuMyIgd2lkdGg9IjIyLjUiIGhlaWdodD0iMjIuNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMwIDgpIHJvdGF0ZSgtMTM2KSIvPjx1c2UgaHJlZj0iI2NhcnJvdCIgeD0iLTExLjMiIHk9Ii0xMS4zIiB3aWR0aD0iMjIuNSIgaGVpZ2h0PSIyMi41IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzAgMzM4KSByb3RhdGUoLTEzNikiLz48dXNlIGhyZWY9IiNhcHBsZSIgeD0iLTkuOSIgeT0iLTkuOSIgd2lkdGg9IjE5LjkiIGhlaWdodD0iMTkuOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzEgMTApIHJvdGF0ZSg4MikiLz48dXNlIGhyZWY9IiNhcHBsZSIgeD0iLTkuOSIgeT0iLTkuOSIgd2lkdGg9IjE5LjkiIGhlaWdodD0iMTkuOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzEgMzQwKSByb3RhdGUoODIpIi8+PHVzZSBocmVmPSIjYm93bCIgeD0iLTEwLjYiIHk9Ii0xMC42IiB3aWR0aD0iMjEuMiIgaGVpZ2h0PSIyMS4yIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MyAxMCkgcm90YXRlKDIpIi8+PHVzZSBocmVmPSIjYm93bCIgeD0iLTEwLjYiIHk9Ii0xMC42IiB3aWR0aD0iMjEuMiIgaGVpZ2h0PSIyMS4yIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MyAzNDApIHJvdGF0ZSgyKSIvPjx1c2UgaHJlZj0iI2xlbW9uIiB4PSItMTAuNSIgeT0iLTEwLjUiIHdpZHRoPSIyMC45IiBoZWlnaHQ9IjIwLjkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk5IDEwKSByb3RhdGUoNykiLz48dXNlIGhyZWY9IiNsZW1vbiIgeD0iLTEwLjUiIHk9Ii0xMC41IiB3aWR0aD0iMjAuOSIgaGVpZ2h0PSIyMC45IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5OSAzNDApIHJvdGF0ZSg3KSIvPjx1c2UgaHJlZj0iI3BvdCIgeD0iLTEwLjMiIHk9Ii0xMC4zIiB3aWR0aD0iMjAuNiIgaGVpZ2h0PSIyMC42IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMTEpIHJvdGF0ZSgtMTM4KSIvPjx1c2UgaHJlZj0iI3BvdCIgeD0iLTEwLjMiIHk9Ii0xMC4zIiB3aWR0aD0iMjAuNiIgaGVpZ2h0PSIyMC42IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMjggMzQxKSByb3RhdGUoLTEzOCkiLz48dXNlIGhyZWY9IiNjaGVycnkiIHg9Ii05LjQiIHk9Ii05LjQiIHdpZHRoPSIxOC44IiBoZWlnaHQ9IjE4LjgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MyA2KSByb3RhdGUoMykiLz48dXNlIGhyZWY9IiNjaGVycnkiIHg9Ii05LjQiIHk9Ii05LjQiIHdpZHRoPSIxOC44IiBoZWlnaHQ9IjE4LjgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MyAzMzYpIHJvdGF0ZSgzKSIvPjx1c2UgaHJlZj0iI3BsYXRlIiB4PSItMTEuNSIgeT0iLTExLjUiIHdpZHRoPSIyMy4wIiBoZWlnaHQ9IjIzLjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5NiAxMikgcm90YXRlKDQ5KSIvPjx1c2UgaHJlZj0iI3BsYXRlIiB4PSItMTEuNSIgeT0iLTExLjUiIHdpZHRoPSIyMy4wIiBoZWlnaHQ9IjIzLjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5NiAzNDIpIHJvdGF0ZSg0OSkiLz48dXNlIGhyZWY9IiNwb3RhdG8iIHg9Ii04LjciIHk9Ii04LjciIHdpZHRoPSIxNy40IiBoZWlnaHQ9IjE3LjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyOSA2KSByb3RhdGUoNDMpIi8+PHVzZSBocmVmPSIjcG90YXRvIiB4PSItOC43IiB5PSItOC43IiB3aWR0aD0iMTcuNCIgaGVpZ2h0PSIxNy40IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMjkgMzM2KSByb3RhdGUoNDMpIi8+PHVzZSBocmVmPSIjbXVzaHJvb20iIHg9Ii0xMS4wIiB5PSItMTEuMCIgd2lkdGg9IjIyLjEiIGhlaWdodD0iMjIuMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjYzIDEyKSByb3RhdGUoLTYpIi8+PHVzZSBocmVmPSIjbXVzaHJvb20iIHg9Ii0xMS4wIiB5PSItMTEuMCIgd2lkdGg9IjIyLjEiIGhlaWdodD0iMjIuMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjYzIDM0Mikgcm90YXRlKC02KSIvPjx1c2UgaHJlZj0iI2Nha2UiIHg9Ii0xMC42IiB5PSItMTAuNiIgd2lkdGg9IjIxLjMiIGhlaWdodD0iMjEuMyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjkzIDcpIHJvdGF0ZSgtOTkpIi8+PHVzZSBocmVmPSIjY2FrZSIgeD0iLTEwLjYiIHk9Ii0xMC42IiB3aWR0aD0iMjEuMyIgaGVpZ2h0PSIyMS4zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTMgMzM3KSByb3RhdGUoLTk5KSIvPjx1c2UgaHJlZj0iI2hlcmIiIHg9Ii04LjgiIHk9Ii04LjgiIHdpZHRoPSIxNy41IiBoZWlnaHQ9IjE3LjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5IDM5KSByb3RhdGUoLTU1KSIvPjx1c2UgaHJlZj0iI2hlcmIiIHg9Ii04LjgiIHk9Ii04LjgiIHdpZHRoPSIxNy41IiBoZWlnaHQ9IjE3LjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0OSAzOSkgcm90YXRlKC01NSkiLz48dXNlIGhyZWY9IiNmaXNoIiB4PSItMTAuNiIgeT0iLTEwLjYiIHdpZHRoPSIyMS4yIiBoZWlnaHQ9IjIxLjIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUzIDM4KSByb3RhdGUoLTkpIi8+PHVzZSBocmVmPSIjYnJlYWQiIHg9Ii05LjgiIHk9Ii05LjgiIHdpZHRoPSIxOS43IiBoZWlnaHQ9IjE5LjciIHRyYW5zZm9ybT0idHJhbnNsYXRlKDgwIDQxKSByb3RhdGUoMTQ1KSIvPjx1c2UgaHJlZj0iI3N0cmF3YmVycnkiIHg9Ii05LjciIHk9Ii05LjciIHdpZHRoPSIxOS40IiBoZWlnaHQ9IjE5LjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExNSA0MCkgcm90YXRlKDEyNSkiLz48dXNlIGhyZWY9IiNwYW4iIHg9Ii0xMS41IiB5PSItMTEuNSIgd2lkdGg9IjIzLjAiIGhlaWdodD0iMjMuMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTUyIDQyKSByb3RhdGUoLTYpIi8+PHVzZSBocmVmPSIjZWdnIiB4PSItOC44IiB5PSItOC44IiB3aWR0aD0iMTcuNiIgaGVpZ2h0PSIxNy42IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxODQgNDIpIHJvdGF0ZSg4NCkiLz48dXNlIGhyZWY9IiNvbmlvbiIgeD0iLTkuNCIgeT0iLTkuNCIgd2lkdGg9IjE4LjgiIGhlaWdodD0iMTguOCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE3IDQwKSByb3RhdGUoMzYpIi8+PHVzZSBocmVmPSIjY3VjdW1iZXIiIHg9Ii05LjYiIHk9Ii05LjYiIHdpZHRoPSIxOS4yIiBoZWlnaHQ9IjE5LjIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0OSAzNykgcm90YXRlKC0xNDIpIi8+PHVzZSBocmVmPSIjY3VwY2FrZSIgeD0iLTkuNyIgeT0iLTkuNyIgd2lkdGg9IjE5LjMiIGhlaWdodD0iMTkuMyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjgzIDM4KSByb3RhdGUoODYpIi8+PHVzZSBocmVmPSIjbWlsayIgeD0iLTkuMCIgeT0iLTkuMCIgd2lkdGg9IjE4LjAiIGhlaWdodD0iMTguMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE2IDQzKSByb3RhdGUoMTM5KSIvPjx1c2UgaHJlZj0iI21pbGsiIHg9Ii05LjAiIHk9Ii05LjAiIHdpZHRoPSIxOC4wIiBoZWlnaHQ9IjE4LjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxNCA0Mykgcm90YXRlKDEzOSkiLz48dXNlIGhyZWY9IiNudXQiIHg9Ii04LjYiIHk9Ii04LjYiIHdpZHRoPSIxNy4zIiBoZWlnaHQ9IjE3LjMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0wIDcxKSByb3RhdGUoMzYpIi8+PHVzZSBocmVmPSIjbnV0IiB4PSItOC42IiB5PSItOC42IiB3aWR0aD0iMTcuMyIgaGVpZ2h0PSIxNy4zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzAgNzEpIHJvdGF0ZSgzNikiLz48dXNlIGhyZWY9IiNob25leSIgeD0iLTkuMyIgeT0iLTkuMyIgd2lkdGg9IjE4LjUiIGhlaWdodD0iMTguNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzEgNzYpIHJvdGF0ZSgtMTM5KSIvPjx1c2UgaHJlZj0iI2RydW1zdGljayIgeD0iLTkuMiIgeT0iLTkuMiIgd2lkdGg9IjE4LjQiIGhlaWdodD0iMTguNCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjggNzEpIHJvdGF0ZSg0MSkiLz48dXNlIGhyZWY9IiNjYXJyb3QiIHg9Ii05LjMiIHk9Ii05LjMiIHdpZHRoPSIxOC42IiBoZWlnaHQ9IjE4LjYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk3IDcwKSByb3RhdGUoLTE0MCkiLz48dXNlIGhyZWY9IiNib3dsIiB4PSItMTEuNCIgeT0iLTExLjQiIHdpZHRoPSIyMi44IiBoZWlnaHQ9IjIyLjgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzMCA3NCkgcm90YXRlKDQyKSIvPjx1c2UgaHJlZj0iI2xlbW9uIiB4PSItMTAuNiIgeT0iLTEwLjYiIHdpZHRoPSIyMS4xIiBoZWlnaHQ9IjIxLjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2OSA3NSkgcm90YXRlKDkyKSIvPjx1c2UgaHJlZj0iI3BlYXIiIHg9Ii05LjQiIHk9Ii05LjQiIHdpZHRoPSIxOC45IiBoZWlnaHQ9IjE4LjkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5OCA3Mykgcm90YXRlKC0xMCkiLz48dXNlIGhyZWY9IiNwb3QiIHg9Ii05LjUiIHk9Ii05LjUiIHdpZHRoPSIxOC45IiBoZWlnaHQ9IjE4LjkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzMSA3Nikgcm90YXRlKDM3KSIvPjx1c2UgaHJlZj0iI2NoZXJyeSIgeD0iLTEwLjciIHk9Ii0xMC43IiB3aWR0aD0iMjEuNCIgaGVpZ2h0PSIyMS40IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNjYgNzcpIHJvdGF0ZSg5NikiLz48dXNlIGhyZWY9IiNwbGF0ZSIgeD0iLTExLjIiIHk9Ii0xMS4yIiB3aWR0aD0iMjIuNCIgaGVpZ2h0PSIyMi40IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTYgNzUpIHJvdGF0ZSgtODEpIi8+PHVzZSBocmVmPSIjbXVzaHJvb20iIHg9Ii0xMC41IiB5PSItMTAuNSIgd2lkdGg9IjIxLjAiIGhlaWdodD0iMjEuMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTYgMTAzKSByb3RhdGUoLTg4KSIvPjx1c2UgaHJlZj0iI211c2hyb29tIiB4PSItMTAuNSIgeT0iLTEwLjUiIHdpZHRoPSIyMS4wIiBoZWlnaHQ9IjIxLjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0NiAxMDMpIHJvdGF0ZSgtODgpIi8+PHVzZSBocmVmPSIjY2FrZSIgeD0iLTExLjUiIHk9Ii0xMS41IiB3aWR0aD0iMjMuMCIgaGVpZ2h0PSIyMy4wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0NiAxMDgpIHJvdGF0ZSgtODUpIi8+PHVzZSBocmVmPSIjaGVyYiIgeD0iLTkuOCIgeT0iLTkuOCIgd2lkdGg9IjE5LjYiIGhlaWdodD0iMTkuNiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODQgMTA4KSByb3RhdGUoNDUpIi8+PHVzZSBocmVmPSIjZmlzaCIgeD0iLTguNiIgeT0iLTguNiIgd2lkdGg9IjE3LjEiIGhlaWdodD0iMTcuMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE0IDEwNCkgcm90YXRlKDQ1KSIvPjx1c2UgaHJlZj0iI2JyZWFkIiB4PSItOC41IiB5PSItOC41IiB3aWR0aD0iMTcuMSIgaGVpZ2h0PSIxNy4xIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNTIgMTA1KSByb3RhdGUoMTczKSIvPjx1c2UgaHJlZj0iI3N0cmF3YmVycnkiIHg9Ii05LjUiIHk9Ii05LjUiIHdpZHRoPSIxOS4xIiBoZWlnaHQ9IjE5LjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MiAxMDkpIHJvdGF0ZSgtMTM1KSIvPjx1c2UgaHJlZj0iI2VnZyIgeD0iLTEwLjQiIHk9Ii0xMC40IiB3aWR0aD0iMjAuOCIgaGVpZ2h0PSIyMC44IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMTQgMTA1KSByb3RhdGUoMTQzKSIvPjx1c2UgaHJlZj0iI2NoZWVzZSIgeD0iLTguOSIgeT0iLTguOSIgd2lkdGg9IjE3LjgiIGhlaWdodD0iMTcuOCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQ4IDEwNikgcm90YXRlKC0xMzgpIi8+PHVzZSBocmVmPSIjb25pb24iIHg9Ii0xMS40IiB5PSItMTEuNCIgd2lkdGg9IjIyLjkiIGhlaWdodD0iMjIuOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjc3IDEwNCkgcm90YXRlKDgyKSIvPjx1c2UgaHJlZj0iI2dhcmxpYyIgeD0iLTkuNiIgeT0iLTkuNiIgd2lkdGg9IjE5LjMiIGhlaWdodD0iMTkuMyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEzIDExMCkgcm90YXRlKC0xMzIpIi8+PHVzZSBocmVmPSIjZ2FybGljIiB4PSItOS42IiB5PSItOS42IiB3aWR0aD0iMTkuMyIgaGVpZ2h0PSIxOS4zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMTcgMTEwKSByb3RhdGUoLTEzMikiLz48dXNlIGhyZWY9IiNjdWN1bWJlciIgeD0iLTkuNSIgeT0iLTkuNSIgd2lkdGg9IjE4LjkiIGhlaWdodD0iMTguOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMyAxNDEpIHJvdGF0ZSgtNCkiLz48dXNlIGhyZWY9IiNjdWN1bWJlciIgeD0iLTkuNSIgeT0iLTkuNSIgd2lkdGg9IjE4LjkiIGhlaWdodD0iMTguOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMzIDE0MSkgcm90YXRlKC00KSIvPjx1c2UgaHJlZj0iI2N1cGNha2UiIHg9Ii05LjYiIHk9Ii05LjYiIHdpZHRoPSIxOS4xIiBoZWlnaHQ9IjE5LjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0IDEzOCkgcm90YXRlKDMpIi8+PHVzZSBocmVmPSIjd2hpc2siIHg9Ii05LjMiIHk9Ii05LjMiIHdpZHRoPSIxOC42IiBoZWlnaHQ9IjE4LjYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDY0IDE0Mikgcm90YXRlKDk2KSIvPjx1c2UgaHJlZj0iI21pbGsiIHg9Ii0xMC4xIiB5PSItMTAuMSIgd2lkdGg9IjIwLjIiIGhlaWdodD0iMjAuMiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOTYgMTM3KSByb3RhdGUoLTM2KSIvPjx1c2UgaHJlZj0iI251dCIgeD0iLTkuMCIgeT0iLTkuMCIgd2lkdGg9IjE4LjEiIGhlaWdodD0iMTguMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMwIDE0MCkgcm90YXRlKDUpIi8+PHVzZSBocmVmPSIjaG9uZXkiIHg9Ii0xMC44IiB5PSItMTAuOCIgd2lkdGg9IjIxLjciIGhlaWdodD0iMjEuNyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTYxIDEzOCkgcm90YXRlKDg4KSIvPjx1c2UgaHJlZj0iI3Nwb29uIiB4PSItMTEuMyIgeT0iLTExLjMiIHdpZHRoPSIyMi42IiBoZWlnaHQ9IjIyLjYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwMSAxMzcpIHJvdGF0ZSgtOTcpIi8+PHVzZSBocmVmPSIjZHJ1bXN0aWNrIiB4PSItOS42IiB5PSItOS42IiB3aWR0aD0iMTkuMyIgaGVpZ2h0PSIxOS4zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzIgMTQzKSByb3RhdGUoLTQ2KSIvPjx1c2UgaHJlZj0iI2NhcnJvdCIgeD0iLTExLjAiIHk9Ii0xMS4wIiB3aWR0aD0iMjEuOSIgaGVpZ2h0PSIyMS45IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNjIgMTQyKSByb3RhdGUoMzkpIi8+PHVzZSBocmVmPSIjYXBwbGUiIHg9Ii0xMC4xIiB5PSItMTAuMSIgd2lkdGg9IjIwLjIiIGhlaWdodD0iMjAuMiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzAxIDE0NCkgcm90YXRlKC01MCkiLz48dXNlIGhyZWY9IiNib3dsIiB4PSItOC42IiB5PSItOC42IiB3aWR0aD0iMTcuMiIgaGVpZ2h0PSIxNy4yIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMyAxNzMpIHJvdGF0ZSgtNDQpIi8+PHVzZSBocmVmPSIjYm93bCIgeD0iLTguNiIgeT0iLTguNiIgd2lkdGg9IjE3LjIiIGhlaWdodD0iMTcuMiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQzIDE3Mykgcm90YXRlKC00NCkiLz48dXNlIGhyZWY9IiNsZW1vbiIgeD0iLTEwLjkiIHk9Ii0xMC45IiB3aWR0aD0iMjEuOSIgaGVpZ2h0PSIyMS45IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0OSAxNjkpIHJvdGF0ZSg0NCkiLz48dXNlIGhyZWY9IiNwb3QiIHg9Ii0xMS4yIiB5PSItMTEuMiIgd2lkdGg9IjIyLjUiIGhlaWdodD0iMjIuNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODMgMTc0KSByb3RhdGUoLTE0MikiLz48dXNlIGhyZWY9IiNjaGVycnkiIHg9Ii0xMC42IiB5PSItMTAuNiIgd2lkdGg9IjIxLjEiIGhlaWdodD0iMjEuMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE3IDE3Nikgcm90YXRlKC0xMzMpIi8+PHVzZSBocmVmPSIjcGxhdGUiIHg9Ii0xMC4yIiB5PSItMTAuMiIgd2lkdGg9IjIwLjQiIGhlaWdodD0iMjAuNCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTUxIDE3Mykgcm90YXRlKDkwKSIvPjx1c2UgaHJlZj0iI3BvdGF0byIgeD0iLTkuNiIgeT0iLTkuNiIgd2lkdGg9IjE5LjMiIGhlaWdodD0iMTkuMyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTgyIDE3MSkgcm90YXRlKDEzMSkiLz48dXNlIGhyZWY9IiNjYWtlIiB4PSItMTAuMCIgeT0iLTEwLjAiIHdpZHRoPSIyMC4wIiBoZWlnaHQ9IjIwLjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxNSAxNzEpIHJvdGF0ZSgtODkpIi8+PHVzZSBocmVmPSIjaGVyYiIgeD0iLTExLjQiIHk9Ii0xMS40IiB3aWR0aD0iMjIuOCIgaGVpZ2h0PSIyMi44IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDggMTY5KSByb3RhdGUoLTg5KSIvPjx1c2UgaHJlZj0iI2Zpc2giIHg9Ii05LjAiIHk9Ii05LjAiIHdpZHRoPSIxOC4wIiBoZWlnaHQ9IjE4LjAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI3NyAxNzApIHJvdGF0ZSgtMTM3KSIvPjx1c2UgaHJlZj0iI2JyZWFkIiB4PSItOS45IiB5PSItOS45IiB3aWR0aD0iMTkuOCIgaGVpZ2h0PSIxOS44IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTMgMTcxKSByb3RhdGUoODcpIi8+PHVzZSBocmVmPSIjYnJlYWQiIHg9Ii05LjkiIHk9Ii05LjkiIHdpZHRoPSIxOS44IiBoZWlnaHQ9IjE5LjgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxNyAxNzEpIHJvdGF0ZSg4NykiLz48dXNlIGhyZWY9IiNzdHJhd2JlcnJ5IiB4PSItMTAuMSIgeT0iLTEwLjEiIHdpZHRoPSIyMC4xIiBoZWlnaHQ9IjIwLjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMgMjA5KSByb3RhdGUoMzkpIi8+PHVzZSBocmVmPSIjc3RyYXdiZXJyeSIgeD0iLTEwLjEiIHk9Ii0xMC4xIiB3aWR0aD0iMjAuMSIgaGVpZ2h0PSIyMC4xIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzMgMjA5KSByb3RhdGUoMzkpIi8+PHVzZSBocmVmPSIjcGFuIiB4PSItMTAuOCIgeT0iLTEwLjgiIHdpZHRoPSIyMS43IiBoZWlnaHQ9IjIxLjciIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2IDIwMykgcm90YXRlKC05KSIvPjx1c2UgaHJlZj0iI2NoZWVzZSIgeD0iLTEwLjciIHk9Ii0xMC43IiB3aWR0aD0iMjEuMyIgaGVpZ2h0PSIyMS4zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MiAyMDQpIHJvdGF0ZSgxMzcpIi8+PHVzZSBocmVmPSIjZ2FybGljIiB4PSItMTAuMCIgeT0iLTEwLjAiIHdpZHRoPSIyMC4xIiBoZWlnaHQ9IjIwLjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwMSAyMDMpIHJvdGF0ZSgxODQpIi8+PHVzZSBocmVmPSIjY3VjdW1iZXIiIHg9Ii0xMC40IiB5PSItMTAuNCIgd2lkdGg9IjIwLjgiIGhlaWdodD0iMjAuOCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTM1IDIwMikgcm90YXRlKDkxKSIvPjx1c2UgaHJlZj0iI2N1cGNha2UiIHg9Ii05LjEiIHk9Ii05LjEiIHdpZHRoPSIxOC4zIiBoZWlnaHQ9IjE4LjMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2NSAyMDQpIHJvdGF0ZSg4NSkiLz48dXNlIGhyZWY9IiN3aGlzayIgeD0iLTkuNCIgeT0iLTkuNCIgd2lkdGg9IjE4LjkiIGhlaWdodD0iMTguOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjAwIDIwOSkgcm90YXRlKC0zNykiLz48dXNlIGhyZWY9IiNudXQiIHg9Ii04LjgiIHk9Ii04LjgiIHdpZHRoPSIxNy42IiBoZWlnaHQ9IjE3LjYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIzMyAyMDQpIHJvdGF0ZSgxMjgpIi8+PHVzZSBocmVmPSIjc3Bvb24iIHg9Ii0xMS4zIiB5PSItMTEuMyIgd2lkdGg9IjIyLjYiIGhlaWdodD0iMjIuNiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjYzIDIwNSkgcm90YXRlKDg0KSIvPjx1c2UgaHJlZj0iI2RydW1zdGljayIgeD0iLTEwLjIiIHk9Ii0xMC4yIiB3aWR0aD0iMjAuNCIgaGVpZ2h0PSIyMC40IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTkgMjAzKSByb3RhdGUoLTM3KSIvPjx1c2UgaHJlZj0iI2NhcnJvdCIgeD0iLTEwLjgiIHk9Ii0xMC44IiB3aWR0aD0iMjEuNSIgaGVpZ2h0PSIyMS41IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMyAyMzkpIHJvdGF0ZSgxNDEpIi8+PHVzZSBocmVmPSIjY2Fycm90IiB4PSItMTAuOCIgeT0iLTEwLjgiIHdpZHRoPSIyMS41IiBoZWlnaHQ9IjIxLjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0MyAyMzkpIHJvdGF0ZSgxNDEpIi8+PHVzZSBocmVmPSIjYXBwbGUiIHg9Ii0xMC4zIiB5PSItMTAuMyIgd2lkdGg9IjIwLjciIGhlaWdodD0iMjAuNyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDYgMjQxKSByb3RhdGUoLTE0MikiLz48dXNlIGhyZWY9IiNsZW1vbiIgeD0iLTExLjUiIHk9Ii0xMS41IiB3aWR0aD0iMjIuOSIgaGVpZ2h0PSIyMi45IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4MCAyNDIpIHJvdGF0ZSg0NykiLz48dXNlIGhyZWY9IiNwb3QiIHg9Ii04LjgiIHk9Ii04LjgiIHdpZHRoPSIxNy42IiBoZWlnaHQ9IjE3LjYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExNyAyMzYpIHJvdGF0ZSgtOTEpIi8+PHVzZSBocmVmPSIjY2hlcnJ5IiB4PSItOC41IiB5PSItOC41IiB3aWR0aD0iMTcuMSIgaGVpZ2h0PSIxNy4xIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxNDggMjQwKSByb3RhdGUoNykiLz48dXNlIGhyZWY9IiNwb3RhdG8iIHg9Ii05LjciIHk9Ii05LjciIHdpZHRoPSIxOS40IiBoZWlnaHQ9IjE5LjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MSAyNDEpIHJvdGF0ZSgxMzcpIi8+PHVzZSBocmVmPSIjY2FrZSIgeD0iLTguOCIgeT0iLTguOCIgd2lkdGg9IjE3LjUiIGhlaWdodD0iMTcuNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjE3IDIzOCkgcm90YXRlKC04OSkiLz48dXNlIGhyZWY9IiNmaXNoIiB4PSItMTAuOCIgeT0iLTEwLjgiIHdpZHRoPSIyMS42IiBoZWlnaHQ9IjIxLjYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0OCAyMzgpIHJvdGF0ZSgxODgpIi8+PHVzZSBocmVmPSIjYnJlYWQiIHg9Ii05LjciIHk9Ii05LjciIHdpZHRoPSIxOS40IiBoZWlnaHQ9IjE5LjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI4MyAyNDIpIHJvdGF0ZSgtMzcpIi8+PHVzZSBocmVmPSIjc3RyYXdiZXJyeSIgeD0iLTkuNyIgeT0iLTkuNyIgd2lkdGg9IjE5LjQiIGhlaWdodD0iMTkuNCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE0IDI0MSkgcm90YXRlKDgxKSIvPjx1c2UgaHJlZj0iI3N0cmF3YmVycnkiIHg9Ii05LjciIHk9Ii05LjciIHdpZHRoPSIxOS40IiBoZWlnaHQ9IjE5LjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxNiAyNDEpIHJvdGF0ZSg4MSkiLz48dXNlIGhyZWY9IiNwYW4iIHg9Ii05LjYiIHk9Ii05LjYiIHdpZHRoPSIxOS4xIiBoZWlnaHQ9IjE5LjEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0wIDI2OCkgcm90YXRlKC01KSIvPjx1c2UgaHJlZj0iI3BhbiIgeD0iLTkuNiIgeT0iLTkuNiIgd2lkdGg9IjE5LjEiIGhlaWdodD0iMTkuMSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMwIDI2OCkgcm90YXRlKC01KSIvPjx1c2UgaHJlZj0iI2VnZyIgeD0iLTEwLjUiIHk9Ii0xMC41IiB3aWR0aD0iMjEuMCIgaGVpZ2h0PSIyMS4wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNCAyNzEpIHJvdGF0ZSg5MSkiLz48dXNlIGhyZWY9IiNjaGVlc2UiIHg9Ii0xMC42IiB5PSItMTAuNiIgd2lkdGg9IjIxLjIiIGhlaWdodD0iMjEuMiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzAgMjczKSByb3RhdGUoLTgwKSIvPjx1c2UgaHJlZj0iI2dhcmxpYyIgeD0iLTkuMyIgeT0iLTkuMyIgd2lkdGg9IjE4LjUiIGhlaWdodD0iMTguNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAwIDI3NCkgcm90YXRlKC05MCkiLz48dXNlIGhyZWY9IiNjdWN1bWJlciIgeD0iLTkuMyIgeT0iLTkuMyIgd2lkdGg9IjE4LjYiIGhlaWdodD0iMTguNiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTMzIDI2OCkgcm90YXRlKDE4OCkiLz48dXNlIGhyZWY9IiNjdXBjYWtlIiB4PSItMTAuMiIgeT0iLTEwLjIiIHdpZHRoPSIyMC40IiBoZWlnaHQ9IjIwLjQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2NSAyNzYpIHJvdGF0ZSg0OCkiLz48dXNlIGhyZWY9IiN3aGlzayIgeD0iLTEwLjgiIHk9Ii0xMC44IiB3aWR0aD0iMjEuNiIgaGVpZ2h0PSIyMS42IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOTUgMjczKSByb3RhdGUoLTIpIi8+PHVzZSBocmVmPSIjbWlsayIgeD0iLTExLjEiIHk9Ii0xMS4xIiB3aWR0aD0iMjIuMSIgaGVpZ2h0PSIyMi4xIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMzAgMjc2KSByb3RhdGUoLTEpIi8+PHVzZSBocmVmPSIjbnV0IiB4PSItOS40IiB5PSItOS40IiB3aWR0aD0iMTguOSIgaGVpZ2h0PSIxOC45IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNjIgMjcxKSByb3RhdGUoMTgwKSIvPjx1c2UgaHJlZj0iI3Nwb29uIiB4PSItMTAuNyIgeT0iLTEwLjciIHdpZHRoPSIyMS41IiBoZWlnaHQ9IjIxLjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwMCAyNzMpIHJvdGF0ZSgtMTApIi8+PHVzZSBocmVmPSIjY2Fycm90IiB4PSItMTAuOCIgeT0iLTEwLjgiIHdpZHRoPSIyMS41IiBoZWlnaHQ9IjIxLjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzIDMwMikgcm90YXRlKC05OSkiLz48dXNlIGhyZWY9IiNjYXJyb3QiIHg9Ii0xMC44IiB5PSItMTAuOCIgd2lkdGg9IjIxLjUiIGhlaWdodD0iMjEuNSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQzIDMwMikgcm90YXRlKC05OSkiLz48dXNlIGhyZWY9IiNhcHBsZSIgeD0iLTEwLjciIHk9Ii0xMC43IiB3aWR0aD0iMjEuMyIgaGVpZ2h0PSIyMS4zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0OSAzMDYpIHJvdGF0ZSgtNTQpIi8+PHVzZSBocmVmPSIjYm93bCIgeD0iLTExLjQiIHk9Ii0xMS40IiB3aWR0aD0iMjIuOCIgaGVpZ2h0PSIyMi44IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4MiAzMDUpIHJvdGF0ZSgxMjYpIi8+PHVzZSBocmVmPSIjcGVhciIgeD0iLTguOSIgeT0iLTguOSIgd2lkdGg9IjE3LjkiIGhlaWdodD0iMTcuOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTE4IDMwOCkgcm90YXRlKDEzNykiLz48dXNlIGhyZWY9IiNjaGVycnkiIHg9Ii05LjEiIHk9Ii05LjEiIHdpZHRoPSIxOC4yIiBoZWlnaHQ9IjE4LjIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE0OSAzMDUpIHJvdGF0ZSgtMykiLz48dXNlIGhyZWY9IiNwb3RhdG8iIHg9Ii05LjgiIHk9Ii05LjgiIHdpZHRoPSIxOS41IiBoZWlnaHQ9IjE5LjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE4MCAzMDIpIHJvdGF0ZSgxODMpIi8+PHVzZSBocmVmPSIjbXVzaHJvb20iIHg9Ii0xMC45IiB5PSItMTAuOSIgd2lkdGg9IjIxLjkiIGhlaWdodD0iMjEuOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjEzIDMwNykgcm90YXRlKDk5KSIvPjx1c2UgaHJlZj0iI2Nha2UiIHg9Ii0xMS4yIiB5PSItMTEuMiIgd2lkdGg9IjIyLjQiIGhlaWdodD0iMjIuNCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjQ1IDMwMikgcm90YXRlKC01MCkiLz48dXNlIGhyZWY9IiNoZXJiIiB4PSItOS4xIiB5PSItOS4xIiB3aWR0aD0iMTguMSIgaGVpZ2h0PSIxOC4xIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyODIgMzA3KSByb3RhdGUoMTg1KSIvPjx1c2UgaHJlZj0iI2JyZWFkIiB4PSItMTEuMiIgeT0iLTExLjIiIHdpZHRoPSIyMi41IiBoZWlnaHQ9IjIyLjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xOSAzMDkpIHJvdGF0ZSgzKSIvPjx1c2UgaHJlZj0iI2JyZWFkIiB4PSItMTEuMiIgeT0iLTExLjIiIHdpZHRoPSIyMi41IiBoZWlnaHQ9IjIyLjUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxMSAzMDkpIHJvdGF0ZSgzKSIvPjwvc3ZnPg=="); background-size: 330px 330px; }
+body::before { background: var(--bg); }
+.wrap { padding-block: 28px calc(104px + env(safe-area-inset-bottom, 0px)); padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+:focus-visible { outline-color: var(--accent); }
+.eyebrow { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; }
+h1 { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: clamp(26px, 5vw, 38px); line-height: 1.15; letter-spacing: -.01em; }
+.lede { font-size: 15px; background: var(--surface); border: 1px solid var(--track); border-radius: 16px; padding: 12px 14px; }
+
+/* нижній таб-бар */
+nav.tabs { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; gap: 0; justify-content: space-around; background: var(--surface); border-top: 1px solid var(--line); border-bottom: 0; padding: 8px max(8px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); overflow: visible; }
+.tab { flex: 1 1 0; max-width: 160px; display: grid; justify-items: center; gap: 4px; border: 0; background: transparent; border-radius: 12px; padding: 6px 4px; font-size: 11px; font-weight: 500; color: var(--muted); min-height: 52px; }
+.tab svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-current="page"] { background: transparent; color: var(--accent); font-weight: 800; border: 0; }
+
+/* смужка днів */
+.daystrip { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; margin: 0 -2px 4px; scrollbar-width: none; }
+.daystrip::-webkit-scrollbar { display: none; }
+.dtile { flex: 0 0 48px; height: 58px; border-radius: 12px; border: 1px solid var(--track); background: var(--surface); display: grid; place-content: center; text-align: center; gap: 2px; cursor: pointer; padding: 0; color: var(--ink); }
+.dtile small { font-size: 11px; color: var(--muted); }
+.dtile b { font-family: "Unbounded", sans-serif; font-size: 18px; font-weight: 500; line-height: 1; }
+.dtile.today { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dtile.today small { color: #e6ecc0; }
+.dtile.past { opacity: .55; }
+
+h2.week { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 20px; margin: 24px 0 12px; }
+h2.week small { font-family: var(--f-body); font-weight: 500; }
+.days { gap: 12px; }
+.day { border: 1px solid var(--track); border-radius: 16px; scroll-margin-top: 16px; }
+.day.today { border: 2px solid var(--accent); box-shadow: none; }
+.day-head { padding: 14px 14px 4px; align-items: center; }
+.day-head .day-date, .day-date { font-family: var(--f-body); font-size: 15px; font-weight: 700; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; line-height: 1.2; }
+.day-head .day-date b, .day-date b { grid-row: span 2; width: 44px; height: 44px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-family: "Unbounded", sans-serif; font-weight: 500; font-size: 18px; color: var(--ink); }
+.day.today .day-date b { background: var(--accent); color: #fff; }
+.day-head .day-date small, .day-date small { margin: 0; font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.chip { font-size: 12px; font-weight: 700; padding: 4px 10px; background: var(--surface-2); color: var(--muted); }
+.chip.today { background: var(--accent); color: #fff; }
+.day-body { padding: 4px 12px 12px; gap: 8px; }
+.meal { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 10px; border: 1px solid var(--track); border-radius: 14px; background: var(--surface); }
+.meal:first-child { border-top: 1px solid var(--track); }
+.mthumb { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; color: #6b5030; }
+.mthumb svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.mthumb.s0 { background: #efe3cf; } .mthumb.s1 { background: #e7d9c4; } .mthumb.s2 { background: #e6d6c9; } .mthumb.s3 { background: #e6c9cf; } .mthumb.s4 { background: #d5e2d8; }
+.meal .slot { padding: 0; font-size: 12px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.meal a { font-weight: 700; font-size: 15px; line-height: 1.3; padding: 1px 0 2px; }
+.meal a:hover { color: var(--accent); }
+.meal .sub { font-size: 13px; line-height: 1.4; }
+.meal.left { background: var(--bg); }
+.meal.left a { color: var(--ink); font-weight: 700; }
+.meal.left .mthumb { opacity: .6; }
+.meal.cooked { background: #f6f7e6; border-color: #dde2b0; }
+.meal.cooked a { color: var(--accent); }
+.tag-left { color: var(--accent); font-weight: 700; }
+.tag-again { color: var(--accent); font-weight: 700; }
+.tag-moved { color: var(--beet); font-weight: 700; }
+.meal-acts button { min-height: 40px; border-radius: 12px; border: 1px solid var(--line); font-weight: 700; font-size: 13px; padding: 0 14px; }
+.meal-acts .act-done[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.meal-acts .act-rate { background: var(--lemon-soft); border-color: #f0e09a; color: var(--ink); }
+.meal-acts .act-swap[aria-expanded="true"] { background: var(--surface-2); }
+.rate-hint { margin-top: 6px; }
+.swap-panel { background: var(--surface-2); border-radius: 14px; }
+.swap-opt { border-radius: 12px; }
+.swap-undo, .swap-close { color: var(--accent); }
+.swap-undo { color: var(--beet); }
+.defrost { background: var(--lemon-soft); color: var(--ink); border-radius: 12px; padding: 8px 12px; }
+
+/* оцінки */
+.chip.verdict.keep { background: var(--accent-soft); color: var(--accent); }
+.chip.verdict.doubt { background: var(--lemon-soft); color: #6d5608; }
+.chip.verdict.replace { background: var(--beet-soft); color: var(--beet); }
+.chip.stars { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.star { color: var(--lemon); -webkit-text-stroke: .5px #8a6d0b; }
+.rate-box { margin-top: 16px; padding: 14px; border-radius: 16px; background: var(--surface-2); display: grid; gap: 8px; justify-items: start; }
+.rate-box.bad { background: var(--beet-soft); }
+.rate-box p { margin: 0; font-size: 14px; color: var(--muted); }
+.rate-box .rb-note { color: var(--ink); }
+.rate-box-h { font-weight: 800; font-size: 15px; }
+.rate-box .vt.keep { color: var(--accent); } .rate-box .vt.doubt { color: #6d5608; } .rate-box .vt.replace { color: var(--beet); }
+.rb-who { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
+.rb-who b { color: var(--lemon); -webkit-text-stroke: .5px #8a6d0b; letter-spacing: 1px; font-size: 16px; }
+.rb-who b .dim { color: #e7e1c6; -webkit-text-stroke: 0; }
+.ava { width: 28px; height: 28px; border-radius: 999px; display: inline-grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; flex: none; }
+.ava.v { background: var(--accent); } .ava.k { background: var(--beet); }
+.tonal { min-height: 44px; padding: 0 16px; border-radius: 12px; border: 0; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 14px; cursor: pointer; }
+.tonal:active { background: #e2e6b5; }
+body.sheet-open { overflow: hidden; }
+.sheet-wrap { position: fixed; inset: 0; z-index: 50; display: grid; align-items: end; justify-items: center; }
+.sheet-scrim { position: absolute; inset: 0; background: rgba(43,42,30,.35); }
+.sheet { position: relative; width: min(560px, 100%); max-height: 92vh; overflow-y: auto; background: var(--bg); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 30px rgba(43,42,30,.12); padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.sheet-handle { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 36px; height: 5px; border-radius: 3px; background: var(--line); }
+.sheet-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.sheet h2 { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 22px; margin: 4px 0 2px; }
+.sheet-sub { margin: 0; font-size: 13px; color: var(--muted); }
+.icon-btn { width: 44px; height: 44px; flex: none; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--ink); }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.rate-card { display: grid; gap: 8px; }
+.rate-row { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--track); border-radius: 16px; padding: 8px 10px; }
+.rate-row .ava { width: 34px; height: 34px; font-size: 15px; }
+.rate-name { font-weight: 800; flex: 1; }
+.rate-stars { display: flex; }
+.st { width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.st svg { width: 32px; height: 32px; fill: #f3efdf; stroke: #d9d1ad; stroke-width: 1.2; stroke-linejoin: round; }
+.st.on svg { fill: var(--lemon); stroke: #8a6d0b; }
+@media (max-width: 380px) { .st { width: 36px; } .st svg { width: 28px; height: 28px; } }
+.rate-lbl { font-size: 13px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--track); border-radius: 14px; padding: 4px; }
+.seg button { min-height: 44px; border: 0; border-radius: 10px; background: transparent; font-weight: 700; font-size: 13px; cursor: pointer; color: var(--muted); padding: 0 4px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg button.keep[aria-pressed="true"] { color: var(--accent); }
+.seg button.replace[aria-pressed="true"] { color: var(--beet); }
+.sheet textarea { width: 100%; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink); resize: vertical; }
+.sheet-acts { display: grid; gap: 6px; margin-top: 4px; }
+.primary { height: 52px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font-weight: 800; font-size: 16px; cursor: pointer; }
+.primary:active { background: var(--accent-pressed); }
+.textbtn { min-height: 44px; border: 0; background: transparent; color: var(--danger); font-weight: 700; cursor: pointer; }
+
+/* рецепти */
+.filters { gap: 8px; margin-bottom: 16px; }
+.filter { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 13px; color: var(--ink); }
+.filter[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filter.review { color: var(--beet); }
+.filter.review[aria-pressed="true"] { background: var(--beet); border-color: var(--beet); color: #fff; }
+.filter .cnt { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 999px; background: var(--beet-soft); color: var(--beet); font-size: 11px; margin-left: 4px; }
+.filter.review[aria-pressed="true"] .cnt { background: rgba(255,255,255,.25); color: #fff; }
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: 16px; padding: 16px; color: var(--muted); }
+details.recipe { border: 1px solid var(--track); border-radius: 16px; }
+details.recipe[open] { border-color: var(--accent); }
+.r-head { padding: 16px; }
+.r-title { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 19px; line-height: 1.25; }
+.r-hook { font-size: 14px; }
+.r-open { color: var(--accent); font-weight: 800; }
+.chip.own, .own { background: var(--accent-soft); color: var(--accent); }
+.chip.chef { background: var(--beet-soft); color: var(--beet); }
+.chip.again { background: var(--surface-2); color: var(--muted); }
+.r-body { padding: 4px 16px 18px; }
+.r-body h3 { font-family: var(--f-body); font-weight: 800; font-size: 17px; margin: 8px 0 6px; }
+.ing li { border-bottom: 1px solid var(--surface-2); padding: 9px 0; font-size: 15px; }
+.ing li span:last-child { color: var(--ink); font-weight: 700; }
+.ing li.grp { color: var(--accent); font-size: 12px; letter-spacing: .04em; padding-top: 16px; }
+ol.steps { gap: 10px; }
+ol.steps li::marker { font-family: "Unbounded", sans-serif; color: var(--accent); font-size: 14px; font-weight: 700; }
+.tip { background: var(--lemon-soft); border-radius: 16px; padding: 12px 14px; }
+.tip.note { background: var(--surface-2); color: var(--muted); }
+
+/* закупка */
+.trip { border: 1px solid var(--track); border-radius: 16px; }
+.trip-head h2 { font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 20px; }
+.bar { background: var(--track); height: 6px; border-radius: 3px; }
+.bar i { background: var(--accent); }
+.item input, .pantry input { accent-color: var(--accent); }
+.item.done .nm, .item.done .qty { color: var(--faint); }
+.btn { border-radius: 12px; border-color: var(--line); font-weight: 700; }
+.shopbar { top: 0; background: var(--bg); }
+.shopbar .btn.on, .shopview .btn.on, .ownform .btn { background: var(--ink); border-color: var(--ink); color: #fff; }
+.ownform input { border-radius: 14px; }
+.buyhint { background: var(--lemon-soft); border-radius: 10px; }
+.have { background: var(--accent-soft); color: var(--accent); }
+.freeze { background: var(--surface-2); color: var(--muted); }
+.bought { color: var(--accent); }
+.bought.short, .bought.none { color: var(--danger); }
+.item .flagbtn.on, .item .flagmark { background: var(--danger); border-color: var(--danger); }
+.item.flag { background: var(--danger-soft); }
+.item.flag .nm { color: var(--danger); }
+.cat h3 { color: var(--muted); }
+@media (max-width: 640px) { .cat h3 { top: 52px; } .trip { border-radius: 16px; } .trip-head h2 { font-size: 19px; } }
+footer { margin-top: 32px; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -456,15 +631,15 @@ const RECIPES = [
         "Виклади гарячі сирники в глибоку тарілку, залий соусом, дай 5 хв просочитися. Зверху вершки, горіхова крихта й кориця."] },
 
   { id: "chiznyky", own: true, t: "Запечені чізники з бананом, кремом «пломбір» і вишнею", k: "breakfast", time: "35 хв", serves: 2,
-    hook: "Твої запечені чізники з ролика, а в тісті — зайвий банан: вони стають ніжніші й солодші. Зверху холодний крем «пломбір» і гарячі вишні, що лишились від лінивих вареників.",
-    i: ["#Тісто — твій рецепт", ["syr_kysl", 180, "180 г (1 пачка) — на двох якраз"], ["yaytsya", 1, "1 шт"], ["manka", 20, "2 ст. л. (на 1 більше, ніж у тебе, — банан додає вологи)"],
-        ["banany", 0, "1 банан — той, що лишився після мюслі"], ["tsukor", 8, "½ ст. л. (банан солодкий, тому цукру вдвічі менше)"], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"], ["boroshno", 30, "для формування, на око"],
+    hook: "Твої запечені чізники з ролика, а в тісті — пів банана: вони стають ніжніші й солодші. Зверху холодний крем «пломбір» і гарячі вишні, що лишились від лінивих вареників.",
+    i: ["#Тісто (на 200 г сиру — 1 пачка, на двох)", ["syr_kysl", 200, "200 г (1 пачка)"], ["yaytsya", 1, "1 шт"], ["manka", 25, "2½ ст. л."],
+        ["banany", 0, "½ банана (≈ 90 г) — другу половину очисти й заморозь на чізники 8.12"], ["tsukor", 5, "1 ч. л. (банан солодкий)"], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"], ["boroshno", 30, "для формування, на око"],
         "#Крем «пломбір» (готуємо 1.12 одразу на два сніданки — сьогодні беремо другу половину)", ["maskarpone", 0, "125 г маскарпоне (половина від 250 г)"], ["vershky33", 0, "100 мл вершків 33% (половина від 200 мл)"], ["zgushchenka", 0, "2,5 ст. л. згущеного молока (половина від 5)"], ["vanilin", 0, "дрібка ваніліну"],
         "#Вишні (так само з 1.12, друга половина)", ["vyshni", 0, "150 г вишень (половина від 300 г)"], ["tsukor", 0, "2 ст. л. цукру (половина від 4)"]],
-    s: ["Розімни банан виделкою в пюре без грудочок.",
-        "Розбий яйце в миску, додай сир, бананове пюре, манку, цукор, дрібку ваніліну й солі та перемішай до однорідної маси. Дай постояти 10 хв, щоб манка набухла, — тоді тісто не буде липким.",
-        "Притруси стільницю борошном і викладай тісто ложкою. Кожну порцію обкачай у борошні, накрий чашкою, прокрути, щоб вийшов рівний кружок, і злегка притисни. Тісто м'якше, ніж зазвичай, тож борошна на обкачування не шкодуй.",
-        "Розклади чізники на деко з пергаментом і запікай при 180 °C 25–30 хвилин, до золотавого верху (з бананом трохи довше).",
+    s: ["Розімни пів банана виделкою в пюре без грудочок. Другу половину очисти, заверни в плівку й поклади в морозилку — вона піде в чізники 8.12.",
+        "Розбий яйце в миску, додай сир, бананове пюре, манку, цукор, дрібку ваніліну й солі та перемішай до однорідної маси. Дай постояти 15 хв, щоб манка набухла, — тоді тісто тримає форму й не липне.",
+        "Притруси стільницю борошном і викладай тісто ложкою (вийде 6 чізників). Кожну порцію обкачай у борошні, накрий чашкою, прокрути, щоб вийшов рівний кружок, і злегка притисни.",
+        "Розклади чізники на деко з пергаментом і запікай при 180 °C 25 хвилин, до золотавого верху.",
         "Крем «пломбір» (зроблений 1.12 і стоїть у банці в холодильнику): холодні маскарпоне, вершки, згущене молоко й ванілін збили міксером до густого гладкого крему. Перед подачею просто перемішай ложкою.",
         "Вишні (теж з 1.12): вишні з цукром прогріли в сотейнику 5 хв до сиропу. Зараз прогрій їх ще раз 2–3 хв.",
         "Виклади чізники, зверху ложку холодного крему «пломбір» і гарячі вишні."] },
@@ -603,14 +778,15 @@ const RECIPES = [
         "Вари вареники з морозилки, не розморожуючи, 4–5 хв після того, як спливуть. Змасти маслом.",
         "Полий кремом «три молока»."] },
 
-  { id: "chiznyky_3m", t: "Запечені чізники з кремом «три молока»", k: "breakfast", time: "40 хв", serves: 2,
-    hook: "Твої запечені чізники, але з кремом «три молока», що лишився від лінивих 6.12. Без маку й без вишні.",
-    i: ["#Чізники — тісто як у твоєму рецепті", ["syr_kysl", 180, "180 г (1 пачка) — на двох якраз"], ["yaytsya", 1, "1 шт"], ["manka", 10, "1 ст. л."],
-        ["tsukor", 15, "1 ст. л."], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"], ["boroshno", 30, "для формування, на око"],
+  { id: "chiznyky_3m", t: "Запечені чізники з бананом і кремом «три молока»", k: "breakfast", time: "40 хв", serves: 2,
+    hook: "Твої запечені чізники з другою половиною банана, а зверху крем «три молока», що лишився від лінивих 6.12. Без маку й без вишні.",
+    i: ["#Чізники (на 200 г сиру — 1 пачка, на двох)", ["syr_kysl", 200, "200 г (1 пачка)"], ["yaytsya", 1, "1 шт"], ["manka", 25, "2½ ст. л."],
+        ["banany", 0, "½ банана з морозилки (лишився з 2.12) — розморозь з вечора"], ["tsukor", 5, "1 ч. л. (банан солодкий)"], ["vanilin", 1, "дрібка"], ["sil", 0, "дрібка"], ["boroshno", 30, "для формування, на око"],
         "#Крем «три молока» (готуємо 6.12 одразу на два сніданки — сьогодні беремо другу половину)", ["zgushchenka", 0, "50 г згущеного молока (половина від 100 г)"], ["varene", 0, "40 г вареного згущеного (половина від 80 г)"], ["vershky33", 0, "80 мл вершків (половина від 160 мл)"], ["moloko", 0, "40 мл молока (половина від 80 мл)"], ["maskarpone", 0, "60 г маскарпоне (половина від 125 г)"]],
-    s: ["Розбий яйце в миску, додай сир, манку, цукор, дрібку ваніліну й солі та перемішай до однорідної маси.",
-        "Притруси стільницю борошном і викладай тісто ложкою. Кожну порцію обкачай у борошні, накрий чашкою, прокрути, щоб вийшов рівний кружок, і злегка притисни.",
-        "Розклади чізники на деко з пергаментом і запікай при 180 °C 20–25 хвилин, до золотавого верху.",
+    s: ["Розімни розморожений пів банана виделкою в пюре (з морозилки він м'який і дуже солодкий — для тіста якраз).",
+        "Розбий яйце в миску, додай сир, бананове пюре, манку, цукор, дрібку ваніліну й солі та перемішай до однорідної маси. Дай постояти 15 хв, щоб манка набухла.",
+        "Притруси стільницю борошном і викладай тісто ложкою (вийде 6 чізників). Кожну порцію обкачай у борошні, накрий чашкою, прокрути, щоб вийшов рівний кружок, і злегка притисни.",
+        "Розклади чізники на деко з пергаментом і запікай при 180 °C 25 хвилин, до золотавого верху.",
         "Крем «три молока» (зроблений 6.12 і стоїть у банці в холодильнику): вершки з молоком прогріли, розмішали в них звичайне й варене згущене молоко й вмішали маскарпоне до гладкості.",
         "Прогрій крем 1–2 хв на слабкому вогні, помішуючи, і полий гарячі чізники."] },
 
@@ -641,19 +817,19 @@ const RECIPES = [
 
   { id: "kurka_ks", own: true, t: "Курка в кисло-солодкому соусі з рисом і битими огірками", k: "main", time: "45 хв", serves: 4,
     hook: "Твій рецепт: курка й соус — від Каріни Костенко, рис — як у відео Крістіни Брзак, биті огірки — класичні китайські.",
-    i: ["#Курка (на 2 прийоми: вечеря й обід)", ["file", 500, "500 г філе (≈1 велика грудка)"], ["yaytsya", 1, "1 яйце"],
-        ["sil", 0, "сіль"], ["perets_ch", 0, "перець"], ["chasnyk_sush", 0, "часник сушений"], ["soievyi", 20, "1 ст. л. з гіркою соєвого соусу"],
-        ["krokhmal", 100, "6–7 ст. л. крохмалю (картопляного або кукурудзяного) + ще для обвалювання"], ["oliya", 0, "олія для смаження"],
-        "#Соус", ["pelati", 400, "1 банка пелаті (400 г), збити блендером — замість кетчупу"], ["voda", 0, "50–100 мл води, лише якщо загусне"], ["tsukor", 60, "4 ст. л. цукру (пелаті кисліші за кетчуп — додай ще, якщо кислить)"],
-        ["otset_fr", 45, "3 ст. л. рисового оцту"], ["sil", 0, "½ ч. л. солі або 1 ст. л. соєвого соусу"], ["krokhmal", 5, "1 ч. л. крохмалю + 2 ст. л. холодної води — для густоти й глянцю"],
-        "#Рис (як у відео Крістіни Брзак)", ["rys", 150, "150 г довгозернистого рису (сухого)"], ["kunzhut", 0, "кунжут для подачі"],
-        "#Биті огірки (класичні китайські, з апельсином)", ["ohirok", 4, "4 огірки"], ["sil", 0, "1 ч. л. солі"], ["chasnyk", 4, "4 зубчики"], ["soievyi", 30, "2 ст. л. соєвого соусу"], ["apelsyn", 0, "½ апельсина: сік і цедра (лишився після мюслі)"], ["tsukor", 5, "1 ч. л. цукру — апельсина на 4 огірки замало, цукор добирає солодкість"], ["otset_fr", 20, "4 ч. л. рисового оцту"], ["oliya", 0, "2 ч. л. кунжутної олії (є в «Докупити»)"], ["chili", 0, "чилі за смаком"], ["kunzhut", 0, "кунжут"]],
+    i: ["#Курка (на 2 прийоми: вечеря й обід)", ["file", 700, "700 г філе (≈1½ великі грудки) — 500 г вистачило лише на 3 порції"], ["yaytsya", 2, "2 яйця"],
+        ["sil", 0, "сіль"], ["perets_ch", 0, "перець"], ["chasnyk_sush", 0, "часник сушений"], ["soievyi", 30, "1½ ст. л. соєвого соусу"],
+        ["krokhmal", 140, "9–10 ст. л. крохмалю (картопляного або кукурудзяного) + ще для обвалювання"], ["oliya", 0, "олія для смаження"],
+        "#Соус", ["pelati", 600, "600 г пелаті, збити блендером — замість кетчупу"], ["voda", 0, "50–100 мл води, лише якщо загусне"], ["tsukor", 90, "6 ст. л. цукру (пелаті кисліші за кетчуп — додай ще, якщо кислить)"],
+        ["otset_fr", 70, "4½ ст. л. рисового оцту"], ["sil", 0, "¾ ч. л. солі або 1½ ст. л. соєвого соусу"], ["krokhmal", 8, "1½ ч. л. крохмалю + 3 ст. л. холодної води — для густоти й глянцю"],
+        "#Рис (як у відео Крістіни Брзак)", ["rys", 200, "200 г довгозернистого рису (сухого)"], ["kunzhut", 0, "кунжут для подачі"],
+        "#Биті огірки (класичні китайські, з апельсином)", ["ohirok", 6, "6 огірків (4 вистачило лише на трьох)"], ["sil", 0, "1½ ч. л. солі"], ["chasnyk", 6, "6 зубчиків"], ["soievyi", 45, "3 ст. л. соєвого соусу"], ["apelsyn", 0.5, "½ апельсина: сік і цедра"], ["tsukor", 10, "2 ч. л. цукру — апельсина на 6 огірків замало, цукор добирає солодкість"], ["otset_fr", 30, "2 ст. л. рисового оцту"], ["oliya", 0, "1 ст. л. кунжутної олії (є в «Докупити»)"], ["chili", 0, "чилі за смаком"], ["kunzhut", 0, "кунжут"]],
     s: ["Наріж курку шматочками й обов'язково обсуши паперовим рушником — вода з м'яса розріджує кляр.",
         "Додай яйце, сіль, перець, сушений часник і соєвий соус, перемішай. Всипай крохмаль по ложці й мішай, поки кожен шматочок не вкриється густою липкою шубкою, як густа сметана. Якщо на дні збирається рідина — ще ложку крохмалю. Дай постояти 10 хв.",
         "Перед смаженням обваляй кожен шматочок у сухому крохмалі.",
         "Олію розігрій добре. Викладай шматочки не густо і перші 2 хв не чіпай, поки не схопиться скоринка, потім переверни. Смаж до золотистої скоринки (без фритюру — на сковороді, як у Каріни).",
         "Соус: збий пелаті блендером до гладкості, додай цукор, оцет і сіль (або соєвий соус). Уварюй на середньому вогні 15–20 хв, помішуючи, поки не стане густим, як кетчуп.",
-        "Розмішай 1 ч. л. крохмалю в 2 ст. л. холодної води, влий у соус, що кипить, і проваруй ще хвилину, помішуючи, — соус стане густим і глянцевим. Спробуй: має бути відчутно і солодко, і кисло. Кислить — ще 1–2 ложки цукру, прісно — ложку оцту.",
+        "Розмішай 1½ ч. л. крохмалю в 3 ст. л. холодної води, влий у соус, що кипить, і проваруй ще хвилину, помішуючи, — соус стане густим і глянцевим. Спробуй: має бути відчутно і солодко, і кисло. Кислить — ще 1–2 ложки цукру, прісно — ложку оцту.",
         "Переклади курку в соус і перемішай, щоб кожен шматочок вкрився.",
         "Рис: промий довгозернистий рис до прозорої води й звари.",
         "Биті огірки: розріж огірки вздовж навпіл, поклади зрізом донизу й відбий плоскою стороною ножа або скалкою, щоб тріснули. Наріж шматками по 2–3 см.",
@@ -661,7 +837,7 @@ const RECIPES = [
         "Апельсин: зніми цедру з половинки (тільки помаранчевий шар), вичави сік і вари його в маленькому сотейнику 2–3 хв, поки не лишиться приблизно 1,5 ст. л. густого сиропу. Остуди. Так сік не розбавить заправку, а смак буде яскравий.",
         "Заправка: змішай апельсиновий сироп, цедру, тертий часник, соєвий соус, рисовий оцет, цукор (розмішай до розчинення), олію й чилі. Залий огірки, перемішай і дай постояти хоча б 10 хв. Посип кунжутом.",
         "Подавай курку на рисі з кунжутом, поруч — огірки."],
-    note: "Курка й соус — зі скриншота Каріни Костенко (кількості під 2 прийоми удвох: ≈ 750 г готової страви на прийом — тобі ~350 г, Васі ~400 г); у соусі пелаті замість кетчупу: кетчуп сам солоний, густий і солодкий, тому тут додаємо сіль, більше цукру, уварюємо довше й загущуємо крохмалем. У клярі більше крохмалю, ніж у Каріни, а курку обсушуємо — інакше кляр сповзає. Рис — за відео Крістіни Брзак. Биті огірки — класичний китайський рецепт; на 4 огірки, з увареним соком і цедрою половинки апельсина." },
+    note: "Курка й соус — зі скриншота Каріни Костенко. Кількості збільшено після 1.12: з 500 г філе й 4 огірків вийшло лише 3 порції, тому тепер 700 г філе, 6 огірків і в 1,5 раза більше соусу — на 2 прийоми удвох (≈ 750 г готової страви на прийом); у соусі пелаті замість кетчупу: кетчуп сам солоний, густий і солодкий, тому тут додаємо сіль, більше цукру, уварюємо довше й загущуємо крохмалем. У клярі більше крохмалю, ніж у Каріни, а курку обсушуємо — інакше кляр сповзає. Рис — за відео Крістіни Брзак. Биті огірки — класичний китайський рецепт; на 4 огірки, з увареним соком і цедрою половинки апельсина." },
 
   { id: "plov", t: "Плов зі свининою", k: "main", time: "1 год 40 хв, з них 30 хв активно", serves: 6,
     hook: "Розсипчастий басматі, просочений жиром і соком м'яса, з солодкою морквою, барбарисом і цілими головками часнику.",
@@ -1135,13 +1311,13 @@ const MENUS = {
       { d: "2026-11-29", m: [["Вечеря", "tefteli_bulgur", "4 порції: половина — на обід 1.12. Засмажку з цибулі й моркви зроби подвійну — половину в морозилку на 10.12"]] },
       { d: "2026-11-30", m: [["Сніданок", "buterbrody", "вже з'їли зранку"], ["Обід", "granola", "мюслі вже спечені — з'їли на обід; решта в банці: сніданки 7, 11, 13 і 15.12"], ["Вечеря", "rvana_teliatyna", "вже приготована — на 2 прийоми, другий 3.12"], ["Десерт", "keks_lohyna", "печемо кекс — на три вечори (до 2.12)"]] },
       { d: "2026-12-01", m: [["Сніданок", "linivi_krem", "ліпимо на 2 рази: половину — в морозилку"], ["Обід", "tefteli_bulgur", null, true], ["Вечеря", "kurka_ks", "4 порції: половина — на завтрашній обід"], ["Десерт", "keks_lohyna", null, true]] },
-      { d: "2026-12-02", m: [["Сніданок", "chiznyky", "з бананом, що лишився; крем і вишні — з 1.12"], ["Обід", "kurka_ks", null, true], ["Вечеря", "plov", "6 порцій: на обіди 3-го й 4-го. Моркву соломкою наріж подвійно — половину в морозилку на 13.12"], ["Десерт", "keks_lohyna", null, true]] },
+      { d: "2026-12-02", m: [["Сніданок", "chiznyky", "з половиною банана, другу — в морозилку на 8.12; крем і вишні — з 1.12"], ["Обід", "kurka_ks", "курки лишилося на одного — доготуй ще 400 г філе (воно лишилося з закупки) тим самим кляром, звари свіжі 150 г рису й половину соусу (300 г пелаті, 3 ст. л. цукру, 2 ст. л. оцту, ½ ч. л. крохмалю), огірки не треба — вийде дві повні порції", true], ["Вечеря", "plov", "6 порцій: на обіди 3-го й 4-го. Моркву соломкою наріж подвійно — половину в морозилку на 13.12"], ["Десерт", "keks_lohyna", null, true]] },
       { d: "2026-12-03", m: [["Сніданок", "pashtet", "паштет приготуй учора ввечері, 2.12"], ["Обід", "plov", null, true], ["Вечеря", "rvana_teliatyna", null, true], ["Десерт", "slyv_pyrig", "1-й сливовий пиріг — на два вечори"]] },
       { d: "2026-12-04", m: [["Сніданок", "khachapuri", "печемо всю порцію, решту — в морозилку"], ["Обід", "plov", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "slyv_pyrig", null, true]] },
       { d: "2026-12-05", m: [["Сніданок", "kroke"], ["Обід", "pasta_rikotta", "екстра-страва: можна будь-коли"], ["Закуска", "pashtet", "до вечері: грінки з паштетом і грушею", true], ["Вечеря", "pasta_trufel"], ["Десерт", "merenga", "на два вечори; жовтки збережи для тірамісу"]] },
       { d: "2026-12-06", m: [["Сніданок", "linivi_3m", "вареники з морозилки, крем «три молока» — половину на 8.12"], ["Обід", "kartoplia_bekon"], ["Вечеря", "lasagna", "6 порцій: на обіди 7-го й 8-го"], ["Десерт", "merenga", null, true]] },
       { d: "2026-12-07", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "lasagna", null, true], ["Вечеря", "pizza_grusha", "дві піци — на нас двох"], ["Десерт", "tiramisu_dom", "на три вечори; зібрати 6.12 ввечері"]] },
-      { d: "2026-12-08", m: [["Сніданок", "chiznyky_3m", "крем лишився з 6.12"], ["Обід", "lasagna", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "tiramisu_dom", null, true]] },
+      { d: "2026-12-08", m: [["Сніданок", "chiznyky_3m", "крем лишився з 6.12; банан — з морозилки"], ["Обід", "lasagna", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "tiramisu_dom", null, true]] },
       { d: "2026-12-09", m: [["Сніданок", "khachapuri", "з морозилки, розігріти на сковорідці", true], ["Обід", "pasta_rikotta"], ["Вечеря", "kurka_ks", "4 порції: половина — на завтрашній обід"], ["Десерт", "tiramisu_dom", null, true]] },
       { d: "2026-12-10", m: [["Сніданок", "kroke"], ["Обід", "kurka_ks", null, true], ["Вечеря", "tefteli_bulgur", "4 порції: половина — на обід. Засмажка з морозилки"], ["Десерт", "slyv_pyrig", "на два вечори"]] },
       { d: "2026-12-11", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "tefteli_bulgur", null, true], ["Вечеря", "pasta_trufel"], ["Десерт", "slyv_pyrig", null, true]] },
@@ -1186,7 +1362,7 @@ const FREEZE_FROM_2 = "2026-12-10";
 const BOUGHT_RECEIPT = { date: "29.11", total: "14 700,02 грн" };
 const BOUGHT = SITE !== "nashe" ? {} : {
   farsh_yag: [2000, "фарш домашній Глобино, 4 × 500 г"],
-  file: [1945, "філе куряче, 0,969 + 0,976 кг"],
+  file: [1545, "філе куряче, 0,969 + 0,976 кг (400 г пішло на доготовку курки 2.12)"],
   svynyna: [1888, "вирізка свиняча (не лопатка), 0,920 + 0,968 кг"],
   pechinka: [700, "печінка куряча, 0,7 кг"],
   oseledets: [null, "філе оселедця Zigmas в олії, 1 уп."],
@@ -2044,6 +2220,88 @@ try { swaps = JSON.parse(localStorage.getItem(SWAP_KEY) || "[]") || []; if (!Arr
 try { cooked = JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { cooked = {}; }
 const saveSwaps = () => { try { localStorage.setItem(SWAP_KEY, JSON.stringify(swaps)); } catch (e) {} };
 const saveCooked = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(cooked)); } catch (e) {} };
+// ---- оцінки рецептів (лише в цьому браузері) ----
+const RATE_KEY = "menu-2w-rate-" + SITE;
+let rates = {};
+try { rates = JSON.parse(localStorage.getItem(RATE_KEY) || "{}") || {}; if (typeof rates !== "object" || Array.isArray(rates)) rates = {}; } catch (e) { rates = {}; }
+const saveRates = () => { try { localStorage.setItem(RATE_KEY, JSON.stringify(rates)); } catch (e) {} };
+const VERDICTS = [["keep", "Лишаємо"], ["doubt", "Під питанням"], ["replace", "Шукаємо інший"]];
+const VERDICT_LONG = { keep: "лишаємо в меню", doubt: "під питанням", replace: "шукаємо інший рецепт" };
+const RATE_SEED = SITE === "nashe" ? { kurka_ks: { verdict: "doubt", note: "Ксюші не дуже сподобався (1.12) — подивитися інші рецепти курки в кисло-солодкому", at: "2026-12-02" } } : {};
+(() => {
+  let seeded = [];
+  try { seeded = JSON.parse(localStorage.getItem("menu-2w-rate-seeded-" + SITE) || "[]") || []; } catch (e) {}
+  if (!Array.isArray(seeded)) seeded = [];
+  let changed = false;
+  for (const [id, v] of Object.entries(RATE_SEED)) if (!seeded.includes(id)) { if (!rates[id]) rates[id] = { ...v }; seeded.push(id); changed = true; }
+  if (changed) { saveRates(); try { localStorage.setItem("menu-2w-rate-seeded-" + SITE, JSON.stringify(seeded)); } catch (e) {} }
+})();
+const isDoubtful = id => rates[id] && (rates[id].verdict === "doubt" || rates[id].verdict === "replace");
+function avgStars(r) { const xs = [r.v, r.k].filter(x => x > 0); return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0; }
+const fmtStars = x => x.toFixed(1).replace(".", ",");
+function rateChips(id) {
+  const r = rates[id]; if (!r) return "";
+  const a = avgStars(r);
+  return `${r.verdict ? `<span class="chip verdict ${r.verdict}">${esc(VERDICTS.find(v => v[0] === r.verdict)[1])}</span>` : ""}${a ? `<span class="chip stars"><span class="star" aria-hidden="true">★</span> ${fmtStars(a)}</span>` : ""}`;
+}
+const STAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`;
+let rateDraft = null;
+function openRate(id) {
+  const r = rates[id] || {};
+  rateDraft = { id, v: r.v || 0, k: r.k || 0, verdict: r.verdict || "", note: r.note || "", back: document.activeElement };
+  renderRateSheet();
+  document.body.classList.add("sheet-open");
+  const f = document.querySelector("#rate-sheet .sheet-close"); if (f) f.focus();
+}
+function closeRate() {
+  const back = rateDraft && rateDraft.back; rateDraft = null;
+  const s = document.getElementById("rate-sheet"); if (s) s.remove();
+  document.body.classList.remove("sheet-open");
+  if (back && document.contains(back)) back.focus();
+}
+function renderRateSheet() {
+  const d = rateDraft; if (!d) return;
+  const stars = (who, name, cls) => `<div class="rate-row"><span class="ava ${cls}" aria-hidden="true">${name[0]}</span><span class="rate-name">${name}</span><span class="rate-stars" role="group" aria-label="${name}: оцінка">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="st${n <= d[who] ? " on" : ""}" data-star="${who}:${n}" aria-label="${name}: ${n} з 5" aria-pressed="${n === d[who]}">${STAR_SVG}</button>`).join("")}</span></div>`;
+  let s = document.getElementById("rate-sheet");
+  if (!s) { s = document.createElement("div"); s.id = "rate-sheet"; s.className = "sheet-wrap"; document.body.appendChild(s); }
+  const note = s.querySelector("textarea"); if (note) d.note = note.value;
+  s.innerHTML = `<div class="sheet-scrim" data-rate-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rate-h"><div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-top"><div><h2 id="rate-h">Як вийшло?</h2><p class="sheet-sub">${esc(R[d.id].t)}</p></div><button type="button" class="icon-btn sheet-close" data-rate-close aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="rate-card">${stars("v", "Вася", "v")}${stars("k", "Ксюша", "k")}</div>
+    <div class="rate-lbl" id="rate-vlbl">Що робимо з рецептом</div>
+    <div class="seg" role="group" aria-labelledby="rate-vlbl">${VERDICTS.map(([k, l]) => `<button type="button" data-verdict="${k}" aria-pressed="${d.verdict === k}" class="${k}">${l}</button>`).join("")}</div>
+    <label class="rate-lbl" for="rate-note">Наступного разу / що не так</label>
+    <textarea id="rate-note" rows="3" placeholder="Наприклад: соус закислий, кляр не тримався">${esc(d.note)}</textarea>
+    <div class="sheet-acts"><button type="button" class="primary" data-rate-save>Зберегти</button>${rates[d.id] ? `<button type="button" class="textbtn" data-rate-clear>Прибрати оцінку</button>` : ""}</div></div>`;
+}
+if (typeof document !== "undefined") document.addEventListener("click", e => {
+  const o = e.target.closest("[data-rate-open]");
+  if (o) { e.preventDefault(); openRate(o.dataset.rateOpen); return; }
+  if (!rateDraft) return;
+  if (e.target.closest("[data-rate-close]")) { closeRate(); return; }
+  const st = e.target.closest("[data-star]");
+  if (st) { const [who, n] = st.dataset.star.split(":"); rateDraft[who] = rateDraft[who] === +n ? 0 : +n; renderRateSheet(); document.querySelector(`#rate-sheet [data-star="${who}:${n}"]`).focus(); return; }
+  const vb = e.target.closest("[data-verdict]");
+  if (vb) { const k = vb.dataset.verdict; rateDraft.verdict = rateDraft.verdict === k ? "" : k; renderRateSheet(); document.querySelector(`#rate-sheet [data-verdict="${k}"]`).focus(); return; }
+  if (e.target.closest("[data-rate-save]")) {
+    const d = rateDraft; d.note = document.getElementById("rate-note").value.trim();
+    if (d.v || d.k || d.verdict || d.note) rates[d.id] = { v: d.v, k: d.k, verdict: d.verdict, note: d.note, at: todayIso }; else delete rates[d.id];
+    saveRates(); closeRate(); rerenderAll(); return;
+  }
+  if (e.target.closest("[data-rate-clear]")) { delete rates[rateDraft.id]; saveRates(); closeRate(); rerenderAll(); }
+});
+if (typeof document !== "undefined") document.addEventListener("keydown", e => {
+  if (!rateDraft) return;
+  if (e.key === "Escape") { closeRate(); return; }
+  if (e.key === "Tab") {
+    const f = [...document.querySelectorAll("#rate-sheet button, #rate-sheet textarea")];
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  }
+});
+function rerenderAll() { const y = window.scrollY; const open = [...document.querySelectorAll("details.recipe[open]")].map(x => x.id); renderMenu(); renderRecipes(); open.forEach(id => { const el = document.getElementById(id); if (el) el.open = true; }); window.scrollTo(0, y); }
+
 const ORIG_DAYS = DAYS.map(d => ({ d: d.d, m: d.m.map(x => x.slice()) }));
 const slotKey = (d, i) => d + "|" + i;
 let moved = {};
@@ -2157,6 +2415,15 @@ function credit(r) {
 }
 
 let openSwap = "";
+const DOODLE = {
+  egg: '<path d="M24 6c-8 0-14 12-14 21a14 14 0 0 0 28 0C38 18 32 6 24 6z"/><path d="M17 26c0 4 2 7 5 8"/>',
+  pot: '<path d="M10 18h28v18a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z"/><path d="M5 21h5M38 21h5M17 18c0-4 3-6 7-6s7 2 7 6M22 12h4"/>',
+  plate: '<circle cx="27" cy="25" r="14"/><circle cx="27" cy="25" r="9"/><path d="M6 8v9a3 3 0 0 0 3 3v20M12 8v9a3 3 0 0 1-3 3M9 8v8"/>',
+  cake: '<path d="M8 26h32v14H8zM8 32c3 3 6 3 8 0 3 3 6 3 8 0 3 3 6 3 8 0 3 3 6 3 8 0"/><path d="M14 26v-6M24 26v-6M34 26v-6M14 16v-2M24 16v-2M34 16v-2"/>',
+  bread: '<path d="M8 22c-3-8 4-12 16-12s19 4 16 12v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M17 18l3 4M24 17l3 4M31 18l3 4"/>',
+};
+const SLOT_ICON = { "Сніданок": ["egg", 0], "Обід": ["pot", 1], "Вечеря": ["plate", 2], "Десерт": ["cake", 3], "Закуска": ["bread", 4] };
+function mealThumb(slot) { const [ic, s] = SLOT_ICON[slot] || ["plate", 2]; return `<div class="mthumb s${s}" aria-hidden="true"><svg viewBox="0 0 48 48">${DOODLE[ic]}</svg></div>`; }
 function renderMenu() {
   const defrost = defrostReminders();
   const pre = DAYS.filter(d => d.d < "2026-11-30");
@@ -2167,12 +2434,12 @@ function renderMenu() {
   const cookNo = {}, cooksTotal = {};
   for (const d of DAYS) for (const [, cid, , cl] of d.m) if (!cl) cooksTotal[cid] = (cooksTotal[cid] || 0) + 1;
   weeks.forEach((w, wi) => {
-    const label = pre.length && wi === 0 ? "Сьогодні" : `Тиждень ${pre.length ? wi : wi + 1}`;
+    const label = pre.length && wi === 0 ? (SITE === "nashe" ? "Перед стартом" : "Сьогодні") : `Тиждень ${pre.length ? wi : wi + 1}`;
     html += `<h2 class="week">${label} <small>${short(w[0].d)}${w.length > 1 ? " — " + short(w[w.length - 1].d) : ""}</small></h2><div class="days">`;
     for (const day of w) {
       const t = dt(day.d);
       const isToday = day.d === todayIso;
-      html += `<article class="day${isToday ? " today" : ""}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
+      html += `<article class="day${isToday ? " today" : ""}" id="d-${day.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
       for (const [mi, [slot, id, note, left]] of day.m.entries()) {
         const r = R[id];
         if (!left) { cookNo[id] = (cookNo[id] || 0) + 1; seen[id] = day.d; }
@@ -2185,7 +2452,7 @@ function renderMenu() {
         const sub2 = from ? sub.replace(note ? " · " + esc(note) : "\u0000", "") + ` · <span class="tag-moved">переставлено з ${short(from.split("|")[0])}</span>` : sub;
         const opts = openSwap === sk ? swapOptions(day.d, mi) : null;
         const panel = opts ? `<div class="swap-panel"><div class="swap-h">Не готували? Що було замість «${esc(r.t)}»:</div>${opts.length ? opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : `<div class="swap-none">Далі в меню немає інших страв цього типу.</div>`}${swaps.some(w => w.a === sk || w.b === sk) ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>` : "";
-        html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div><div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button></div>${panel}</div></div>`;
+        html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}">${mealThumb(slot)}<div class="meal-txt"><div class="slot">${slot}</div><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
       }
       if (defrost[day.d]) {
         const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
@@ -2203,15 +2470,19 @@ function renderMenu() {
       return `<div class="place"><div class="place-name"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>${p.who ? `<small>${esc(p.who)}</small>` : ""}</div><ul>${rs.map(r => `<li><a href="#${hashOf(r.id)}">${esc(r.from.dish)}</a></li>`).join("")}</ul></div>`;
     }).join("") + `</div>`;
   }
+  if (SITE === "nashe") html = `<div class="daystrip" role="group" aria-label="Перейти до дня">${DAYS.filter(d => d.d >= "2026-11-30").map(d => { const t = dt(d.d); return `<button type="button" class="dtile${d.d === todayIso ? " today" : d.d < todayIso ? " past" : ""}" data-goday="${d.d}" aria-label="${t.getDate()} ${MON[t.getMonth()]}, ${WD[t.getDay()]}"><small>${WD_S[t.getDay()]}</small><b>${t.getDate()}</b></button>`; }).join("")}</div>` + html;
   document.getElementById("view-menu").innerHTML = html;
+  const td = document.querySelector(".dtile.today"); if (td) td.parentNode.scrollLeft = Math.max(0, td.offsetLeft - 60);
 }
 
-const FILTERS = [["all", "Усі"], ["breakfast", "Сніданки"], ["main", "Обід і вечеря"], ["dessert", "Десерти"]];
+const FILTERS = [["all", "Усі"], ["breakfast", "Сніданки"], ["main", "Обід і вечеря"], ["dessert", "Десерти"], ["review", "Під питанням"]];
 let filter = "all";
 function renderRecipes() {
   const when = whenCooked();
-  document.getElementById("filters").innerHTML = FILTERS.map(([k, l]) => `<button class="filter" data-f="${k}" aria-pressed="${filter === k}">${l}</button>`).join("");
-  const list = SITE_RECIPES.filter(r => filter === "all" || (filter === "main" ? (r.k === "main" || r.k === "lunch") : r.k === filter));
+  const nReview = SITE_RECIPES.filter(r => isDoubtful(r.id)).length;
+  document.getElementById("filters").innerHTML = FILTERS.filter(([k]) => k !== "review" || SITE === "nashe").map(([k, l]) => `<button class="filter${k === "review" ? " review" : ""}" data-f="${k}" aria-pressed="${filter === k}">${l}${k === "review" ? ` <span class="cnt">${nReview}</span>` : ""}</button>`).join("");
+  const list = SITE_RECIPES.filter(r => filter === "all" || (filter === "review" ? isDoubtful(r.id) : filter === "main" ? (r.k === "main" || r.k === "lunch") : r.k === filter));
+  const emptyReview = filter === "review" && !list.length ? `<p class="empty">Тут з'являться рецепти, які ви оцінили як «Під питанням» або «Шукаємо інший». Оцінити можна у відкритому рецепті або в меню після «З'їли».</p>` : "";
   document.getElementById("recipe-list").innerHTML = list.map(r => {
     const ing = r.i.map(row => {
       if (typeof row === "string") return `<li class="grp">${esc(row.slice(1))}</li>`;
@@ -2223,11 +2494,11 @@ function renderRecipes() {
     const times = (when[r.id] || []).filter(x => !x.includes("залишки"));
     const placeChip = r.from ? `<span class="chip chef">${esc(PLACES[r.from.place].name)}</span>` : (r.own ? `<span class="chip own">твій рецепт</span>` : "");
     return `<details class="recipe" id="${hashOf(r.id)}"><summary>
-        <span class="r-head"><span class="r-meta">${placeChip}<span class="chip">${esc(KINDS[r.k])}</span><span class="chip">${esc(r.time)}</span>${times.length > 1 ? `<span class="chip again">${times.length} рази в меню</span>` : ""}</span>
+        <span class="r-head"><span class="r-meta">${SITE === "nashe" ? rateChips(r.id) : ""}${placeChip}<span class="chip">${esc(KINDS[r.k])}</span><span class="chip">${esc(r.time)}</span>${times.length > 1 ? `<span class="chip again">${times.length} рази в меню</span>` : ""}</span>
         <span class="r-title">${esc(r.t)}</span><span class="r-hook">${esc(r.hook || "")}</span><span class="r-open">Відкрити рецепт</span></span></summary>
       <div class="r-body"><div><h3>Що треба <small>· ${r.serves} ${r.serves >= 5 ? "порцій" : r.serves === 1 ? "порція" : "порції"}</small></h3><ul class="ing">${ing}</ul></div>
-      <div><h3>Як готувати</h3><ol class="steps">${steps}</ol>${r.tip ? `<div class="tip">${esc(r.tip)}</div>` : ""}${r.note ? `<div class="tip note">${esc(r.note)}</div>` : ""}<div class="when">У меню: ${esc((when[r.id] || []).join(", "))}</div><div class="credit">${credit(r)}</div></div></div></details>`;
-  }).join("");
+      <div><h3>Як готувати</h3><ol class="steps">${steps}</ol>${r.tip ? `<div class="tip">${esc(r.tip)}</div>` : ""}${r.note ? `<div class="tip note">${esc(r.note)}</div>` : ""}<div class="when">У меню: ${esc((when[r.id] || []).join(", "))}</div>${SITE === "nashe" ? rateBlock(r.id) : ""}<div class="credit">${credit(r)}</div></div></div></details>`;
+  }).join("") + emptyReview;
 }
 
 function buyHint(k, need) {
@@ -2379,6 +2650,12 @@ function renderShop() {
   document.getElementById("view-shop").classList.toggle("hide-done", hideDone);
 }
 
+function rateBlock(id) {
+  const r = rates[id];
+  if (!r) return `<div class="rate-box"><div class="rate-box-h">Наша оцінка</div><p>Ще не оцінювали. Приготували — постав зірки й вирішіть, чи лишаємо рецепт.</p><button type="button" class="tonal" data-rate-open="${id}">Оцінити рецепт</button></div>`;
+  const st = (n, x) => x ? `<span class="rb-who"><span class="ava ${n === "Вася" ? "v" : "k"}" aria-hidden="true">${n[0]}</span>${n}: <b>${"★".repeat(x)}<span class="dim">${"★".repeat(5 - x)}</span></b></span>` : "";
+  return `<div class="rate-box${isDoubtful(id) ? " bad" : ""}"><div class="rate-box-h">Наша оцінка${r.verdict ? ` · <span class="vt ${r.verdict}">${esc(VERDICT_LONG[r.verdict])}</span>` : ""}</div>${st("Вася", r.v)}${st("Ксюша", r.k)}${r.note ? `<p class="rb-note">${esc(r.note)}</p>` : ""}${isDoubtful(id) ? `<p class="rb-hint">Знайдеш кращий рецепт — скинь його мені, і я заміню цей у меню й закупці.</p>` : ""}<button type="button" class="tonal" data-rate-open="${id}">Змінити оцінку</button></div>`;
+}
 function show(view) {
   for (const v of ["menu", "recipes", "shop"]) document.getElementById("view-" + v).hidden = v !== view;
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === view ? "page" : "false"));
@@ -2396,6 +2673,15 @@ function route() {
   if (!h || h === "menu") window.scrollTo(0, 0);
 }
 
+if (SITE === "nashe" && typeof document !== "undefined") {
+  const TAB_ICONS = {
+    menu: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    recipes: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h12M9 7h5M9 11h5"/>',
+    shop: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>',
+  };
+  const LABELS = { menu: "Меню", recipes: "Рецепти", shop: "Покупки" };
+  document.querySelectorAll(".tab").forEach(t => { const v = t.dataset.view; t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[v]}</svg><span>${LABELS[v]}</span>`; });
+}
 document.title = MENUS[SITE].title;
 document.getElementById("site-title").textContent = MENUS[SITE].title;
 document.getElementById("site-lede").textContent = MENUS[SITE].lede;
@@ -2413,6 +2699,8 @@ if (SITE === "nashe") document.getElementById("site-footer").textContent = "Ме
 renderMenu(); renderRecipes(); renderShop(); route();
 window.addEventListener("hashchange", route);
 document.getElementById("view-menu").addEventListener("click", e => {
+  const g = e.target.closest("[data-goday]");
+  if (g) { const el = document.getElementById("d-" + g.dataset.goday); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
   const b = e.target.closest("[data-cooked],[data-swap-open],[data-swap-a],[data-swap-undo]"); if (!b) return;
   if (b.dataset.cooked) { const k = b.dataset.cooked; if (cooked[k]) delete cooked[k]; else cooked[k] = true; saveCooked(); }
   else if (b.dataset.swapA) { swaps.push({ a: b.dataset.swapA, b: b.dataset.swapB }); saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
