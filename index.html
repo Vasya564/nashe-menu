@@ -393,6 +393,14 @@ ol.steps li::marker { font-family: "Unbounded", sans-serif; color: var(--accent)
 footer { margin-top: 32px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.meal-acts .act-hide { color: var(--muted); }
+.add-extra { margin: 6px 0 2px; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px dashed var(--line); background: transparent; color: var(--accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.extra-panel { margin: 8px 0; }
+.extra-note { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.hidden-rows { display: grid; gap: 4px; margin-top: 6px; }
+.hidden-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.hidden-row span { text-decoration: line-through; }
+.hidden-row button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1329,9 +1337,9 @@ const MENUS = {
       { d: "2026-11-30", m: [["Сніданок", "buterbrody", "вже з'їли зранку"], ["Обід", "granola", "мюслі вже спечені — з'їли на обід; решта в банці: сніданки 3, 7, 11, 13 і 15.12"], ["Вечеря", "rvana_teliatyna", "вже приготована — на 2 прийоми, другий 3.12"], ["Десерт", "keks_lohyna", "печемо кекс — на три вечори (до 2.12)"]] },
       { d: "2026-12-01", m: [["Сніданок", "linivi_krem", "ліпимо на 2 рази: половину — в морозилку"], ["Обід", "tefteli_bulgur", null, true], ["Вечеря", "kurka_ks", "4 порції: половина — на завтрашній обід"], ["Десерт", "keks_lohyna", null, true]] },
       { d: "2026-12-02", m: [["Сніданок", "chiznyky", "з половиною банана, другу — в морозилку на 8.12; крем і вишні — з 1.12"], ["Обід-вечеря", "kurka_ks", "Ксюша доїла останню порцію курки й биті огірки", true], ["Обід-вечеря", "rvana_teliatyna", "Вася доїв рвану телятину з рисом і солоним огірком", true], ["Десерт", "keks_lohyna", null, true]] },
-      { d: "2026-12-03", m: [["Сніданок", "granola", "мюслі з молоком, що лишилися в банці", true], ["Обід", "pashtet", "печінку зранку переклади з морозилки в холодильник; паштет роби зранку, до обіду застигне. Грінки з паштетом і грушею; друга половина — на сніданок 4.12"], ["Вечеря", "plov", "6 порцій: на обіди 4-го й 5-го. Свинину зранку переклади з морозилки в холодильник (або розморозь у холодній воді). Моркву соломкою наріж подвійно — половину в морозилку на 13.12"], ["Десерт", "slyv_pyrig", "1-й сливовий пиріг — на два вечори"]] },
-      { d: "2026-12-04", m: [["Сніданок", "pashtet", "друга половина паштету з 3.12", true], ["Обід", "plov", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "slyv_pyrig", null, true]] },
-      { d: "2026-12-05", m: [["Сніданок", "khachapuri", "печемо всю порцію, решту — в морозилку"], ["Обід", "plov", null, true], ["Вечеря", "pasta_trufel"], ["Десерт", "merenga", "на два вечори; жовтки збережи для тірамісу"]] },
+      { d: "2026-12-03", m: [["Сніданок", "granola", "мюслі з молоком, що лишилися в банці", true], ["Обід", "pashtet", "печінку зранку переклади з морозилки в холодильник; паштет роби зранку, до обіду застигне. Грінки з паштетом і грушею; друга половина — на сніданок 4.12"], ["Вечеря", "plov", "6 порцій: на обіди 4-го й 5-го. Свинину зранку переклади з морозилки в холодильник (або розморозь у холодній воді). Моркву соломкою наріж подвійно — половину в морозилку на 13.12"], ["Десерт", "keks_lohyna", "не доїли — лишилося 2 шматочки", true]] },
+      { d: "2026-12-04", m: [["Сніданок", "pashtet", "друга половина паштету з 3.12", true], ["Обід", "plov", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "keks_lohyna", "останні 2 шматочки", true], ["Десерт", "slyv_pyrig", "1-й сливовий пиріг (переїхав з 3.12) — сливи довго не лежать, печи сьогодні; на 4 і 5.12"]] },
+      { d: "2026-12-05", m: [["Сніданок", "khachapuri", "печемо всю порцію, решту — в морозилку"], ["Обід", "plov", null, true], ["Вечеря", "pasta_trufel"], ["Десерт", "merenga", "на два вечори; жовтки збережи для тірамісу"], ["Десерт", "slyv_pyrig", null, true]] },
       { d: "2026-12-06", m: [["Сніданок", "linivi_3m", "вареники з морозилки, крем «три молока» — половину на 8.12"], ["Обід", "kartoplia_bekon"], ["Вечеря", "lasagna", "6 порцій: на обіди 7-го й 8-го"], ["Десерт", "merenga", null, true]] },
       { d: "2026-12-07", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "lasagna", null, true], ["Вечеря", "pizza_grusha", "дві піци — на нас двох"], ["Десерт", "tiramisu_dom", "на три вечори; зібрати 6.12 ввечері"]] },
       { d: "2026-12-08", m: [["Сніданок", "chiznyky_3m", "крем лишився з 6.12; банан — з морозилки"], ["Обід", "lasagna", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "tiramisu_dom", null, true]] },
@@ -2237,6 +2245,22 @@ try { swaps = JSON.parse(localStorage.getItem(SWAP_KEY) || "[]") || []; if (!Arr
 try { cooked = JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { cooked = {}; }
 const saveSwaps = () => { try { localStorage.setItem(SWAP_KEY, JSON.stringify(swaps)); } catch (e) {} };
 const saveCooked = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(cooked)); } catch (e) {} };
+const HIDE_KEY = "menu-2w-hide-" + SITE, EXTRA_KEY = "menu-2w-extra-" + SITE;
+let hidden = {}, extras = [], openExtra = "";
+try { hidden = JSON.parse(localStorage.getItem(HIDE_KEY) || "{}") || {}; } catch (e) { hidden = {}; }
+try { extras = JSON.parse(localStorage.getItem(EXTRA_KEY) || "[]") || []; if (!Array.isArray(extras)) extras = []; } catch (e) { extras = []; }
+const saveHidden = () => { try { localStorage.setItem(HIDE_KEY, JSON.stringify(hidden)); } catch (e) {} };
+const saveExtras = () => { try { localStorage.setItem(EXTRA_KEY, JSON.stringify(extras)); } catch (e) {} };
+const hideKey = (d, slot, id) => d + "|" + slot + "|" + id;
+const slotForKind = id => ({ breakfast: "Сніданок", dessert: "Десерт" })[R[id].k] || "Обід-вечеря";
+function leftoverOptions(dayIso) {
+  const from = new Date(dt(dayIso).getTime() - 3 * 864e5), out = [], seenIds = {};
+  for (const d of DAYS) {
+    if (d.d > dayIso || dt(d.d) < from) continue;
+    for (const [, id, , left] of d.m) if (R[id] && !seenIds[id]) { seenIds[id] = 1; out.push(id); }
+  }
+  return out;
+}
 // ---- оцінки рецептів (лише в цьому браузері) ----
 const RATE_KEY = "menu-2w-rate-" + SITE;
 let rates = {};
@@ -2457,6 +2481,7 @@ function renderMenu() {
       const t = dt(day.d);
       const isToday = day.d === todayIso;
       html += `<article class="day${isToday ? " today" : ""}" id="d-${day.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
+      const hiddenRows = [];
       for (const [mi, [slot, id, note, left]] of day.m.entries()) {
         const r = R[id];
         if (!left) { cookNo[id] = (cookNo[id] || 0) + 1; seen[id] = day.d; }
@@ -2465,11 +2490,24 @@ function renderMenu() {
         const sub = left ? `<span class="tag-left">залишки ${many ? `з ${n}-го приготування (${short(seen[id] || day.d)})` : seen[id] ? `з ${short(seen[id])}` : ""}</span>${note ? " · " + esc(note) : ""}`
           : `${many ? `<span class="tag-again">${ORD[n] || n + "-те"} приготування</span> · ` : ""}${esc(r.time)}${note ? " · " + esc(note) : ""}`;
         if (SITE !== "nashe") { html += `<div class="meal${left ? " left" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub}</div></div></div>`; continue; }
+        const hk = hideKey(day.d, slot, id);
+        if (hidden[hk]) { hiddenRows.push({ hk, t: r.t, slot }); continue; }
         const sk = slotKey(day.d, mi), isDone = !!cooked[sk], from = moved[sk];
         const sub2 = from ? sub.replace(note ? " · " + esc(note) : "\u0000", "") + ` · <span class="tag-moved">переставлено з ${short(from.split("|")[0])}</span>` : sub;
         const opts = openSwap === sk ? swapOptions(day.d, mi) : null;
         const panel = opts ? `<div class="swap-panel"><div class="swap-h">Не готували? Що було замість «${esc(r.t)}»:</div>${opts.length ? opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : `<div class="swap-none">Далі в меню немає інших страв цього типу.</div>`}${swaps.some(w => w.a === sk || w.b === sk) ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>` : "";
-        html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}">${mealThumb(slot)}<div class="meal-txt"><div class="slot">${slot}</div><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
+        html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}">${mealThumb(slot)}<div class="meal-txt"><div class="slot">${slot}</div><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
+      }
+      if (SITE === "nashe") {
+        for (const x of extras.filter(x => x.d === day.d && R[x.id])) {
+          const r = R[x.id], ek = "x|" + x.ts, isDone = !!cooked[ek];
+          html += `<div class="meal left${isDone ? " cooked" : ""}">${mealThumb(x.slot)}<div class="meal-txt"><div class="slot">${esc(x.slot)}</div><a href="#${hashOf(x.id)}">${esc(r.t)}</a><div class="sub"><span class="tag-left">залишки</span>${x.note ? " · " + esc(x.note) : ""}</div><div class="meal-acts"><button class="act-done" data-cooked="${ek}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
+        }
+        if (openExtra === day.d) {
+          const opts = leftoverOptions(day.d);
+          html += `<div class="swap-panel extra-panel"><div class="swap-h">Які залишки є на ${short(day.d)}?</div><input class="extra-note" id="extra-note" type="text" maxlength="60" placeholder="Скільки лишилось, напр. «2 шматочки» (не обов'язково)" aria-label="Скільки лишилось">${opts.map(id => `<button class="swap-opt" data-extra-add="${id}" data-extra-day="${day.d}"><b>${esc(R[id].t)}</b><small>${esc(slotForKind(id).toLowerCase())}</small></button>`).join("") || `<div class="swap-none">За останні 3 дні нічого не готували.</div>`}<button class="swap-close" data-extra-open="">Закрити</button></div>`;
+        } else html += `<button class="add-extra" data-extra-open="${day.d}">+ Залишки</button>`;
+        if (hiddenRows.length) html += `<div class="hidden-rows">${hiddenRows.map(h => `<div class="hidden-row"><span>Прибрано: ${esc(h.slot.toLowerCase())} — ${esc(h.t)}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</div>`;
       }
       if (defrost[day.d]) {
         const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
@@ -2718,6 +2756,18 @@ window.addEventListener("hashchange", route);
 document.getElementById("view-menu").addEventListener("click", e => {
   const g = e.target.closest("[data-goday]");
   if (g) { const el = document.getElementById("d-" + g.dataset.goday); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+  const h = e.target.closest("[data-hide],[data-unhide],[data-extra-open],[data-extra-add],[data-extra-del]");
+  if (h) {
+    const ds = h.dataset;
+    if (ds.hide) { hidden[ds.hide] = true; saveHidden(); }
+    else if (ds.unhide) { delete hidden[ds.unhide]; saveHidden(); }
+    else if (ds.extraAdd) { const n = document.getElementById("extra-note"); extras.push({ d: ds.extraDay, id: ds.extraAdd, slot: slotForKind(ds.extraAdd), note: n ? n.value.trim().slice(0, 60) : "", ts: Date.now() }); saveExtras(); openExtra = ""; }
+    else if (ds.extraDel) { extras = extras.filter(x => String(x.ts) !== ds.extraDel); saveExtras(); }
+    else if ("extraOpen" in ds) openExtra = ds.extraOpen;
+    const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
+    if (openExtra) { const n = document.getElementById("extra-note"); if (n) n.focus({ preventScroll: true }); }
+    return;
+  }
   const b = e.target.closest("[data-cooked],[data-swap-open],[data-swap-a],[data-swap-undo]"); if (!b) return;
   if (b.dataset.cooked) { const k = b.dataset.cooked; if (cooked[k]) delete cooked[k]; else cooked[k] = true; saveCooked(); }
   else if (b.dataset.swapA) { swaps.push({ a: b.dataset.swapA, b: b.dataset.swapB }); saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
