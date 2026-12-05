@@ -2510,8 +2510,38 @@ const DOODLE = {
 };
 const SLOT_ICON = { "Сніданок": ["egg", 0], "Обід": ["pot", 1], "Вечеря": ["plate", 2], "Обід-вечеря": ["plate", 2], "Десерт": ["cake", 3], "Закуска": ["bread", 4], "Перекус": ["bread", 4] };
 function mealThumb(slot) { const [ic, s] = SLOT_ICON[slot] || ["plate", 2]; return `<div class="mthumb s${s}" aria-hidden="true"><svg viewBox="0 0 48 48">${DOODLE[ic]}</svg></div>`; }
+// ---- прибрані страви переносяться на додаткові дні після меню ----
+const isoPlus = (iso, n) => { const t = dt(iso); t.setDate(t.getDate() + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
+function planMoved() {
+  const moved = [], tied = {}, last = {};
+  for (const day of DAYS) for (const [slot, id, , left] of day.m) {
+    if (!R[id]) continue;
+    const hk = hideKey(day.d, slot, id);
+    if (!left) { last[id] = { hk, d: day.d, id, slot, rows: 1 }; if (hidden[hk]) moved.push(last[id]); }
+    else if (last[id] && hidden[last[id].hk]) { last[id].rows++; tied[hk] = last[id].hk; }
+  }
+  const start = isoPlus(DAYS[DAYS.length - 1].d, 1), grid = [], movedTo = {};
+  const at = i => { while (grid.length <= i) grid.push({ d: isoPlus(start, grid.length), m: [] }); return grid[i]; };
+  const free = (i, slots, id) => { const g = at(i); if (g.m.some(x => x.id === id)) return null; return slots.find(sl => !g.m.some(x => x.slot === sl)) || null; };
+  for (const mv of moved) {
+    if (hidden["g|" + mv.hk]) continue;
+    const k = R[mv.id].k, first = k === "breakfast" ? ["Сніданок"] : k === "dessert" ? ["Десерт"] : ["Вечеря", "Обід"];
+    const next = k === "breakfast" || k === "dessert" ? first : ["Обід", "Вечеря"];
+    for (let i = 0; ; i++) {
+      const picks = [];
+      for (let j = 0; j < mv.rows; j++) { const sl = free(i + j, j ? next : first, mv.id); if (!sl) break; picks.push(sl); }
+      if (picks.length < mv.rows) continue;
+      picks.forEach((sl, j) => at(i + j).m.push({ slot: sl, id: mv.id, mv, n: j }));
+      movedTo[mv.hk] = at(i).d;
+      break;
+    }
+  }
+  grid.forEach(g => g.m.sort((a, b) => rankOf(a.slot) - rankOf(b.slot)));
+  return { days: grid.filter(g => g.m.length), tied, movedTo };
+}
 function renderMenu() {
   const defrost = defrostReminders();
+  const MV = SITE === "nashe" ? planMoved() : { days: [], tied: {}, movedTo: {} };
   const pre = DAYS.filter(d => d.d < "2026-11-30");
   const main = DAYS.filter(d => d.d >= "2026-11-30");
   const weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
@@ -2536,7 +2566,8 @@ function renderMenu() {
           : `${many ? `<span class="tag-again">${ORD[n] || n + "-те"} приготування</span> · ` : ""}${esc(r.time)}${note ? " · " + esc(note) : ""}`;
         if (SITE !== "nashe") { html += `<div class="meal${left ? " left" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub}</div></div></div>`; continue; }
         const hk = hideKey(day.d, slot, id);
-        if (hidden[hk]) { hiddenRows.push({ hk, t: r.t, slot }); continue; }
+        if (hidden[hk]) { hiddenRows.push({ hk, t: r.t, slot, to: left ? null : MV.movedTo[hk], drop: !left && hidden["g|" + hk], left }); continue; }
+        if (MV.tied[hk]) { hiddenRows.push({ hk, t: r.t, slot, tied: true }); continue; }
         rows.push({ key: "p" + mi, slot, mi, id, note, left, sub, hk });
       }
       if (SITE === "nashe") {
@@ -2571,7 +2602,7 @@ function renderMenu() {
         } else if (openSkip === day.d) {
           html += `<div class="swap-panel extra-panel"><div class="swap-h">Який прийом їжі пропустили ${short(day.d)}?</div><select class="skip-slot" id="skip-slot" aria-label="Прийом їжі">${SLOTS.map(s => `<option>${s}</option>`).join("")}</select><input class="extra-note" id="skip-note" type="text" maxlength="60" placeholder="Де їли або що, напр. «Milk Bar» (не обов'язково)" aria-label="Примітка"><button class="swap-opt" data-skip-add="none" data-skip-day="${day.d}"><b>Не їли</b><small>поставити прочерк</small></button><button class="swap-opt" data-skip-add="out" data-skip-day="${day.d}"><b>Їли в закладі</b><small>не вдома</small></button><button class="swap-close" data-skip-open="">Закрити</button></div>`;
         } else html += `<div class="add-row"><button class="add-extra" data-extra-open="${day.d}">+ Страва</button><button class="add-extra" data-skip-open="${day.d}">+ Прочерк</button></div>`;
-        if (hiddenRows.length) html += `<div class="hidden-rows">${hiddenRows.map(h => `<div class="hidden-row"><span>Прибрано: ${esc(h.slot.toLowerCase())} — ${esc(h.t)}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</div>`;
+        if (hiddenRows.length) html += `<div class="hidden-rows">${hiddenRows.map(h => h.tied ? `<div class="hidden-row"><span>${esc(h.slot)} — ${esc(h.t)}: переїхало разом із приготуванням</span></div>` : `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s>${h.drop ? " · не готуємо" : h.to ? ` · <a href="#d-${h.to}" data-goday="${h.to}">перенесено на ${short(h.to)}</a>` : h.left ? " · залишки не переносяться" : ""}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</div>`;
       }
       if (defrost[day.d]) {
         const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
@@ -2581,6 +2612,20 @@ function renderMenu() {
     }
     html += `</div>`;
   });
+  if (MV.days.length) {
+    html += `<h2 class="week">Додаткові дні <small>перенесені страви · ${short(MV.days[0].d)}${MV.days.length > 1 ? " — " + short(MV.days[MV.days.length - 1].d) : ""}</small></h2><div class="days">`;
+    for (const g of MV.days) {
+      const t = dt(g.d), isToday = g.d === todayIso;
+      html += `<article class="day extra-day${isToday ? " today" : ""}" id="d-${g.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
+      for (const x of g.m) {
+        const r = R[x.id], ck = "g|" + x.mv.hk + "|" + x.n, isDone = !!cooked[ck], left = x.n > 0;
+        const sub = left ? `<span class="tag-left">залишки з ${short(MV.movedTo[x.mv.hk])}</span>` : `<span class="tag-moved">перенесено з ${short(x.mv.d)}</span> · ${esc(r.time)}${x.mv.rows > 1 ? ` · ${x.mv.rows} прийоми` : ""}`;
+        html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}">${mealThumb(x.slot)}<div class="meal-txt"><div class="slot">${esc(x.slot)}</div><a href="#${hashOf(x.id)}">${esc(r.t)}</a><div class="sub">${sub}</div><div class="meal-acts"><button class="act-done" data-cooked="${ck}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button>${left ? "" : `<button class="act-hide" data-hide="${esc("g|" + x.mv.hk)}">Не готуємо</button>`}</div></div></div>`;
+      }
+      html += `</div></article>`;
+    }
+    html += `</div>`;
+  }
   if (typeof PLACES !== "undefined" && SITE === "zaklady") {
     const usedPlaces = {};
     for (const r of SITE_RECIPES) if (r.from) (usedPlaces[r.from.place] = usedPlaces[r.from.place] || []).push(r);
@@ -2589,7 +2634,7 @@ function renderMenu() {
       return `<div class="place"><div class="place-name"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a>${p.who ? `<small>${esc(p.who)}</small>` : ""}</div><ul>${rs.map(r => `<li><a href="#${hashOf(r.id)}">${esc(r.from.dish)}</a></li>`).join("")}</ul></div>`;
     }).join("") + `</div>`;
   }
-  if (SITE === "nashe") html = `<div class="daystrip" role="group" aria-label="Перейти до дня">${DAYS.filter(d => d.d >= "2026-11-30").map(d => { const t = dt(d.d); return `<button type="button" class="dtile${d.d === todayIso ? " today" : d.d < todayIso ? " past" : ""}" data-goday="${d.d}" aria-label="${t.getDate()} ${MON[t.getMonth()]}, ${WD[t.getDay()]}"><small>${WD_S[t.getDay()]}</small><b>${t.getDate()}</b></button>`; }).join("")}</div>` + html;
+  if (SITE === "nashe") html = `<div class="daystrip" role="group" aria-label="Перейти до дня">${DAYS.filter(d => d.d >= "2026-11-30").concat(MV.days).map(d => { const t = dt(d.d); return `<button type="button" class="dtile${d.d === todayIso ? " today" : d.d < todayIso ? " past" : ""}" data-goday="${d.d}" aria-label="${t.getDate()} ${MON[t.getMonth()]}, ${WD[t.getDay()]}"><small>${WD_S[t.getDay()]}</small><b>${t.getDate()}</b></button>`; }).join("")}</div>` + html;
   document.getElementById("view-menu").innerHTML = html;
   const td = document.querySelector(".dtile.today"); if (td) td.parentNode.scrollLeft = Math.max(0, td.offsetLeft - 60);
 }
@@ -2826,7 +2871,7 @@ document.getElementById("view-menu").addEventListener("click", e => {
     if ("skipOpen" in ds) { openSkip = ds.skipOpen; openExtra = ""; }
     else if (ds.skipAdd) { const sl = document.getElementById("skip-slot"), n = document.getElementById("skip-note"); extras.push({ d: ds.skipDay, skip: ds.skipAdd, slot: sl ? sl.value : "Сніданок", note: n ? n.value.trim().slice(0, 60) : "", ts: Date.now() }); saveExtras(); openSkip = ""; }
     else if (ds.hide) { hidden[ds.hide] = true; saveHidden(); }
-    else if (ds.unhide) { delete hidden[ds.unhide]; saveHidden(); }
+    else if (ds.unhide) { delete hidden[ds.unhide]; delete hidden["g|" + ds.unhide]; saveHidden(); }
     else if (ds.extraAdd) { const n = document.getElementById("extra-note"), sl = document.getElementById("extra-slot"), lf = document.getElementById("extra-left"); extras.push({ d: ds.extraDay, id: ds.extraAdd, slot: sl ? sl.value : "Обід", left: lf ? lf.checked : true, note: n ? n.value.trim().slice(0, 60) : "", ts: Date.now() }); saveExtras(); openExtra = ""; }
     else if (ds.extraDel) { extras = extras.filter(x => String(x.ts) !== ds.extraDel); saveExtras(); }
     else if ("extraOpen" in ds) { openExtra = ds.extraOpen; openSkip = ""; }
