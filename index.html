@@ -401,6 +401,13 @@ footer { margin-top: 32px; }
 .hidden-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
 .hidden-row span { text-decoration: line-through; }
 .hidden-row button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.slot-sel { appearance: none; -webkit-appearance: none; border: 1px solid transparent; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 6px center / 10px 6px; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; padding: 4px 22px 4px 6px; margin-left: -6px; border-radius: 8px; cursor: pointer; min-height: 32px; }
+.slot-sel:hover, .slot-sel:focus { border-color: var(--line); background-color: var(--surface); outline: none; }
+.meal-acts .act-move { min-width: 40px; padding: 0 10px; font-size: 16px; }
+.meal-acts .act-move:disabled { opacity: .35; cursor: default; }
+.meal.skip .skip-t { font-weight: 700; color: var(--muted); }
+.add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.skip-slot { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
 </style>
 </head>
 <body>
@@ -812,7 +819,7 @@ const RECIPES = [
 
   { id: "pashtet", prepDayBefore: true, own: true, dictated: true, t: "Печінковий паштет з соковитою грушею на грінках", k: "breakfast", time: "1 год + охолодити", serves: 6,
     hook: "Твій рецепт: печінка з морквою й цибулею, запечені у вершковому маслі, перебиті в ніжний паштет. На грінці зі скибочками соковитої груші.",
-    i: [["pechinka", 500, "1 пачка «Наша Ряба» (~500 г)"], ["maslo", 200, "1 пачка"], ["morkva", 2, "2 великі"], ["tsybulia", 2, "2 великі"],
+    i: [["pechinka", 700, "700 г"], ["morkva", 3, "3 моркви"], ["tsybulia", 3, "3 цибулі"], ["maslo", 200, "200 г вершкового масла"],
         ["tsukor", 10, "за смаком"], ["sil", 0, "за смаком"],
         "#Подача", ["khlib", 1, "будь-який"], ["grushi", 2, "соковита солодка, по одній на кожну подачу"]],
     s: ["Виклади печінку у великий противень.",
@@ -822,7 +829,7 @@ const RECIPES = [
         "Перебий усе блендером, додай цукор і сіль за смаком.",
         "Відправ у холодильник, щоб паштет охолонув.",
         "Подача: обсмаж хліб, намаж паштет і виклади зверху скибочки свіжої соковитої груші."],
-    tip: "Паштет у меню на дві подачі: сніданок 3.12 і закуска до вечері 5.12 — доїдаємо за 3 дні. Якщо лишиться більше, розклади по судочках і заморозь." },
+    tip: "З цієї порції виходить на кілька подач: паштет з 3.12 доїдаємо 5 і 6.12 — у межах 3 днів. Якщо лишиться більше, розклади по судочках і заморозь." },
 
   { id: "kurka_ks", own: true, t: "Курка в кисло-солодкому соусі з рисом і битими огірками", k: "main", time: "45 хв", serves: 4,
     hook: "Твій рецепт: курка й соус — від Каріни Костенко, рис — як у відео Крістіни Брзак, биті огірки — класичні китайські.",
@@ -1339,8 +1346,8 @@ const MENUS = {
       { d: "2026-12-02", m: [["Сніданок", "chiznyky", "з половиною банана, другу — в морозилку на 8.12; крем і вишні — з 1.12"], ["Обід-вечеря", "kurka_ks", "Ксюша доїла останню порцію курки й биті огірки", true], ["Обід-вечеря", "rvana_teliatyna", "Вася доїв рвану телятину з рисом і солоним огірком", true], ["Десерт", "keks_lohyna", null, true]] },
       { d: "2026-12-03", m: [["Сніданок", "granola", "мюслі з молоком, що лишилися в банці", true], ["Обід", "pashtet", "печінку зранку переклади з морозилки в холодильник; паштет роби зранку, до обіду застигне. Грінки з паштетом і грушею; друга половина — на сніданок 4.12"], ["Вечеря", "plov", "6 порцій: на обіди 4-го й 5-го. Свинину зранку переклади з морозилки в холодильник (або розморозь у холодній воді). Моркву соломкою наріж подвійно — половину в морозилку на 13.12"], ["Десерт", "keks_lohyna", "не доїли — лишилося 2 шматочки", true]] },
       { d: "2026-12-04", m: [["Сніданок", "pashtet", "друга половина паштету з 3.12", true], ["Вечеря", "plov", "обіду не було — повечеряли пловом", true], ["Десерт", "keks_lohyna", "останні 2 шматочки", true], ["Десерт", "slyv_pyrig", "печемо сьогодні — на 4 і 5.12"]] },
-      { d: "2026-12-05", m: [["Сніданок", "khachapuri", "печемо всю порцію, решту — в морозилку"], ["Обід", "plov", null, true], ["Вечеря", "pasta_trufel"], ["Десерт", "merenga", "на два вечори; жовтки збережи для тірамісу"], ["Десерт", "slyv_pyrig", null, true]] },
-      { d: "2026-12-06", m: [["Сніданок", "linivi_3m", "вареники з морозилки, крем «три молока» — половину на 8.12"], ["Обід", "kartoplia_bekon"], ["Вечеря", "lasagna", "6 порцій: на обіди 7-го й 8-го"], ["Десерт", "merenga", null, true]] },
+      { d: "2026-12-05", m: [["Сніданок", "khachapuri", "печемо всю порцію, решту — в морозилку"], ["Обід", "pashtet", "залишки паштету з 3.12 — грінки з грушею", true], ["Вечеря", "pasta_trufel"], ["Десерт", "merenga", "на два вечори; жовтки збережи для тірамісу"], ["Десерт", "slyv_pyrig", null, true]] },
+      { d: "2026-12-06", m: [["Сніданок", "linivi_3m", "заморожені вареники з 1.12 (одна порція на двох), крем «три молока» — половину на 8.12"], ["Обід", "kartoplia_bekon"], ["Вечеря", "lasagna", "6 порцій: на обіди 7-го й 8-го"], ["Перекус", "pashtet", "останні залишки паштету", true], ["Десерт", "merenga", null, true]] },
       { d: "2026-12-07", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "lasagna", null, true], ["Вечеря", "pizza_grusha", "дві піци — рецепт ×2", false, 2], ["Десерт", "tiramisu_dom", "8 порцій — на три вечори; зібрати 6.12 ввечері"]] },
       { d: "2026-12-08", m: [["Сніданок", "chiznyky_3m", "крем лишився з 6.12; банан — з морозилки"], ["Обід", "lasagna", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "tiramisu_dom", null, true]] },
       { d: "2026-12-09", m: [["Сніданок", "khachapuri", "з морозилки, розігріти на сковорідці", true], ["Обід", "pasta_rikotta"], ["Вечеря", "kurka_med", "рецепт ×2 (1,2 кг стегна): половина — на завтрашній обід", false, 2], ["Десерт", "tiramisu_dom", null, true]] },
@@ -2261,6 +2268,34 @@ function leftoverOptions(dayIso) {
   }
   return out;
 }
+
+// ---- тип прийому, порядок у дні, прочерки (лише в цьому браузері) ----
+const SLOTOV_KEY = "menu-2w-slotov-" + SITE, ORDER_KEY = "menu-2w-order-" + SITE;
+let slotOv = {}, dayOrder = {}, curOrder = {}, openSkip = "";
+try { slotOv = JSON.parse(localStorage.getItem(SLOTOV_KEY) || "{}") || {}; } catch (e) { slotOv = {}; }
+try { dayOrder = JSON.parse(localStorage.getItem(ORDER_KEY) || "{}") || {}; } catch (e) { dayOrder = {}; }
+const saveSlotOv = () => { try { localStorage.setItem(SLOTOV_KEY, JSON.stringify(slotOv)); } catch (e) {} };
+const saveOrder = () => { try { localStorage.setItem(ORDER_KEY, JSON.stringify(dayOrder)); } catch (e) {} };
+const SLOTS = ["Сніданок", "Обід", "Вечеря", "Обід-вечеря", "Перекус", "Десерт"];
+const SLOT_RANK = { "Сніданок": 0, "Обід": 1, "Обід-вечеря": 1.5, "Вечеря": 2, "Перекус": 2.5, "Закуска": 2.5, "Десерт": 3 };
+const SKIP_NONE = { "Сніданок": "не снідали", "Обід": "не обідали", "Вечеря": "не вечеряли", "Обід-вечеря": "не їли", "Перекус": "без перекусу", "Закуска": "без закуски", "Десерт": "без десерту" };
+const SKIP_OUT = { "Сніданок": "снідали в закладі", "Обід": "обідали в закладі", "Вечеря": "вечеряли в закладі", "Обід-вечеря": "їли в закладі", "Перекус": "перекус у закладі", "Закуска": "закуска в закладі", "Десерт": "десерт у закладі" };
+const labelOf = (d, row) => slotOv[d + "|" + row.key] || row.slot;
+const rankOf = l => SLOT_RANK[l] ?? 2;
+function rowOrder(d, rows) {
+  const byKey = {}; rows.forEach(r => { byKey[r.key] = r; });
+  const out = (dayOrder[d] || []).filter(k => byKey[k]).map(k => byKey[k]);
+  for (const r of rows) {
+    if (out.includes(r)) continue;
+    const rk = rankOf(labelOf(d, r)), j = out.findIndex(o => rankOf(labelOf(d, o)) > rk);
+    if (j < 0) out.push(r); else out.splice(j, 0, r);
+  }
+  return out;
+}
+function slotSelect(d, key, lab) {
+  const opts = SLOTS.includes(lab) ? SLOTS : [lab].concat(SLOTS);
+  return `<select class="slot-sel" data-slot-day="${d}" data-slot-row="${key}" aria-label="Прийом їжі">${opts.map(s => `<option${s === lab ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>`;
+}
 // ---- оцінки рецептів (лише в цьому браузері) ----
 const RATE_KEY = "menu-2w-rate-" + SITE;
 let rates = {};
@@ -2463,7 +2498,7 @@ const DOODLE = {
   cake: '<path d="M8 26h32v14H8zM8 32c3 3 6 3 8 0 3 3 6 3 8 0 3 3 6 3 8 0 3 3 6 3 8 0"/><path d="M14 26v-6M24 26v-6M34 26v-6M14 16v-2M24 16v-2M34 16v-2"/>',
   bread: '<path d="M8 22c-3-8 4-12 16-12s19 4 16 12v16a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M17 18l3 4M24 17l3 4M31 18l3 4"/>',
 };
-const SLOT_ICON = { "Сніданок": ["egg", 0], "Обід": ["pot", 1], "Вечеря": ["plate", 2], "Десерт": ["cake", 3], "Закуска": ["bread", 4] };
+const SLOT_ICON = { "Сніданок": ["egg", 0], "Обід": ["pot", 1], "Вечеря": ["plate", 2], "Обід-вечеря": ["plate", 2], "Десерт": ["cake", 3], "Закуска": ["bread", 4], "Перекус": ["bread", 4] };
 function mealThumb(slot) { const [ic, s] = SLOT_ICON[slot] || ["plate", 2]; return `<div class="mthumb s${s}" aria-hidden="true"><svg viewBox="0 0 48 48">${DOODLE[ic]}</svg></div>`; }
 function renderMenu() {
   const defrost = defrostReminders();
@@ -2481,7 +2516,7 @@ function renderMenu() {
       const t = dt(day.d);
       const isToday = day.d === todayIso;
       html += `<article class="day${isToday ? " today" : ""}" id="d-${day.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
-      const hiddenRows = [];
+      const hiddenRows = [], rows = [];
       for (const [mi, [slot, id, note, left]] of day.m.entries()) {
         const r = R[id];
         if (!left) { cookNo[id] = (cookNo[id] || 0) + 1; seen[id] = day.d; }
@@ -2492,21 +2527,39 @@ function renderMenu() {
         if (SITE !== "nashe") { html += `<div class="meal${left ? " left" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub}</div></div></div>`; continue; }
         const hk = hideKey(day.d, slot, id);
         if (hidden[hk]) { hiddenRows.push({ hk, t: r.t, slot }); continue; }
-        const sk = slotKey(day.d, mi), isDone = !!cooked[sk], from = moved[sk];
-        const sub2 = from ? sub.replace(note ? " · " + esc(note) : "\u0000", "") + ` · <span class="tag-moved">переставлено з ${short(from.split("|")[0])}</span>` : sub;
-        const opts = openSwap === sk ? swapOptions(day.d, mi) : null;
-        const panel = opts ? `<div class="swap-panel"><div class="swap-h">Не готували? Що було замість «${esc(r.t)}»:</div>${opts.length ? opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : `<div class="swap-none">Далі в меню немає інших страв цього типу.</div>`}${swaps.some(w => w.a === sk || w.b === sk) ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>` : "";
-        html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}">${mealThumb(slot)}<div class="meal-txt"><div class="slot">${slot}</div><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
+        rows.push({ key: "p" + mi, slot, mi, id, note, left, sub, hk });
       }
       if (SITE === "nashe") {
-        for (const x of extras.filter(x => x.d === day.d && R[x.id])) {
-          const r = R[x.id], ek = "x|" + x.ts, isDone = !!cooked[ek];
-          html += `<div class="meal left${isDone ? " cooked" : ""}">${mealThumb(x.slot)}<div class="meal-txt"><div class="slot">${esc(x.slot)}</div><a href="#${hashOf(x.id)}">${esc(r.t)}</a><div class="sub"><span class="tag-left">залишки</span>${x.note ? " · " + esc(x.note) : ""}</div><div class="meal-acts"><button class="act-done" data-cooked="${ek}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
-        }
+        for (const x of extras.filter(x => x.d === day.d && (x.skip || R[x.id]))) rows.push({ key: "x" + x.ts, slot: x.slot, x });
+        const order = rowOrder(day.d, rows);
+        curOrder[day.d] = order.map(r => r.key);
+        order.forEach((row, pos) => {
+          const lab = labelOf(day.d, row);
+          const sel = slotSelect(day.d, row.key, lab);
+          const arrows = `<button class="act-move" data-move="up" data-move-day="${day.d}" data-move-row="${row.key}" aria-label="Перемістити вище"${pos === 0 ? " disabled" : ""}>↑</button><button class="act-move" data-move="down" data-move-day="${day.d}" data-move-row="${row.key}" aria-label="Перемістити нижче"${pos === order.length - 1 ? " disabled" : ""}>↓</button>`;
+          if (row.x && row.x.skip) {
+            const x = row.x, txt = (x.skip === "out" ? SKIP_OUT : SKIP_NONE)[lab] || (x.skip === "out" ? "їли в закладі" : "не їли");
+            html += `<div class="meal skip">${mealThumb(lab)}<div class="meal-txt">${sel}<div class="skip-t">— ${esc(txt)}</div>${x.note ? `<div class="sub">${esc(x.note)}</div>` : ""}<div class="meal-acts">${arrows}<button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
+            return;
+          }
+          if (row.x) {
+            const x = row.x, r = R[x.id], ek = "x|" + x.ts, isDone = !!cooked[ek];
+            html += `<div class="meal left${isDone ? " cooked" : ""}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(x.id)}">${esc(r.t)}</a><div class="sub"><span class="tag-left">залишки</span>${x.note ? " · " + esc(x.note) : ""}</div><div class="meal-acts"><button class="act-done" data-cooked="${ek}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button>${arrows}<button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
+            return;
+          }
+          const { mi, id, note, left, sub, hk } = row, r = R[id];
+          const sk = slotKey(day.d, mi), isDone = !!cooked[sk], from = moved[sk];
+          const sub2 = from ? sub.replace(note ? " · " + esc(note) : "\u0000", "") + ` · <span class="tag-moved">переставлено з ${short(from.split("|")[0])}</span>` : sub;
+          const opts = openSwap === sk ? swapOptions(day.d, mi) : null;
+          const panel = opts ? `<div class="swap-panel"><div class="swap-h">Не готували? Що було замість «${esc(r.t)}»:</div>${opts.length ? opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : `<div class="swap-none">Далі в меню немає інших страв цього типу.</div>`}${swaps.some(w => w.a === sk || w.b === sk) ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>` : "";
+          html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button>${arrows}<button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
+        });
         if (openExtra === day.d) {
           const opts = leftoverOptions(day.d);
           html += `<div class="swap-panel extra-panel"><div class="swap-h">Які залишки є на ${short(day.d)}?</div><input class="extra-note" id="extra-note" type="text" maxlength="60" placeholder="Скільки лишилось, напр. «2 шматочки» (не обов'язково)" aria-label="Скільки лишилось">${opts.map(id => `<button class="swap-opt" data-extra-add="${id}" data-extra-day="${day.d}"><b>${esc(R[id].t)}</b><small>${esc(slotForKind(id).toLowerCase())}</small></button>`).join("") || `<div class="swap-none">За останні 3 дні нічого не готували.</div>`}<button class="swap-close" data-extra-open="">Закрити</button></div>`;
-        } else html += `<button class="add-extra" data-extra-open="${day.d}">+ Залишки</button>`;
+        } else if (openSkip === day.d) {
+          html += `<div class="swap-panel extra-panel"><div class="swap-h">Який прийом їжі пропустили ${short(day.d)}?</div><select class="skip-slot" id="skip-slot" aria-label="Прийом їжі">${SLOTS.map(s => `<option>${s}</option>`).join("")}</select><input class="extra-note" id="skip-note" type="text" maxlength="60" placeholder="Де їли або що, напр. «Milk Bar» (не обов'язково)" aria-label="Примітка"><button class="swap-opt" data-skip-add="none" data-skip-day="${day.d}"><b>Не їли</b><small>поставити прочерк</small></button><button class="swap-opt" data-skip-add="out" data-skip-day="${day.d}"><b>Їли в закладі</b><small>не вдома</small></button><button class="swap-close" data-skip-open="">Закрити</button></div>`;
+        } else html += `<div class="add-row"><button class="add-extra" data-extra-open="${day.d}">+ Залишки</button><button class="add-extra" data-skip-open="${day.d}">+ Прочерк</button></div>`;
         if (hiddenRows.length) html += `<div class="hidden-rows">${hiddenRows.map(h => `<div class="hidden-row"><span>Прибрано: ${esc(h.slot.toLowerCase())} — ${esc(h.t)}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</div>`;
       }
       if (defrost[day.d]) {
@@ -2756,16 +2809,29 @@ window.addEventListener("hashchange", route);
 document.getElementById("view-menu").addEventListener("click", e => {
   const g = e.target.closest("[data-goday]");
   if (g) { const el = document.getElementById("d-" + g.dataset.goday); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
-  const h = e.target.closest("[data-hide],[data-unhide],[data-extra-open],[data-extra-add],[data-extra-del]");
+  const h = e.target.closest("[data-hide],[data-unhide],[data-extra-open],[data-extra-add],[data-extra-del],[data-skip-open],[data-skip-add],[data-move]");
   if (h) {
     const ds = h.dataset;
-    if (ds.hide) { hidden[ds.hide] = true; saveHidden(); }
+    if (ds.move) {
+      const d = ds.moveDay, ord = (curOrder[d] || []).slice(), i = ord.indexOf(ds.moveRow), j = ds.move === "up" ? i - 1 : i + 1;
+      if (i >= 0 && j >= 0 && j < ord.length) {
+        const ka = ord[i], kb = ord[j], la = slotOv[d + "|" + ka], lb = slotOv[d + "|" + kb];
+        const rowA = { key: ka, slot: rowSlot(d, ka) }, rowB = { key: kb, slot: rowSlot(d, kb) };
+        const labA = la || rowA.slot, labB = lb || rowB.slot;
+        slotOv[d + "|" + ka] = labB; slotOv[d + "|" + kb] = labA;
+        ord[i] = kb; ord[j] = ka; dayOrder[d] = ord; saveOrder(); saveSlotOv();
+      }
+    }
+    else if ("skipOpen" in ds) { openSkip = ds.skipOpen; openExtra = ""; }
+    else if (ds.skipAdd) { const sl = document.getElementById("skip-slot"), n = document.getElementById("skip-note"); extras.push({ d: ds.skipDay, skip: ds.skipAdd, slot: sl ? sl.value : "Сніданок", note: n ? n.value.trim().slice(0, 60) : "", ts: Date.now() }); saveExtras(); openSkip = ""; }
+    else if (ds.hide) { hidden[ds.hide] = true; saveHidden(); }
     else if (ds.unhide) { delete hidden[ds.unhide]; saveHidden(); }
     else if (ds.extraAdd) { const n = document.getElementById("extra-note"); extras.push({ d: ds.extraDay, id: ds.extraAdd, slot: slotForKind(ds.extraAdd), note: n ? n.value.trim().slice(0, 60) : "", ts: Date.now() }); saveExtras(); openExtra = ""; }
     else if (ds.extraDel) { extras = extras.filter(x => String(x.ts) !== ds.extraDel); saveExtras(); }
-    else if ("extraOpen" in ds) openExtra = ds.extraOpen;
+    else if ("extraOpen" in ds) { openExtra = ds.extraOpen; openSkip = ""; }
     const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
     if (openExtra) { const n = document.getElementById("extra-note"); if (n) n.focus({ preventScroll: true }); }
+    if (openSkip) { const n = document.getElementById("skip-slot"); if (n) n.focus({ preventScroll: true }); }
     return;
   }
   const b = e.target.closest("[data-cooked],[data-swap-open],[data-swap-a],[data-swap-undo]"); if (!b) return;
@@ -2773,6 +2839,20 @@ document.getElementById("view-menu").addEventListener("click", e => {
   else if (b.dataset.swapA) { swaps.push({ a: b.dataset.swapA, b: b.dataset.swapB }); saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
   else if (b.dataset.swapUndo) { const k = b.dataset.swapUndo; for (let i = swaps.length - 1; i >= 0; i--) if (swaps[i].a === k || swaps[i].b === k) { swaps.splice(i, 1); break; } saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
   else openSwap = b.dataset.swapOpen;
+  const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
+});
+
+function rowSlot(d, key) {
+  if (key[0] === "p") { const day = DAYS.find(x => x.d === d); const m = day && day.m[+key.slice(1)]; return m ? m[0] : "Обід"; }
+  const x = extras.find(x => "x" + x.ts === key); return x ? x.slot : "Обід";
+}
+document.getElementById("view-menu").addEventListener("change", e => {
+  const s = e.target.closest("[data-slot-row]"); if (!s) return;
+  const d = s.dataset.slotDay, k = s.dataset.slotRow;
+  if (s.value === rowSlot(d, k)) delete slotOv[d + "|" + k]; else slotOv[d + "|" + k] = s.value;
+  if (dayOrder[d]) dayOrder[d] = dayOrder[d].filter(x => x !== k);
+  else dayOrder[d] = (curOrder[d] || []).filter(x => x !== k);
+  saveSlotOv(); saveOrder();
   const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
 });
 
