@@ -408,6 +408,11 @@ footer { margin-top: 32px; }
 .meal.skip .skip-t { font-weight: 700; color: var(--muted); }
 .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .skip-slot { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+.meal[data-row] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.meal.dragging { position: relative; z-index: 5; box-shadow: 0 10px 28px rgba(0,0,0,.18); transform-origin: center; transition: box-shadow .15s; background: var(--surface); }
+body.drag-on { overscroll-behavior: none; }
+body.drag-on .meal:not(.dragging) { transition: transform .15s; }
+.drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -2506,7 +2511,7 @@ function renderMenu() {
   const main = DAYS.filter(d => d.d >= "2026-11-30");
   const weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
   const seen = {};
-  let html = "";
+  let html = SITE === "nashe" ? `<p class="drag-hint">Щоб переставити страву, затисни її й потягни вгору чи вниз.</p>` : "";
   const cookNo = {}, cooksTotal = {};
   for (const d of DAYS) for (const [, cid, , cl] of d.m) if (!cl) cooksTotal[cid] = (cooksTotal[cid] || 0) + 1;
   weeks.forEach((w, wi) => {
@@ -2533,18 +2538,17 @@ function renderMenu() {
         for (const x of extras.filter(x => x.d === day.d && (x.skip || R[x.id]))) rows.push({ key: "x" + x.ts, slot: x.slot, x });
         const order = rowOrder(day.d, rows);
         curOrder[day.d] = order.map(r => r.key);
-        order.forEach((row, pos) => {
+        order.forEach(row => {
           const lab = labelOf(day.d, row);
           const sel = slotSelect(day.d, row.key, lab);
-          const arrows = `<button class="act-move" data-move="up" data-move-day="${day.d}" data-move-row="${row.key}" aria-label="Перемістити вище"${pos === 0 ? " disabled" : ""}>↑</button><button class="act-move" data-move="down" data-move-day="${day.d}" data-move-row="${row.key}" aria-label="Перемістити нижче"${pos === order.length - 1 ? " disabled" : ""}>↓</button>`;
           if (row.x && row.x.skip) {
             const x = row.x, txt = (x.skip === "out" ? SKIP_OUT : SKIP_NONE)[lab] || (x.skip === "out" ? "їли в закладі" : "не їли");
-            html += `<div class="meal skip">${mealThumb(lab)}<div class="meal-txt">${sel}<div class="skip-t">— ${esc(txt)}</div>${x.note ? `<div class="sub">${esc(x.note)}</div>` : ""}<div class="meal-acts">${arrows}<button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
+            html += `<div class="meal skip" data-row="${row.key}" data-row-day="${day.d}">${mealThumb(lab)}<div class="meal-txt">${sel}<div class="skip-t">— ${esc(txt)}</div>${x.note ? `<div class="sub">${esc(x.note)}</div>` : ""}<div class="meal-acts"><button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
             return;
           }
           if (row.x) {
             const x = row.x, r = R[x.id], ek = "x|" + x.ts, isDone = !!cooked[ek];
-            html += `<div class="meal left${isDone ? " cooked" : ""}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(x.id)}">${esc(r.t)}</a><div class="sub"><span class="tag-left">залишки</span>${x.note ? " · " + esc(x.note) : ""}</div><div class="meal-acts"><button class="act-done" data-cooked="${ek}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button>${arrows}<button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
+            html += `<div class="meal left${isDone ? " cooked" : ""}" data-row="${row.key}" data-row-day="${day.d}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(x.id)}">${esc(r.t)}</a><div class="sub"><span class="tag-left">залишки</span>${x.note ? " · " + esc(x.note) : ""}</div><div class="meal-acts"><button class="act-done" data-cooked="${ek}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-hide" data-extra-del="${x.ts}">Прибрати</button></div></div></div>`;
             return;
           }
           const { mi, id, note, left, sub, hk } = row, r = R[id];
@@ -2552,7 +2556,7 @@ function renderMenu() {
           const sub2 = from ? sub.replace(note ? " · " + esc(note) : "\u0000", "") + ` · <span class="tag-moved">переставлено з ${short(from.split("|")[0])}</span>` : sub;
           const opts = openSwap === sk ? swapOptions(day.d, mi) : null;
           const panel = opts ? `<div class="swap-panel"><div class="swap-h">Не готували? Що було замість «${esc(r.t)}»:</div>${opts.length ? opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : `<div class="swap-none">Далі в меню немає інших страв цього типу.</div>`}${swaps.some(w => w.a === sk || w.b === sk) ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>` : "";
-          html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button>${arrows}<button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
+          html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}" data-row="${row.key}" data-row-day="${day.d}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
         });
         if (openExtra === day.d) {
           const opts = leftoverOptions(day.d);
@@ -2809,20 +2813,10 @@ window.addEventListener("hashchange", route);
 document.getElementById("view-menu").addEventListener("click", e => {
   const g = e.target.closest("[data-goday]");
   if (g) { const el = document.getElementById("d-" + g.dataset.goday); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
-  const h = e.target.closest("[data-hide],[data-unhide],[data-extra-open],[data-extra-add],[data-extra-del],[data-skip-open],[data-skip-add],[data-move]");
+  const h = e.target.closest("[data-hide],[data-unhide],[data-extra-open],[data-extra-add],[data-extra-del],[data-skip-open],[data-skip-add]");
   if (h) {
     const ds = h.dataset;
-    if (ds.move) {
-      const d = ds.moveDay, ord = (curOrder[d] || []).slice(), i = ord.indexOf(ds.moveRow), j = ds.move === "up" ? i - 1 : i + 1;
-      if (i >= 0 && j >= 0 && j < ord.length) {
-        const ka = ord[i], kb = ord[j], la = slotOv[d + "|" + ka], lb = slotOv[d + "|" + kb];
-        const rowA = { key: ka, slot: rowSlot(d, ka) }, rowB = { key: kb, slot: rowSlot(d, kb) };
-        const labA = la || rowA.slot, labB = lb || rowB.slot;
-        slotOv[d + "|" + ka] = labB; slotOv[d + "|" + kb] = labA;
-        ord[i] = kb; ord[j] = ka; dayOrder[d] = ord; saveOrder(); saveSlotOv();
-      }
-    }
-    else if ("skipOpen" in ds) { openSkip = ds.skipOpen; openExtra = ""; }
+    if ("skipOpen" in ds) { openSkip = ds.skipOpen; openExtra = ""; }
     else if (ds.skipAdd) { const sl = document.getElementById("skip-slot"), n = document.getElementById("skip-note"); extras.push({ d: ds.skipDay, skip: ds.skipAdd, slot: sl ? sl.value : "Сніданок", note: n ? n.value.trim().slice(0, 60) : "", ts: Date.now() }); saveExtras(); openSkip = ""; }
     else if (ds.hide) { hidden[ds.hide] = true; saveHidden(); }
     else if (ds.unhide) { delete hidden[ds.unhide]; saveHidden(); }
@@ -2855,6 +2849,64 @@ document.getElementById("view-menu").addEventListener("change", e => {
   saveSlotOv(); saveOrder();
   const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
 });
+
+// ---- перетягування страв: затиснути й потягнути ----
+(function () {
+  if (SITE !== "nashe") return;
+  const view = document.getElementById("view-menu");
+  let st = null, justDragged = false;
+  const cancel = () => { if (st && st.timer) clearTimeout(st.timer); st = null; };
+  function begin(target, x, y) {
+    if (target.closest("button,select,input,textarea,.swap-panel")) return;
+    const el = target.closest(".meal[data-row]"); if (!el) return;
+    st = { el, x0: x, y0: y, drag: false };
+    st.timer = setTimeout(() => {
+      if (!st) return;
+      st.drag = true; st.timer = null;
+      const r = el.getBoundingClientRect(); st.grab = st.y0 - r.top;
+      el.classList.add("dragging"); document.body.classList.add("drag-on");
+      if (navigator.vibrate) navigator.vibrate(15);
+    }, 380);
+  }
+  function move(x, y, ev) {
+    if (!st) return;
+    if (!st.drag) { if (Math.abs(x - st.x0) > 8 || Math.abs(y - st.y0) > 8) cancel(); return; }
+    if (ev.cancelable) ev.preventDefault();
+    const el = st.el, box = el.parentElement;
+    const sibs = [...box.querySelectorAll(":scope > .meal[data-row]")].filter(s => s !== el);
+    let before = null;
+    for (const s of sibs) { const r = s.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = s; break; } }
+    const ref = before || (sibs.length ? sibs[sibs.length - 1].nextSibling : null);
+    if (before ? el.nextSibling !== before : el !== (sibs.length ? sibs[sibs.length - 1].nextElementSibling : el)) box.insertBefore(el, ref);
+    el.style.transform = "";
+    const nat = el.getBoundingClientRect().top;
+    el.style.transform = `translateY(${y - st.grab - nat}px)`;
+    if (y < 70) window.scrollBy(0, -12); else if (y > window.innerHeight - 110) window.scrollBy(0, 12);
+  }
+  function end() {
+    if (!st) return;
+    const was = st.drag, el = st.el; cancel();
+    if (!was) return;
+    justDragged = true; setTimeout(() => { justDragged = false; }, 350);
+    document.body.classList.remove("drag-on");
+    const d = el.dataset.rowDay, old = curOrder[d] || [];
+    const labels = old.map(k => slotOv[d + "|" + k] || rowSlot(d, k));
+    const neu = [...el.parentElement.querySelectorAll(":scope > .meal[data-row]")].map(m => m.dataset.row);
+    if (neu.join() !== old.join()) {
+      neu.forEach((k, i) => { if (labels[i]) { if (labels[i] === rowSlot(d, k)) delete slotOv[d + "|" + k]; else slotOv[d + "|" + k] = labels[i]; } });
+      dayOrder[d] = neu; saveOrder(); saveSlotOv();
+    }
+    const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
+  }
+  view.addEventListener("touchstart", e => { if (e.touches.length === 1) begin(e.target, e.touches[0].clientX, e.touches[0].clientY); else cancel(); }, { passive: true });
+  document.addEventListener("touchmove", e => { if (st) move(e.touches[0].clientX, e.touches[0].clientY, e); }, { passive: false });
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", () => { if (st && st.drag) end(); else cancel(); });
+  view.addEventListener("mousedown", e => { if (e.button === 0) begin(e.target, e.clientX, e.clientY); });
+  document.addEventListener("mousemove", e => { if (st) move(e.clientX, e.clientY, e); });
+  document.addEventListener("mouseup", end);
+  view.addEventListener("contextmenu", e => { if (st) e.preventDefault(); });
+  view.addEventListener("click", e => { if (justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
+})();
 
 document.getElementById("filters").addEventListener("click", e => {
   const b = e.target.closest("[data-f]"); if (!b) return;
