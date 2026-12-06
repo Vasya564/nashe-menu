@@ -452,6 +452,14 @@ details.arch-week .chg-n { min-width: 24px; height: 24px; padding: 0 9px; border
 .chip.por.fact { background: #f4d9a6; color: #5a3b00; }
 .v1-done[disabled] { opacity: 1; cursor: default; }
 .stats-line { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; margin: 0 0 14px; font-size: 14px; line-height: 1.45; }
+.st-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.st-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 4px; }
+.st-card b { font-size: 26px; line-height: 1; } .st-card span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.st-h { font-size: 15px; margin: 16px 0 6px; color: var(--muted); }
+.st-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.st-list li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: center; }
+.st-list a { color: var(--ink); text-decoration: none; font-size: 15px; } .st-n { font-weight: 700; font-size: 14px; white-space: nowrap; }
+.st-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--surface-2); overflow: hidden; } .st-bar i { display: block; height: 100%; background: var(--accent); }
 .drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .extra-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
@@ -611,6 +619,7 @@ header.top .eyebrow { padding-right: 56px; }
     <a class="tab" href="#menu" data-view="menu">Меню</a>
     <a class="tab" href="#recipes" data-view="recipes">Рецепти</a>
     <a class="tab" href="#shop" data-view="shop">Закупка</a>
+    <a class="tab" href="#stats" data-view="stats" data-only="nashe">Статистика</a>
     <a class="tab" href="#archive" data-view="archive" data-only="nashe">Архів</a>
   </nav>
   <main>
@@ -621,6 +630,7 @@ header.top .eyebrow { padding-right: 56px; }
     </section>
     <section id="view-shop" hidden></section>
     <section id="view-archive" hidden></section>
+    <section id="view-stats" hidden></section>
   </main>
   <footer id="site-footer">Меню на двох. Він не їсть свіжих помідорів шматочками, капусти, броколі й листя салату, вона — болгарського перцю: таких страв тут немає.</footer>
 </div>
@@ -2521,6 +2531,38 @@ for (const id of Object.keys(wishes)) if (!R[id]) delete wishes[id];
 const saveWishes = () => { try { localStorage.setItem(WISH_KEY, JSON.stringify(wishes)); } catch (e) {} };
 function wishBtn(id, cls) { const on = !!wishes[id]; return `<button type="button" class="${cls || "act-wish"}${on ? " on" : ""}" data-wish="${id}" aria-pressed="${on}">${on ? "♥ Хочемо ще" : "♡ Хочу ще"}</button>`; }
 function wishText() { return "Хочемо частіше на наступні закупи:\n" + Object.keys(wishes).map(id => "— " + R[id].t).join("\n"); }
+// ---- статистика за ці два тижні: скільки разів кожну страву готуємо і скільки вже приготували ----
+function renderStats(MV) {
+  const el = document.getElementById("view-stats"); if (!el) return;
+  const from = "2026-11-30", to = DAYS[DAYS.length - 1].d, by = {};
+  const add = (id, d, mark) => { if (!R[id] || d < from) return; const o = by[id] || (by[id] = { plan: 0, done: 0 }); o.plan++; if (d < todayIso || mark) o.done++; };
+  for (const day of DAYS) day.m.forEach(([slot, id, , left], mi) => {
+    if (left) return;
+    const hk = hideKey(day.d, slot, id), rid = repl[slotKey(day.d, mi)];
+    if (rid && R[rid] && !hidden[hk]) add(rid, day.d, cooked[slotKey(day.d, mi)]);
+    if (hidden[hk] || rid) return;
+    add(id, day.d, cooked[slotKey(day.d, mi)]);
+  });
+  for (const [d, xs] of Object.entries(MV.into || {})) for (const x of xs) if (x.mv.cook && !x.n) add(x.id, d, cooked["g|" + x.mv.hk + "|0"]);
+  for (const x of extras) if (!x.skip && x.left === false && R[x.id]) add(x.id, x.d, cooked["x|" + x.ts]);
+  const ids = Object.keys(by), KORD = { breakfast: 0, lunch: 1, main: 1, snack: 2, dessert: 3 };
+  ids.sort((a, b) => (KORD[R[a].k] ?? 1) - (KORD[R[b].k] ?? 1) || by[b].plan - by[a].plan || R[a].t.localeCompare(R[b].t, "uk"));
+  const tot = ids.reduce((n, id) => n + by[id].plan, 0), done = ids.reduce((n, id) => n + by[id].done, 0);
+  const st = MV.stats || { skips: 0, bySec: [0, 0, 0] };
+  const GR = { 0: "Сніданки", 1: "Обіди й вечері", 2: "Перекуси", 3: "Десерти" };
+  let html = `<h2 class="week">Статистика <small>${short(from)} — ${short(to)}</small></h2>
+    <div class="st-cards"><div class="st-card"><b>${done}</b><span>з ${tot} приготувань уже зроблено</span></div><div class="st-card"><b>${ids.length}</b><span>різних страв у меню</span></div><div class="st-card"><b>${st.skips}</b><span>пропущених основних прийомів</span></div></div>`;
+  let g = -1;
+  for (const id of ids) {
+    const k = KORD[R[id].k] ?? 1, o = by[id];
+    if (k !== g) { if (g !== -1) html += `</ul>`; html += `<h3 class="st-h">${GR[k]}</h3><ul class="st-list">`; g = k; }
+    const pct = Math.round(o.done / o.plan * 100);
+    html += `<li><a href="#${hashOf(id)}">${esc(R[id].t)}</a><span class="st-n">${o.done} з ${o.plan}</span><span class="st-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></li>`;
+  }
+  if (g !== -1) html += `</ul>`;
+  html += `<p class="arch-sub">«Приготували» — день приготування вже минув або ти натиснула «З'їли». Залишки не рахуються: одне приготування — це один раз, скільки б прийомів воно не дало.${(MV.spare || []).length ? ` Ще не вписано в меню: ${MV.spare.filter(x => !x.left).length} страв зі списку «Ще є».` : ""}</p>`;
+  el.innerHTML = html;
+}
 function spareBlock(sp) {
   if (!sp || !sp.length) return "";
   const li = x => { const r = R[x.mv.id], n = x.left ? 0 : (x.mv.rows || 1) * 2; return `<li><a href="#${hashOf(x.mv.id)}">${esc(r.t)}</a> <small>${x.left ? `залишки з ${short(x.mv.d)} — з'їсти до ${short(x.until)}` : `прибрали з ${short(x.mv.d)} · ${n} ${porc(n)} (${x.mv.rows > 1 ? x.mv.rows + " прийоми" : "1 прийом"} на двох)`}</small></li>`; };
@@ -3013,7 +3055,7 @@ function renderMenu() {
   }
   if (SITE === "nashe") html = `<div class="daystrip" role="group" aria-label="Перейти до дня">${DAYS.filter(d => d.d >= "2026-11-30").concat(MV.days).map(d => { const t = dt(d.d); return `<button type="button" class="dtile${d.d === todayIso ? " today" : d.d < todayIso ? " past" : ""}" data-goday="${d.d}" aria-label="${t.getDate()} ${MON[t.getMonth()]}, ${WD[t.getDay()]}"><small>${WD_S[t.getDay()]}</small><b>${t.getDate()}</b></button>`; }).join("")}</div>` + html;
   document.getElementById("view-menu").innerHTML = html;
-  if (SITE === "nashe") { saveArchive(); renderArchive(); }
+  if (SITE === "nashe") { saveArchive(); renderArchive(); renderStats(MV); }
   const td = document.querySelector(".dtile.today"); if (td) td.parentNode.scrollLeft = Math.max(0, td.offsetLeft - 60);
 }
 
@@ -3205,7 +3247,7 @@ function rateBlock(id) {
   return `<div class="rate-box${isDoubtful(id) ? " bad" : ""}"><div class="rate-box-h">Наша оцінка${r.verdict ? ` · <span class="vt ${r.verdict}">${esc(VERDICT_LONG[r.verdict])}</span>` : ""}</div>${st("Вася", r.v)}${st("Ксюша", r.k)}${r.note ? `<p class="rb-note">${esc(r.note)}</p>` : ""}${isDoubtful(id) ? `<p class="rb-hint">Знайдеш кращий рецепт — скинь його мені, і я заміню цей у меню й закупці.</p>` : ""}<div class="rb-acts"><button type="button" class="tonal" data-rate-open="${id}">Змінити оцінку</button>${SITE === "nashe" ? wishBtn(id, "tonal wish") : ""}</div></div>`;
 }
 function show(view) {
-  for (const v of ["menu", "recipes", "shop", "archive"]) document.getElementById("view-" + v).hidden = v !== view;
+  for (const v of ["menu", "recipes", "shop", "archive", "stats"]) document.getElementById("view-" + v).hidden = v !== view;
   document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === view ? "page" : "false"));
 }
 function route() {
@@ -3217,7 +3259,7 @@ function route() {
     if (el) { el.open = true; requestAnimationFrame(() => el.scrollIntoView({ block: "start" })); }
     return;
   }
-  show(["recipes", "shop", "archive"].includes(h) ? h : "menu");
+  show(["recipes", "shop", "archive", "stats"].includes(h) ? h : "menu");
   if (!h || h === "menu") window.scrollTo(0, 0);
 }
 
@@ -3226,9 +3268,10 @@ if (SITE === "nashe" && typeof document !== "undefined") {
     menu: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     recipes: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M4 17a2 2 0 0 1 2-2h12M9 7h5M9 11h5"/>',
     shop: '<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>',
+    stats: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     archive: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/>',
   };
-  const LABELS = { menu: "Меню", recipes: "Рецепти", shop: "Покупки", archive: "Архів" };
+  const LABELS = { menu: "Меню", recipes: "Рецепти", shop: "Покупки", archive: "Архів", stats: "Статистика" };
   document.querySelectorAll(".tab").forEach(t => { const v = t.dataset.view; t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICONS[v]}</svg><span>${LABELS[v]}</span>`; });
 }
 if (SITE !== "nashe") document.querySelectorAll('[data-only="nashe"]').forEach(e => e.remove());
