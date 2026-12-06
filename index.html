@@ -2636,6 +2636,9 @@ function schedMenu(inp) {
         const c2 = cell(d2, s2);
         const x = c2.length === 1 ? c2[0] : null;
         if (!x || !movable(x) || sameDayHas(d, x.id)) continue;
+        // не підтягуємо страву, яку їли (або їстимемо) за 3 дні до чи після — щоб не повторювалась так швидко
+        let close = false; for (let k = -3; k <= 3 && !close; k++) { const dd = plus(d, k); if ((G[dd] || []).some(c2x => c2x.some(y => y !== x && y.id === x.id && y.kind !== "skip"))) close = true; }
+        if (close) continue;
         const fs = followersOf(x).filter(f => !f.dropped);
         if (fs.some(f => f.d < d || (f.d === d && f.s <= s) || diff(f.d, d) > 3)) continue;
         pick = x;
@@ -3555,6 +3558,17 @@ if (SITE === "nashe") {
   const flip = () => { l.hidden = !l.hidden; t.setAttribute("aria-expanded", String(!l.hidden)); };
   t.addEventListener("click", flip);
   t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+}
+// «Скопіювати дані для Міші» — лише позначки меню з цього телефона (щоб Міша бачив те саме й перевірив тестами)
+if (SITE === "nashe") {
+  const b = document.createElement("button"); b.type = "button"; b.className = "textbtn"; b.textContent = "Скопіювати дані для Міші"; b.style.cssText = "display:block;margin:18px auto 0";
+  b.addEventListener("click", () => {
+    const o = { today: todayIso }; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("menu-2w-")) o[k] = localStorage.getItem(k); } } catch (e) {}
+    const t = JSON.stringify(o);
+    const done = () => { if (window.menuSnack) window.menuSnack("Скопійовано — встав Міші в чат"); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => window.prompt("Скопіюй і встав Міші:", t)); else window.prompt("Скопіюй і встав Міші:", t);
+  });
+  document.addEventListener("DOMContentLoaded", () => {}); setTimeout(() => { const f = document.getElementById("site-footer"); if (f) f.after(b); }, 0);
 }
 if (SITE === "nashe") document.getElementById("site-footer").textContent = "Меню на двох. Вася не їсть болгарського перцю, свіжих помідорів шматочками, капусти, броколі й листя салату; Ксюша не любить родзинок. Таких страв тут немає.";
 renderMenu(); renderRecipes(); renderShop(); route();
