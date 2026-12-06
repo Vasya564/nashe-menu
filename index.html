@@ -2468,11 +2468,12 @@ function schedMenu(inp) {
   const cell = (d, s) => { if (!d || s === undefined || s === null || s < 0 || s > 4) return []; const g = G[d] || (G[d] = [[], [], [], [], []]); return g[s]; };
   const put = (e, d, s) => { e.d = d; e.s = s; cell(d, s).push(e); };
   const take = e => { const c = cell(e.d, e.s), i = c.indexOf(e); if (i >= 0) c.splice(i, 1); };
-  const freed = new Set(), all = [], batches = {}, queueL = [], queueU = [], lastBatch = {};
+  const freed = new Set(), planHad = new Set(), all = [], batches = {}, queueL = [], queueU = [], lastBatch = {};
   for (const day of days) day.m.forEach(([slot, id, note, left], mi) => {
     if (!R[id]) return;
     const sk = day.d + "|" + mi, hk = day.d + "|" + slot + "|" + id, s = SECI[labelOf(day.d, { key: "p" + mi, slot })] ?? 3;
     const frozen = !!left && /морозил/.test(note || "");
+    if (day.d >= tomorrow && s !== 2) planHad.add(day.d + "|" + s);
     let b = null;
     if (!left) { b = batches[sk] = { cook: null, rows: [], id, planLast: day.d }; lastBatch[id] = b; }
     else if (lastBatch[id] && !frozen) { b = lastBatch[id]; b.planLast = day.d; }
@@ -2495,7 +2496,7 @@ function schedMenu(inp) {
     if (x.skip || R[x.id]) { put(e, x.d, s); all.push(e); }
   }
   // приготовано чи ні: день приготування минув (або сьогодні вже позначили), або десерт, що робиться напередодні
-  const cookedAt = b => { const c = b && b.cook; if (!c || c.skipped || c.dropped) return null; if (c.d < today || cooked[c.ck] || (c.d <= tomorrow && nightBefore(c.id) && c.d === c.od)) return c.d; return null; };
+  const cookedAt = b => { if (b && b.earlyAt) return b.earlyAt; const c = b && b.cook; if (!c || c.skipped || c.dropped) return null; if (c.d < today || cooked[c.ck] || (c.d <= tomorrow && nightBefore(c.id) && c.d === c.od)) return c.d; return null; };
   const deadline = e => { if (e.kind === "frozen") return "9999-12-31"; const b = e.batch, at = cookedAt(b); if (!at) return null; const pl = b.planLast > plus(at, 3) ? b.planLast : plus(at, 3); return pl; };
   const isReady = e => e.kind === "more" || ((e.kind === "left") && !!cookedAt(e.batch));
   const movable = e => !e.fixed && (e.kind === "cook" || e.kind === "frozen") && !(e.kind === "cook" && cookedAt(e.batch));
@@ -2581,6 +2582,15 @@ function schedMenu(inp) {
     kindOf[e.ck] = before ? "left" : "cook";
   }
   for (const e of all) if (e.kind === "extra") e.xkind = kindOf[e.ck] || "left";
+  // страву вже їли (є в меню вручну) раніше, ніж її заплановано приготувати → її приготували раніше:
+  // найближче заплановане приготування (до 3 днів після) стає залишками
+  for (const e of all.filter(x => x.kind === "extra" && x.id).sort((a, b) => a.od.localeCompare(b.od))) {
+    const fut = all.find(c => c.plan && c.kind === "cook" && c.id === e.id && !c.skipped && !c.dropped && !c.fixed && c.od > e.od && c.od <= plus(e.od, 3));
+    if (!fut) continue;
+    const before = all.some(c => c !== e && c !== fut && c.id === e.id && c.kind === "cook" && !c.skipped && !c.dropped && c.d && c.d <= e.od && c.d >= plus(e.od, -3));
+    if (before) continue;
+    fut.early = true; fut.kind = "left"; if (fut.batch) fut.batch.earlyAt = e.od;
+  }
   queueL.sort((a, b) => (deadline(a) || "").localeCompare(deadline(b) || "") || a.od.localeCompare(b.od));
   for (const L of queueL) placeLeft(L, [L.od, L.os], deadline(L));
   for (let guard = 0; queueU.length && guard < 2000; guard++) placeU(queueU.shift());
@@ -2610,14 +2620,15 @@ function schedMenu(inp) {
   const lastDay = () => Object.keys(G).sort().pop();
   for (const s of [0, 1, 3, 4]) {
     for (let d = tomorrow; d <= lastDay(); d = plus(d, 1)) {
-      const c = cell(d, s); if (c.length || !freed.has(d + "|" + s)) continue;
+      const c = cell(d, s); if (c.length || !(freed.has(d + "|" + s) || planHad.has(d + "|" + s))) continue;
       let pick = null;
-      for (let d2 = plus(d, 1); d2 <= lastDay() && !pick; d2 = plus(d2, 1)) {
-        const c2 = cell(d2, s);
+      for (let d2 = d, first = true; d2 <= lastDay() && !pick; d2 = plus(d2, 1), first = false) for (const s2 of (s === 1 || s === 3 ? [1, 3] : [s])) {
+        if (pick || (d2 === d && (first && s2 <= s))) continue;
+        const c2 = cell(d2, s2);
         const x = c2.length === 1 ? c2[0] : null;
         if (!x || !movable(x) || sameDayHas(d, x.id)) continue;
         const fs = followersOf(x).filter(f => !f.dropped);
-        if (fs.some(f => f.d <= d || diff(f.d, d) > 3)) continue;
+        if (fs.some(f => f.d < d || (f.d === d && f.s <= s) || diff(f.d, d) > 3)) continue;
         pick = x;
       }
       if (!pick) continue;
@@ -2744,7 +2755,7 @@ function renderStats(MV) {
   const add = (id, d, mark) => { if (!R[id] || d < from) return; const o = by[id] || (by[id] = { plan: 0, done: 0 }); o.plan++; if (d < todayIso || mark) o.done++; };
   // рахуємо рівно те, що стоїть у меню: кожне приготування (не залишки) — один раз
   for (const e of (MVLAST && MVLAST.entries) || []) {
-    const isCook = e.kind === "cook" || (e.kind === "extra" && e.xkind === "cook");
+    const isCook = e.kind === "cook" || e.early || (e.kind === "extra" && e.xkind === "cook");
     if (isCook) add(e.id, e.d, cooked[e.ck]);
   }
   const ids = Object.keys(by), KORD = { breakfast: 0, lunch: 1, main: 1, snack: 2, dessert: 3 };
@@ -2773,6 +2784,8 @@ function fridgeBlock(MV) {
   for (const day of DAYS) day.m.forEach(([slot, id, , left], mi) => {
     if (!R[id]) return;
     const hk = hideKey(day.d, slot, id), sk = slotKey(day.d, mi);
+    const ear = MVLAST && MVLAST.entries && MVLAST.entries.find(e => e.ck === sk && e.early);
+    if (ear) { lastCook[id] = ear.batch && ear.batch.earlyAt || day.d; left = true; }
     if (!left) { if (!hidden[hk] && !repl[sk] && !(MV.relocated && MV.relocated[hk])) { lastCook[id] = day.d; if (day.d >= todayIso && day.d !== todayIso && ready(id, day.d) && !cooked[sk]) push(id, day.d, day.d); } else lastCook[id] = null; return; }
     const cd = lastCook[id];
     if (!cd || hidden[hk] || repl[sk] || gone[hk] || cooked[sk] || day.d < todayIso || !ready(id, cd) || (MV.relocated && MV.relocated[hk]) || (MV.cut && MV.cut[hk])) return;
@@ -3230,6 +3243,8 @@ function renderMenu() {
         if (GONE[hk]) { hiddenRows.push({ hk, t: r.t, slot, gone: GONE[hk].d }); continue; }
         const rid = repl[slotKey(day.d, mi)];
         if (rid && R[rid]) { rows.push({ key: "p" + mi, slot, mi, id: rid, note: null, left: false, hk, orig: id, sub: `<span class="tag-cook">приготування</span> · ${esc(R[rid].time)}` }); continue; }
+        const early = MVLAST && MVLAST.entries && MVLAST.entries.find(e => e.ck === slotKey(day.d, mi) && e.early);
+        if (early) { rows.push({ key: "p" + mi, slot, mi, id, note, left: true, sub: `<span class="tag-left">залишки — приготували раніше (${short(early.batch && early.batch.earlyAt || day.d)})</span>`, hk }); continue; }
         rows.push({ key: "p" + mi, slot, mi, id, note, left, sub, hk });
       }
       if (SITE === "nashe") {
