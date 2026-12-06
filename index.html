@@ -2567,19 +2567,35 @@ function renderStats(MV) {
     html += `<li><a href="#${hashOf(id)}">${esc(R[id].t)}</a><span class="st-n">${o.done} з ${o.plan}</span><span class="st-bar" aria-hidden="true"><i style="width:${pct}%"></i></span></li>`;
   }
   if (g !== -1) html += `</ul>`;
-  html += `<p class="arch-sub">«Приготували» — день приготування вже минув або ти натиснула «З'їли». Залишки не рахуються: одне приготування — це один раз, скільки б прийомів воно не дало.${(MV.spare || []).length ? ` Ще не вписано в меню: ${MV.spare.filter(x => !x.left).length} страв зі списку «Ще є».` : ""}</p>`;
+  html += `<p class="arch-sub">«Приготували» — день приготування вже минув або ти натиснула «З'їли». Залишки не рахуються: одне приготування — це один раз, скільки б прийомів воно не дало.</p>`;
   el.innerHTML = html;
 }
-function spareBlock(sp) {
-  if (!sp || !sp.length) return "";
-  const li = x => { const r = R[x.mv.id], n = x.left ? 0 : (x.mv.rows || 1) * 2; return `<li><a href="#${hashOf(x.mv.id)}">${esc(r.t)}</a> <small>${x.left ? `залишки з ${short(x.mv.d)} — з'їсти до ${short(x.until)}` : `прибрали з ${short(x.mv.d)} · ${n} ${porc(n)} (${x.mv.rows > 1 ? x.mv.rows + " прийоми" : "1 прийом"} на двох)`}</small></li>`; };
-  return `<section class="wish-box spare-box"><div class="wish-h">Ще є — не вмістилось у меню</div><ul>${sp.map(li).join("")}</ul><p class="wish-sub">Додай будь-яку з них у вільну секцію: «+ Обрати страву» або «Змінити…» → пошук. Коли впишеш — вона зникне з цього списку.</p></section>`;
+// «Ще є» — уже приготоване, що чекає в холодильнику (або в банці), щоб не забути доїсти
+function fridgeBlock(MV) {
+  const items = {}, gone = computeGone(), lastCook = {};
+  const ready = (id, cd) => cd <= todayIso || (cd === isoPlus(todayIso, 1) && /ніч|напередодні/.test(R[id].time || ""));
+  const push = (id, cd, d, sec) => { const k = id + "|" + cd, o = items[k] || (items[k] = { id, cd, ds: [] }); o.ds.push(d); };
+  for (const day of DAYS) day.m.forEach(([slot, id, , left], mi) => {
+    if (!R[id]) return;
+    const hk = hideKey(day.d, slot, id), sk = slotKey(day.d, mi);
+    if (!left) { if (!hidden[hk] && !repl[sk]) { lastCook[id] = day.d; if (day.d >= todayIso && day.d !== todayIso && ready(id, day.d) && !cooked[sk]) push(id, day.d, day.d); } else lastCook[id] = null; return; }
+    const cd = lastCook[id];
+    if (!cd || hidden[hk] || repl[sk] || gone[hk] || cooked[sk] || day.d < todayIso || !ready(id, cd)) return;
+    push(id, cd, day.d);
+  });
+  for (const xs of Object.values(MV.into || {}).concat((MV.days || []).map(g => g.m))) for (const x of xs) if ((x.n > 0 || !x.mv.cook) && ready(x.id, x.cookD || x.mv.d) && !cooked["g|" + x.mv.hk + "|" + x.n]) push(x.id, x.mv.cook ? x.cookD : x.mv.d, (Object.entries(MV.into).find(([, v]) => v.includes(x)) || [(MV.days.find(g => g.m.includes(x)) || {}).d])[0]);
+  const lost = Object.values(MV.lost || {}).filter(l => l.until >= todayIso);
+  const list = Object.values(items).filter(o => o.ds.some(Boolean)).sort((a, b) => a.ds[0].localeCompare(b.ds[0]));
+  if (!list.length && !lost.length) return "";
+  const li = o => { const ds = o.ds.filter(Boolean).sort(), n = ds.length; return `<li><a href="#${hashOf(o.id)}">${esc(R[o.id].t)}</a> <small>ще ${n} ${n === 1 ? "прийом" : n < 5 ? "прийоми" : "прийомів"}: ${ds.map(d => d === todayIso ? "сьогодні" : short(d)).join(", ")}</small></li>`; };
+  const ll = l => `<li><a href="#${hashOf(l.id)}">${esc(R[l.id].t)}</a> <small>залишки без місця в меню — доїсти до ${short(l.until)}</small></li>`;
+  return `<section class="wish-box spare-box"><div class="wish-h">Ще є — уже приготоване, чекає в холодильнику</div><ul>${list.map(li).join("")}${lost.map(ll).join("")}</ul></section>`;
 }
 function statsLine(st) {
-  if (!st || (!st.skips && !st.moved && !st.lostLeft)) return "";
+  if (!st || (!st.skips && !st.moved)) return "";
   const pl = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c}`;
   const by = ["сніданків", "обідів", "вечер"].map((w, i) => st.bySec[i] ? `${w} ${st.bySec[i]}` : "").filter(Boolean).join(", ");
-  return `<div class="stats-line"><b>Пропустили ${pl(st.skips, "основний прийом", "основні прийоми", "основних прийомів")}</b>${by ? ` (${by})` : ""}. У вільні місця меню переїхало: ${st.moved}. ${st.spare ? `Не вмістилось — у списку «Ще є» нижче: ${st.spare}.` : ""}${st.lostLeft ? ` Залишків, що вже зіпсувались: ${st.lostLeft}.` : ""}</div>`;
+  return `<div class="stats-line"><b>Пропустили ${pl(st.skips, "основний прийом", "основні прийоми", "основних прийомів")}</b>${by ? ` (${by})` : ""}. Пересунулось ${pl(st.moved, "страва", "страви", "страв")}${st.toNew ? `, з них ${st.toNew} — на нові дні (${pl(st.newDays, "новий день", "нові дні", "нових днів")} після кінця меню)` : ""}.</div>`;
 }
 function wishBlock() {
   const ids = Object.keys(wishes); if (!ids.length || SITE !== "nashe") return "";
@@ -2829,17 +2845,18 @@ function planMoved() {
     occAdd(day.d, sec, id);
   }
   for (const x of extras) if (x.skip || R[x.id]) occAdd(x.d, SECI[labelOf(x.d, { key: "x" + x.ts, slot: x.slot })] ?? 3, x.id);
-  const planEnd = DAYS[DAYS.length - 1].d, put = {}, movedTo = {}, spare = [];
+  const planEnd = DAYS[DAYS.length - 1].d, put = {}, movedTo = {};
   const used = (d, s, id) => { const o = occ[d]; if (o && (o.n[s] > 0 || o.ids.has(id))) return true; return (put[d] || []).some(x => x.s === s || x.id === id); };
   // секція — така ж, як була в меню (вечеря лишається вечерею, обід — обідом); якщо зайнято — сусідня основна
-  const secsFor = (mv, j) => { const k = R[mv.id].k; if (k === "breakfast") return [0]; if (k === "dessert") return [4]; const own = j ? (mv.lsec[j - 1] ?? mv.sec) : mv.sec; if (own === 0 || own === 4 || own === 2) return [own]; return own === 1 ? [1, 3] : [3, 1]; };
+  // десерт — лише в десерт; усе інше — в будь-яку вільну основну секцію, по порядку дня: сніданок → обід → вечеря
+  const secsFor = mv => R[mv.id].k === "dessert" ? [4] : [0, 1, 3];
   const fits = (d0, mv, force) => {
-    const picks = [], first = force != null ? (used(d0, force, mv.id) ? null : force) : secsFor(mv, 0).find(s => !used(d0, s, mv.id));
+    const picks = [], first = force != null ? (used(d0, force, mv.id) ? null : force) : secsFor(mv).find(s => !used(d0, s, mv.id));
     if (first == null) return null;
     picks.push([d0, first]);
     for (let j = 1; j < mv.rows; j++) {
       const prev = picks[j - 1][0]; let ok = null;
-      for (const k of [1, 2]) { const dd = isoPlus(prev, k), s = secsFor(mv, j).find(s2 => !used(dd, s2, mv.id)); if (s != null && !picks.some(p => p[0] === dd)) { ok = [dd, s]; break; } }
+      for (const k of [1, 2]) { const dd = isoPlus(prev, k), s = secsFor(mv).find(s2 => !used(dd, s2, mv.id)); if (s != null && !picks.some(p => p[0] === dd)) { ok = [dd, s]; break; } }
       if (!ok) return null; picks.push(ok);
     }
     return picks;
@@ -2849,15 +2866,10 @@ function planMoved() {
     let picks = null;
     const pin = pins[mv.hk];
     if (pin && pin.d >= todayIso) picks = fits(pin.d, mv, pin.s);
-    if (picks) {} else if (mv.cook) { for (let d = mv.d >= todayIso ? isoPlus(mv.d, 1) : todayIso; d <= planEnd && !picks; d = isoPlus(d, 1)) picks = fits(d, mv); }
-    else for (const k of [1, 2]) { const d = isoPlus(mv.d, k); if (d < todayIso || d > planEnd) continue; picks = fits(d, mv); if (picks) break; }
-    if (picks && picks[picks.length - 1][0] > planEnd) picks = null;
-    if (!picks) {
-      // не вміщається в меню — не робимо окремих днів, а кладемо у список «Ще є»
-      if (mv.cook) spare.push({ mv, left: false });
-      else { const until = isoPlus(mv.d, 2); if (until >= todayIso) spare.push({ mv, left: true, until }); else lost[mv.hk] = true; }
-      continue;
-    }
+    // не приготована страва — у найближчий вільний прийом; після кінця меню додаються нові дні, які заповнюються так само по порядку
+    if (picks) {} else if (mv.cook) { for (let d = mv.d >= todayIso ? isoPlus(mv.d, 1) : todayIso, i = 0; !picks && i < 400; d = isoPlus(d, 1), i++) picks = fits(d, mv); }
+    else for (const k of [1, 2]) { const d = isoPlus(mv.d, k); if (d < todayIso) continue; picks = fits(d, mv); if (picks) break; }
+    if (!picks) { lost[mv.hk] = { id: mv.id, until: isoPlus(mv.d, 2), from: mv.d }; continue; }
     picks.forEach(([d, s], n) => (put[d] = put[d] || []).push({ s, slot: SECS[s], id: mv.id, mv, n, cookD: picks[0][0] }));
     movedTo[mv.hk] = picks[0][0];
   }
@@ -2867,10 +2879,8 @@ function planMoved() {
   // підсумок для Ксюші: скільки основних прийомів пропустили і що куди переїхало
   const mainSkips = extras.filter(x => x.skip && [0, 1, 3].includes(SECI[x.slot] ?? -1));
   const nMoved = moved.filter(mv => mv.cook && !hidden["g|" + mv.hk] && movedTo[mv.hk]);
-  // страву зі списку вже вписали вручну (через «Обрати страву») — прибираємо її зі списку
-  const spareLeft = spare.filter(sp => !extras.some(x => x.id === sp.mv.id && x.d >= sp.mv.d && (sp.left || x.left === false)));
-  const stats = { skips: mainSkips.length, bySec: [0, 1, 3].map(s => mainSkips.filter(x => (SECI[x.slot] ?? -1) === s).length), moved: nMoved.length, spare: spareLeft.length, lostLeft: Object.keys(lost).length };
-  return { days: extraDays, into, tied, movedTo, lost, stats, spare: spareLeft };
+  const stats = { skips: mainSkips.length, bySec: [0, 1, 3].map(s => mainSkips.filter(x => (SECI[x.slot] ?? -1) === s).length), moved: nMoved.length, toNew: nMoved.filter(mv => movedTo[mv.hk] > planEnd).length, newDays: extraDays.length };
+  return { days: extraDays, into, tied, movedTo, lost, stats };
 }
 function movedRow(x, MV) {
   const r = R[x.id], left = x.n > 0 || !x.mv.cook;
@@ -2994,7 +3004,7 @@ function renderMenu() {
   const main = DAYS.filter(d => d.d >= "2026-11-30");
   const weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
   const seen = {};
-  let html = SITE === "nashe" ? wishBlock() + statsLine(MV.stats) + spareBlock(MV.spare) : "";
+  let html = SITE === "nashe" ? wishBlock() + fridgeBlock(MV) + statsLine(MV.stats) : "";
   const cookNo = {}, cooksTotal = {};
   for (const d of DAYS) for (const [, cid, , cl] of d.m) if (!cl) cooksTotal[cid] = (cooksTotal[cid] || 0) + 1;
   weeks.forEach((w, wi) => {
@@ -3029,7 +3039,7 @@ function renderMenu() {
         DAY_ROWS[day.d] = order;
         if (day.d < todayIso) archiveDay(day.d, order);
         html += secCards(day.d, order, false);
-        if (hiddenRows.length) html += `<details class="hidden-rows" data-chg="${day.d}"${chgOpen.has(day.d) ? " open" : ""}><summary><span>Зміни в цьому дні</span><span class="chg-n">${hiddenRows.length}</span></summary>${hiddenRows.map(h => h.gone ? `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s> · закінчилось (з'їли все ${short(h.gone)})</span><button data-goday="${h.gone}">Показати</button></div>` : h.tied ? `<div class="hidden-row"><span>${esc(h.slot)} — ${esc(h.t)}: ${MV.movedTo[MV.tied[h.hk]] ? "переїхало разом із приготуванням" : "залишки — разом зі стравою у списку «Ще є»"}</span></div>` : `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s>${h.drop ? " · не готуємо" : h.to ? ` · <a href="#d-${h.to}" data-goday="${h.to}">переїхало на ${short(h.to)}</a>` : h.lost ? " · залишки зіпсувались — не вмістились за 2 дні" : (MV.spare || []).some(x => x.mv.hk === h.hk) ? " · у списку «Ще є» вгорі" : ""}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</details>`;
+        if (hiddenRows.length) html += `<details class="hidden-rows" data-chg="${day.d}"${chgOpen.has(day.d) ? " open" : ""}><summary><span>Зміни в цьому дні</span><span class="chg-n">${hiddenRows.length}</span></summary>${hiddenRows.map(h => h.gone ? `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s> · закінчилось (з'їли все ${short(h.gone)})</span><button data-goday="${h.gone}">Показати</button></div>` : h.tied ? `<div class="hidden-row"><span>${esc(h.slot)} — ${esc(h.t)}: переїхало разом із приготуванням</span></div>` : `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s>${h.drop ? " · не готуємо" : h.to ? ` · <a href="#d-${h.to}" data-goday="${h.to}">переїхало на ${short(h.to)}</a>` : h.lost ? " · місця за 2 дні не знайшлось — дивись «Ще є» вгорі" : ""}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</details>`;
       }
       if (defrost[day.d]) {
         const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
@@ -3040,7 +3050,7 @@ function renderMenu() {
     html += `</div>`;
   });
   if (MV.days.length) {
-    html += `<h2 class="week">Додаткові дні <small>${MV.days.reduce((n, g) => n + g.m.filter(x => x.mv.cook && !x.n).length, 0)} страв · можна дописати сніданок, вечерю й десерт · ${short(MV.days[0].d)}${MV.days.length > 1 ? " — " + short(MV.days[MV.days.length - 1].d) : ""}</small></h2><div class="days">`;
+    html += `<h2 class="week">Нові дні <small>${MV.days.reduce((n, g) => n + g.m.filter(x => x.mv.cook && !x.n).length, 0)} страв · ${short(MV.days[0].d)}${MV.days.length > 1 ? " — " + short(MV.days[MV.days.length - 1].d) : ""}</small></h2><div class="days">`;
     for (const g of MV.days) {
       const t = dt(g.d), isToday = g.d === todayIso;
       html += `<article class="day extra-day${isToday ? " today" : ""}" id="d-${g.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
@@ -3582,7 +3592,7 @@ if (SITE === "nashe" && typeof document !== "undefined") (() => {
     $("sh-t").textContent = `${SECS[s]} · ${short(d)}`;
     $("sh-back").hidden = sec;
     $("sh-sub").textContent = !sec ? `Замість «${cut(R[rowId(row)].t)}»` : full ? `${n} з ${MAX_DISH}. Щоб додати, заміни одну страву вище` : n ? `Обери страву — вона додасться ${SEC_TO[s]}` : "Обери страву або постав прочерк";
-    const daySel = r => { const opts = []; for (let i = 0; i < 21; i++) { const dd = isoPlus(todayIso, i), t = dt(dd); if (dd > DAYS[DAYS.length - 1].d) break; opts.push(`<option value="${dd}"${dd === d ? " selected" : ""}>${dd === d ? "Цей день" : "→ " + WD_S[t.getDay()] + " " + t.getDate() + "." + String(t.getMonth() + 1).padStart(2, "0")}</option>`); } return `<select class="sh-move" data-sh-day="${esc(r.mv.hk)}" aria-label="Перенести на інший день">${opts.join("")}</select><select class="sh-move" data-sh-pinsec="${esc(r.mv.hk)}" aria-label="У який прийом">${SECS.map((S2, t2) => `<option value="${t2}"${t2 === s ? " selected" : ""}>${t2 === s ? S2 : "→ " + S2}</option>`).join("")}</select>`; };
+    const daySel = r => { const opts = []; for (let i = 0; i < 21; i++) { const dd = isoPlus(todayIso, i), t = dt(dd); if (dd > isoPlus(DAYS[DAYS.length - 1].d, 7)) break; opts.push(`<option value="${dd}"${dd === d ? " selected" : ""}>${dd === d ? "Цей день" : "→ " + WD_S[t.getDay()] + " " + t.getDate() + "." + String(t.getMonth() + 1).padStart(2, "0")}</option>`); } return `<select class="sh-move" data-sh-day="${esc(r.mv.hk)}" aria-label="Перенести на інший день">${opts.join("")}</select><select class="sh-move" data-sh-pinsec="${esc(r.mv.hk)}" aria-label="У який прийом">${SECS.map((S2, t2) => `<option value="${t2}"${t2 === s ? " selected" : ""}>${t2 === s ? S2 : "→ " + S2}</option>`).join("")}</select>`; };
     const moveSel = r => `<select class="sh-move" data-sh-move="${r.key}" aria-label="Перенести в інший прийом їжі">${SECS.map((S2, t) => `<option value="${t}"${t === s ? " selected" : ""}>${t === s ? S2 : "→ " + S2}</option>`).join("")}</select>`;
     const hasPlan = rows.some(r => !r.x && !r.left);
     $("sh-now").innerHTML = !sec || !rows.length ? "" : `<div class="res-g">Зараз ${SEC_IN[s]}</div>` + rows.map(r => {
