@@ -2606,7 +2606,9 @@ function schedMenu(inp) {
   for (const r of recs) {
     const e = r.e, b = e.batch || e.pb || (e.pb = { cook: e, rows: [], id: e.id, planLast: e.d });
     // пізніший запис порцій — головний: рахуються всі залишки цієї страви після нього, хоч з якого вони запису
-    const later = placedNow().filter(x => x !== e && x.id === e.id && (x.kind === "left" || x.kind === "more" || (x.kind === "extra" && x.xkind === "left")) && !x.prop && ord(x) > ord(e)).sort((a, c) => ord(a).localeCompare(ord(c)));
+    // (але не залишки від нового приготування цієї страви, що ще попереду — то вже інша порція)
+    const futureBatch = x => { const xb = x.batch; return xb && xb !== b && xb.cook && xb.cook !== e && xb.cook.d && ord(xb.cook) > ord(e) && !xb.earlyAt; };
+    const later = placedNow().filter(x => x !== e && x.id === e.id && (x.kind === "left" || x.kind === "more" || (x.kind === "extra" && x.xkind === "left")) && !x.prop && ord(x) > ord(e) && !futureBatch(x)).sort((a, c) => ord(a).localeCompare(ord(c)));
     // прийом ще попереду — N означає «є зараз, разом з цим прийомом»; сьогодні чи раніше — «лишилось після нього»
     const incl = e.d > today;
     const need = incl ? Math.max(0, Math.ceil(r.n / 2) - 1) : Math.ceil(r.n / 2);
