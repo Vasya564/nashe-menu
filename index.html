@@ -467,6 +467,8 @@ details.arch-week .chg-n { min-width: 24px; height: 24px; padding: 0 9px; border
 .tag-cook { color: var(--ink); font-weight: 700; }
 .tag-late { color: #d9622b; }
 .por-q { flex-basis: 100%; color: var(--muted); font-size: 13px; }
+.por-num { width: 64px; height: 40px; font: 700 18px/1 inherit; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.por-u { font-weight: 700; }
 .drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .extra-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
@@ -3122,7 +3124,7 @@ function skipText(d, row) { const lab = labelOf(d, row), x = row.x; return (x.sk
 function porHtml(d, key) {
   const madeAhead = d === isoPlus(todayIso, 1) && (() => { const e = MVLAST && MVLAST.entries && MVLAST.entries.find(x => x.ck === key); return e && /ніч|напередодні/.test((R[e.id] || {}).time || ""); })();
   if (cooked[key] === 2) return ""; // порції можна вписати на будь-якій страві, у будь-який день
-  if (openPor === key) return `<span class="por-in" role="group" aria-label="Скільки порцій лишилось"><small class="por-q">${d > todayIso ? "Скільки порцій є зараз (разом з цим прийомом)?" : "Скільки порцій лишилось після цього прийому?"}</small><button type="button" class="icon-btn" data-por-step="-1" aria-label="Менше">−</button><b>${porDraft} ${porc(porDraft)}</b><button type="button" class="icon-btn" data-por-step="1" aria-label="Більше">+</button><button type="button" class="tonal" data-por-ok="${esc(key)}">ОК</button><button type="button" class="textbtn" data-por-cancel>Скасувати</button></span>`;
+  if (openPor === key) return `<span class="por-in" role="group" aria-label="Скільки порцій лишилось"><small class="por-q">${d > todayIso ? "Скільки порцій є зараз (разом з цим прийомом)?" : "Скільки порцій лишилось після цього прийому?"}</small><button type="button" class="icon-btn" data-por-step="-1" aria-label="Менше">−</button><input class="por-num" id="por-num" type="number" inputmode="numeric" min="0" max="40" value="${porDraft}" aria-label="Кількість порцій"><span class="por-u">${porc(porDraft)}</span><button type="button" class="icon-btn" data-por-step="1" aria-label="Більше">+</button><button type="button" class="tonal" data-por-ok="${esc(key)}">ОК</button><button type="button" class="textbtn" data-por-cancel>Скасувати</button></span>`;
   const n = porLeft[key];
   return `<button type="button" class="act-por" data-por="${esc(key)}">${n !== undefined ? `Лишилось: ${n} ${porc(n)}` : "Лишилось порцій…"}</button>`;
 }
@@ -3560,9 +3562,10 @@ document.getElementById("view-menu").addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation();
   const y = window.scrollY;
   if (o) { openPor = o.dataset.por; const fut = (o.closest("article.day") || { id: "d-" }).id.slice(2) > todayIso; porDraft = porLeft[openPor] ?? (((MVLAST && MVLAST.leftAfter[openPor]) || 0) + (fut ? 2 : 0)); }
-  else if (st) porDraft = Math.max(0, Math.min(20, porDraft + +st.dataset.porStep));
+  else if (st) { const inp = document.getElementById("por-num"); if (inp && inp.value !== "") porDraft = Math.max(0, Math.min(40, Math.round(+inp.value) || 0)); porDraft = Math.max(0, Math.min(40, porDraft + +st.dataset.porStep)); }
   else if (cn) openPor = "";
   else if (okb) {
+    { const inp = document.getElementById("por-num"); if (inp && inp.value !== "") porDraft = Math.max(0, Math.min(40, Math.round(+inp.value) || 0)); }
     const k = okb.dataset.porOk, before = { p: porLeft[k], c: cooked[k] };
     const futRow = (okb.closest("article.day") || { id: "d-" }).id.slice(2) > todayIso;
     porLeft[k] = porDraft; if (!futRow) { if (porDraft === 0) cooked[k] = 2; else if (!cooked[k]) cooked[k] = true; }
