@@ -424,6 +424,11 @@ body.drag-on .meal:not(.dragging) { transition: transform .15s; }
 .wish-box li a { color: var(--ink); font-weight: 600; }
 .wish-x { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; }
 .wish-sub { margin: 0; font-size: 13px; color: var(--muted); }
+details.hidden-rows > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 700; font-size: 14px; color: var(--muted); }
+details.hidden-rows > summary::-webkit-details-marker { display: none; }
+details.hidden-rows > summary::before { content: "›"; display: inline-block; font-size: 20px; line-height: 1; transition: transform .2s; }
+details.hidden-rows[open] > summary::before { transform: rotate(90deg); }
+details.hidden-rows .chg-n { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: 13px; display: inline-grid; place-items: center; }
 .drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .extra-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
@@ -2759,6 +2764,8 @@ function secCards(d, order, ro) {
   }).join("");
 }
 
+const chgOpen = new Set();
+document.addEventListener("toggle", e => { const d = e.target.dataset && e.target.dataset.chg; if (!d) return; if (e.target.open) chgOpen.add(d); else chgOpen.delete(d); }, true);
 function renderMenu() {
   const defrost = defrostReminders();
   const MV = SITE === "nashe" ? planMoved() : { days: [], tied: {}, movedTo: {} };
@@ -2798,7 +2805,7 @@ function renderMenu() {
         curOrder[day.d] = order.map(r => r.key);
         DAY_ROWS[day.d] = order;
         html += secCards(day.d, order, false);
-        if (hiddenRows.length) html += `<div class="hidden-rows">${hiddenRows.map(h => h.tied ? `<div class="hidden-row"><span>${esc(h.slot)} — ${esc(h.t)}: переїхало разом із приготуванням</span></div>` : `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s>${h.drop ? " · не готуємо" : h.to ? ` · <a href="#d-${h.to}" data-goday="${h.to}">перенесено на ${short(h.to)}</a>` : h.left ? " · залишки не переносяться" : ""}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</div>`;
+        if (hiddenRows.length) html += `<details class="hidden-rows" data-chg="${day.d}"${chgOpen.has(day.d) ? " open" : ""}><summary><span>Зміни в цьому дні</span><span class="chg-n">${hiddenRows.length}</span></summary>${hiddenRows.map(h => h.tied ? `<div class="hidden-row"><span>${esc(h.slot)} — ${esc(h.t)}: переїхало разом із приготуванням</span></div>` : `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s>${h.drop ? " · не готуємо" : h.to ? ` · <a href="#d-${h.to}" data-goday="${h.to}">перенесено на ${short(h.to)}</a>` : h.left ? " · залишки не переносяться" : ""}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</details>`;
       }
       if (defrost[day.d]) {
         const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
