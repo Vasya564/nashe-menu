@@ -2755,7 +2755,7 @@ let DAY_ROWS = {};
 function groupSecs(d, order, ro) { const g = [[], [], [], [], []]; for (const r of order) g[secOf(ro ? r.slot : labelOf(d, r))].push(r); return g; }
 function dishCount(rows) { return rows.filter(r => !isSkipRow(r)).length; }
 function secCount(n) { return n > 1 ? ` · ${n <= MAX_DISH ? `${n} з ${MAX_DISH}` : `${n} страви`}` : ""; }
-function doneBtn(key, on, t) { return `<button type="button" class="act-done v1-done" data-cooked="${esc(key)}" aria-pressed="${on}" aria-label="${on ? "З'їли" : "Позначити, що з'їли"}: ${esc(t)}">${on ? "✓ з'їли" : "З'їли"}</button>`; }
+function doneBtn(key, on, t) { return `<button type="button" class="act-done v1-done" data-cooked="${esc(key)}" aria-pressed="${on}" aria-label="${on ? "З'їли все" : "З'їли все — порція закінчилась"}: ${esc(t)}">${on ? "✓ з'їли" : "З'їли"}</button>`; }
 function skipText(d, row) { const lab = labelOf(d, row), x = row.x; return (x.skip === "out" ? SKIP_OUT : SKIP_NONE)[lab] || (x.skip === "out" ? "їли в закладі" : "не їли"); }
 function dishHtml(d, row) {
   if (row.g) {
@@ -2834,11 +2834,27 @@ function renderArchive() {
   el.innerHTML = html;
 }
 
+// «З'їли» (нова позначка = 2) — порція закінчилась: залишки цього ж приготування після неї зникають з меню
+function computeGone() {
+  const gone = {}, open = {};
+  for (const day of DAYS) day.m.forEach(([slot, id, , left], mi) => {
+    const hk = hideKey(day.d, slot, id), key = slotKey(day.d, mi);
+    if (hidden[hk] || repl[key]) return;
+    if (!left || !open[id]) open[id] = { end: null };
+    const b = open[id];
+    if (b.end) { if (left) gone[hk] = b.end; return; }
+    if (cooked[key] === 2) b.end = { d: day.d, by: key };
+  });
+  const out = {}; for (const [hk, v] of Object.entries(gone)) out[hk] = { d: v.d, by: v.by };
+  return out;
+}
+
 const chgOpen = new Set();
 document.addEventListener("toggle", e => { const d = e.target.dataset && e.target.dataset.chg; if (!d) return; if (e.target.open) chgOpen.add(d); else chgOpen.delete(d); }, true);
 function renderMenu() {
   const defrost = defrostReminders();
   const MV = SITE === "nashe" ? planMoved() : { days: [], tied: {}, movedTo: {} };
+  const GONE = SITE === "nashe" ? computeGone() : {};
   const pre = DAYS.filter(d => d.d < "2026-11-30");
   const main = DAYS.filter(d => d.d >= "2026-11-30");
   const weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
@@ -2865,6 +2881,7 @@ function renderMenu() {
         const hk = hideKey(day.d, slot, id);
         if (hidden[hk]) { hiddenRows.push({ hk, t: r.t, slot, to: left ? null : MV.movedTo[hk], drop: !left && hidden["g|" + hk], left }); continue; }
         if (MV.tied[hk]) { hiddenRows.push({ hk, t: r.t, slot, tied: true }); continue; }
+        if (GONE[hk]) { hiddenRows.push({ hk, t: r.t, slot, gone: GONE[hk].d }); continue; }
         const rid = repl[slotKey(day.d, mi)];
         if (rid && R[rid]) { const to = left ? null : MV.movedTo[hk]; rows.push({ key: "p" + mi, slot, mi, id: rid, note: null, left: false, hk, orig: id, sub: `<span class="tag-moved">замість «${esc(r.t)}»${to ? ` — її перенесено на ${short(to)}` : ""}</span> · ${esc(R[rid].time)}` }); continue; }
         rows.push({ key: "p" + mi, slot, mi, id, note, left, sub, hk });
@@ -2876,7 +2893,7 @@ function renderMenu() {
         DAY_ROWS[day.d] = order;
         if (day.d < todayIso) archiveDay(day.d, order);
         html += secCards(day.d, order, false);
-        if (hiddenRows.length) html += `<details class="hidden-rows" data-chg="${day.d}"${chgOpen.has(day.d) ? " open" : ""}><summary><span>Зміни в цьому дні</span><span class="chg-n">${hiddenRows.length}</span></summary>${hiddenRows.map(h => h.tied ? `<div class="hidden-row"><span>${esc(h.slot)} — ${esc(h.t)}: переїхало разом із приготуванням</span></div>` : `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s>${h.drop ? " · не готуємо" : h.to ? ` · <a href="#d-${h.to}" data-goday="${h.to}">перенесено на ${short(h.to)}</a>` : h.left ? " · залишки не переносяться" : ""}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</details>`;
+        if (hiddenRows.length) html += `<details class="hidden-rows" data-chg="${day.d}"${chgOpen.has(day.d) ? " open" : ""}><summary><span>Зміни в цьому дні</span><span class="chg-n">${hiddenRows.length}</span></summary>${hiddenRows.map(h => h.gone ? `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s> · закінчилось (з'їли все ${short(h.gone)})</span><button data-goday="${h.gone}">Показати</button></div>` : h.tied ? `<div class="hidden-row"><span>${esc(h.slot)} — ${esc(h.t)}: переїхало разом із приготуванням</span></div>` : `<div class="hidden-row"><span><s>${esc(h.slot)} — ${esc(h.t)}</s>${h.drop ? " · не готуємо" : h.to ? ` · <a href="#d-${h.to}" data-goday="${h.to}">перенесено на ${short(h.to)}</a>` : h.left ? " · залишки не переносяться" : ""}</span><button data-unhide="${esc(h.hk)}">Повернути</button></div>`).join("")}</details>`;
       }
       if (defrost[day.d]) {
         const txt = defrost[day.d].map(x => `${x.meats.join(" і ")} — на ${R[x.id].t.toLowerCase()}`).join("; ");
@@ -3164,7 +3181,12 @@ document.getElementById("view-menu").addEventListener("click", e => {
   const b = e.target.closest("[data-cooked],[data-swap-open],[data-swap-a],[data-swap-undo],[data-repl]"); if (!b) return;
   if (b.dataset.repl) { repl[b.dataset.repl] = b.dataset.replId; saveRepl(); openSwap = ""; const y = window.scrollY; renderMenu(); window.scrollTo(0, y); return; }
   if (b.dataset.swapUndo && repl[b.dataset.swapUndo]) { delete repl[b.dataset.swapUndo]; saveRepl(); openSwap = ""; const y = window.scrollY; renderMenu(); window.scrollTo(0, y); return; }
-  if (b.dataset.cooked) { const k = b.dataset.cooked; if (cooked[k]) delete cooked[k]; else cooked[k] = true; saveCooked(); }
+  if (b.dataset.cooked) {
+    const k = b.dataset.cooked, was = cooked[k];
+    if (was) delete cooked[k]; else cooked[k] = 2; // 2 = «з'їли все»: порція закінчилась, далі її залишків немає
+    saveCooked();
+    if (!was) { const g = Object.entries(computeGone()).filter(([, v]) => v.by === k); if (g.length && window.menuSnack) { const t = R[g[0][0].split("|")[2]]; window.menuSnack(`«${t ? t.t : "Страва"}» закінчилась — прибрав залишки: ${g.map(([hk]) => short(hk.split("|")[0])).join(", ")}`, () => { cooked[k] = was; if (!was) delete cooked[k]; saveCooked(); const y = window.scrollY; renderMenu(); window.scrollTo(0, y); }); } }
+  }
   else if (b.dataset.swapA) { swaps.push({ a: b.dataset.swapA, b: b.dataset.swapB }); saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
   else if (b.dataset.swapUndo) { const k = b.dataset.swapUndo; for (let i = swaps.length - 1; i >= 0; i--) if (swaps[i].a === k || swaps[i].b === k) { swaps.splice(i, 1); break; } saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
   else openSwap = b.dataset.swapOpen;
