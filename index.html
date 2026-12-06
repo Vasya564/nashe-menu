@@ -466,6 +466,7 @@ details.arch-week .chg-n { min-width: 24px; height: 24px; padding: 0 9px; border
 .act-por { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; min-height: 36px; }
 .tag-cook { color: var(--ink); font-weight: 700; }
 .tag-late { color: #d9622b; }
+.por-q { flex-basis: 100%; color: var(--muted); font-size: 13px; }
 .drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .extra-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
@@ -2603,7 +2604,10 @@ function schedMenu(inp) {
   for (const r of recs) {
     const e = r.e, b = e.batch || e.pb || (e.pb = { cook: e, rows: [], id: e.id, planLast: e.d });
     const later = placedNow().filter(x => x !== e && x.id === e.id && (x.batch === b || x.pb === b || (x.more && x.batch === b)) && (x.kind === "left" || x.kind === "more") && ord(x) > ord(e)).sort((a, c) => ord(a).localeCompare(ord(c)));
-    const need = Math.ceil(r.n / 2);
+    // прийом ще попереду — N означає «є зараз, разом з цим прийомом»; сьогодні чи раніше — «лишилось після нього»
+    const incl = e.d > today;
+    const need = incl ? Math.max(0, Math.ceil(r.n / 2) - 1) : Math.ceil(r.n / 2);
+    if (incl && r.n === 0) { take(e); e.dropped = true; cut[e.hk] = true; if (e.d >= tomorrow) freed.add(e.d + "|" + e.s); }
     for (const x of later.slice(need)) { take(x); x.dropped = true; cut[x.hk] = true; if (x.d >= tomorrow) freed.add(x.d + "|" + x.s); }
     const kept = later.slice(0, need);
     let after = kept.length ? [kept[kept.length - 1].d, kept[kept.length - 1].s] : [e.d, e.s];
@@ -2612,7 +2616,7 @@ function schedMenu(inp) {
       const m = { key: "por|" + r.k + "|" + i, ck: "por|" + r.k + "|" + i, hk: "por|" + e.hk + "|" + i, id: e.id, od: e.d, os: e.s, kind: "more", batch: b, pb: b, fixed: false, plan: false, more: true };
       all.push(m); if (placeLeft(m, after, ddl)) { kept.push(m); after = [m.d, m.s]; }
     }
-    if (r.n % 2 === 1 && kept.length) half.add(kept[kept.length - 1].ck);
+    if (r.n % 2 === 1) { if (kept.length) half.add(kept[kept.length - 1].ck); else if (incl) half.add(e.ck); }
   }
   for (let guard = 0; queueU.length && guard < 2000; guard++) placeU(queueU.shift());
 
@@ -2635,7 +2639,26 @@ function schedMenu(inp) {
       const from = pick.d + "|" + pick.s; take(pick); put(pick, d, s); pick.moved = true; freed.add(from);
     }
   }
-  // 4. результат
+  // 4. кожен день — сніданок, обід, вечеря й десерт: порожній прийом (якщо не прочерк) отримує пропозицію
+  //    з рецептів нашого меню того ж типу — найрідше готовану, не ту, що вже є цього дня чи поруч (±2 дні)
+  const planIds = []; for (const day of days) for (const m of day.m) if (!m[3] && R[m[1]] && !R[m[1]].done && !planIds.includes(m[1])) planIds.push(m[1]);
+  const cnt = {}; for (const d of Object.keys(G)) G[d].forEach(c => c.forEach(e => { if (e.kind === "cook") cnt[e.id] = (cnt[e.id] || 0) + 1; }));
+  const near = (d, id) => { for (let k = -2; k <= 2; k++) if (sameDayHas(plus(d, k), id)) return true; return false; };
+  const endDay = lastDay();
+  const userDropped = new Set(all.filter(e => e.dropped && hidden["g|" + e.hk] && !e.prop).map(e => e.id)); // «не готуємо» — не пропонуємо
+  for (let d = today; d <= endDay; d = plus(d, 1)) for (const s of [0, 1, 3, 4]) {
+    if (cell(d, s).length) continue;
+    const want = s === 0 ? "breakfast" : s === 4 ? "dessert" : "main";
+    const declined = k => hidden["g|" + d + "|" + s + "|" + k];
+    const pool = planIds.filter(id => { const k = R[id].k; return (want === "main" ? (k === "main" || k === "lunch") : k === want) && !near(d, id) && !declined(id) && !userDropped.has(id); });
+    if (!pool.length) continue;
+    pool.sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0) || (R[a].serves > 2) - (R[b].serves > 2) || planIds.indexOf(a) - planIds.indexOf(b));
+    const id = pool[0], key = "prop|" + d + "|" + s;
+    const e = { key, ck: key, hk: d + "|" + s + "|" + id, id, od: d, os: s, kind: "cook", plan: false, prop: true, fixed: false };
+    e.batch = { cook: e, rows: [], id, planLast: d };
+    put(e, d, s); all.push(e); cnt[id] = (cnt[id] || 0) + 1;
+  }
+  // 5. результат
   const out = [];
   for (const d of Object.keys(G).sort()) G[d].forEach((c, s) => c.forEach(e => out.push(e)));
   const relocated = {};
@@ -3037,7 +3060,7 @@ const POR_KEY = "menu-2w-por-" + SITE;
 let porLeft = {}, openPor = "", porDraft = 0;
 try { porLeft = JSON.parse(localStorage.getItem(POR_KEY) || "{}") || {}; if (typeof porLeft !== "object" || Array.isArray(porLeft)) porLeft = {}; } catch (e) { porLeft = {}; }
 const savePor = () => { try { localStorage.setItem(POR_KEY, JSON.stringify(porLeft)); } catch (e) {} };
-let MVLAST = null;
+let MVLAST = null, PROPS = [];
 const LOCK_KEY = "menu-2w-lock-" + SITE;
 let locks = {};
 try { locks = JSON.parse(localStorage.getItem(LOCK_KEY) || "{}") || {}; if (typeof locks !== "object" || Array.isArray(locks)) locks = {}; } catch (e) { locks = {}; }
@@ -3046,9 +3069,9 @@ function planMoved() {
   const res = schedMenu({ days: DAYS, R, today: todayIso, hidden, repl, extras, cooked, gone: computeGone(), labelOf, locks, portions: porLeft });
   const into = {}, ext = {}, movedTo = {};
   for (const e of res.entries) {
-    if (!(e.plan && (e.d !== e.od || e.s !== e.os)) && e.kind !== "more") continue;
+    if (!(e.plan && (e.d !== e.od || e.s !== e.os)) && e.kind !== "more" && !e.prop) continue;
     movedTo[e.hk] = e.d;
-    const x = { s: e.s, slot: SECS[e.s], id: e.id, mv: { hk: e.hk, cook: e.kind !== "left" && e.kind !== "more", d: e.od, rows: 1, more: e.kind === "more" }, n: e.kind === "left" || e.kind === "more" ? 1 : 0, cookD: e.batch && e.batch.cook ? e.batch.cook.d : e.d, ck: e.ck };
+    const x = { s: e.s, slot: SECS[e.s], id: e.id, prop: !!e.prop, mv: { hk: e.hk, cook: e.kind !== "left" && e.kind !== "more", d: e.od, rows: 1, more: e.kind === "more" }, n: e.kind === "left" || e.kind === "more" ? 1 : 0, cookD: e.batch && e.batch.cook ? e.batch.cook.d : e.d, ck: e.ck };
     if (e.d <= res.planEnd) (into[e.d] = into[e.d] || []).push(x); else (ext[e.d] = ext[e.d] || []).push(x);
   }
   const extraDays = Object.keys(ext).sort().map(d => ({ d, m: ext[d].sort((a, b) => a.s - b.s) }));
@@ -3062,13 +3085,14 @@ function planMoved() {
   const mainSkips = extras.filter(x => x.skip && (SECI[x.slot] ?? -1) >= 0);
   const nMoved = res.entries.filter(e => e.plan && e.kind !== "left" && (e.d !== e.od || e.s !== e.os)).length;
   const stats = { skips: mainSkips.length, bySec: [0, 1, 3].map(s => mainSkips.filter(x => SECI[x.slot] === s).length), moved: nMoved, newDays: extraDays.length };
+  PROPS = res.entries.filter(e => e.prop);
   MVLAST = { half: res.half, leftAfter: res.leftAfter, kindOf: res.kindOf, entries: res.entries, late: res.late };
   return { days: extraDays, into, tied: {}, movedTo, lost: {}, stats, bumped: {}, relocated: res.relocated, cut: res.cut };
 }
 function movedRow(x, MV) {
   const r = R[x.id], left = x.n > 0 || !x.mv.cook;
-  const sub = left ? `<span class="tag-left">залишки</span>` : `<span class="tag-cook">приготування</span> · ${esc(r.time)}`;
-  return { g: true, key: "m|" + x.mv.hk + "|" + x.n, slot: x.slot, id: x.id, ck: x.ck || ("g|" + x.mv.hk + "|" + x.n), left, mv: x.mv, sub, hk: x.mv.hk };
+  const sub = left ? `<span class="tag-left">залишки</span>` : `<span class="tag-cook">${x.prop ? "пропозиція · " : ""}приготування</span> · ${esc(r.time)}`;
+  return { g: true, key: "m|" + x.mv.hk + "|" + x.n, slot: x.slot, id: x.id, ck: x.ck || ("g|" + x.mv.hk + "|" + x.n), left, mv: x.mv, sub, hk: x.mv.hk, prop: x.prop };
 }
 // ---- п'ять незмінних секцій дня: сніданок, обід, перекус, вечеря, десерт (1–3 страви, прочерк або порожньо) ----
 const SECS = ["Сніданок", "Обід", "Перекус", "Вечеря", "Десерт"];
@@ -3089,7 +3113,7 @@ function skipText(d, row) { const lab = labelOf(d, row), x = row.x; return (x.sk
 function porHtml(d, key) {
   const madeAhead = d === isoPlus(todayIso, 1) && (() => { const e = MVLAST && MVLAST.entries && MVLAST.entries.find(x => x.ck === key); return e && /ніч|напередодні/.test((R[e.id] || {}).time || ""); })();
   if (cooked[key] === 2) return ""; // порції можна вписати на будь-якій страві, у будь-який день
-  if (openPor === key) return `<span class="por-in" role="group" aria-label="Скільки порцій лишилось"><button type="button" class="icon-btn" data-por-step="-1" aria-label="Менше">−</button><b>${porDraft} ${porc(porDraft)}</b><button type="button" class="icon-btn" data-por-step="1" aria-label="Більше">+</button><button type="button" class="tonal" data-por-ok="${esc(key)}">ОК</button><button type="button" class="textbtn" data-por-cancel>Скасувати</button></span>`;
+  if (openPor === key) return `<span class="por-in" role="group" aria-label="Скільки порцій лишилось"><small class="por-q">${d > todayIso ? "Скільки порцій є зараз (разом з цим прийомом)?" : "Скільки порцій лишилось після цього прийому?"}</small><button type="button" class="icon-btn" data-por-step="-1" aria-label="Менше">−</button><b>${porDraft} ${porc(porDraft)}</b><button type="button" class="icon-btn" data-por-step="1" aria-label="Більше">+</button><button type="button" class="tonal" data-por-ok="${esc(key)}">ОК</button><button type="button" class="textbtn" data-por-cancel>Скасувати</button></span>`;
   const n = porLeft[key];
   return `<button type="button" class="act-por" data-por="${esc(key)}">${n !== undefined ? `Лишилось: ${n} ${porc(n)}` : "Лишилось порцій…"}</button>`;
 }
@@ -3098,7 +3122,7 @@ function dishHtml(d, row) {
   if (row.g) {
     const r = R[row.id], isDone = !!cooked[row.ck];
     const pc = SITE === "nashe" ? porHtml(d, row.ck) : "";
-    return `<div class="v1-dish${row.left ? " left" : ""}${isDone ? " cooked" : ""}"><div class="v1-main"><a href="#${hashOf(row.id)}">${esc(r.t)}</a><div class="sub">${row.sub}${halfTag(row.ck)}</div><div class="meal-acts">${pc}${row.left ? "" : `<button type="button" class="act-hide" data-hide="${esc("g|" + row.mv.hk)}">Не готуємо</button>`}</div></div>${doneBtn(row.ck, isDone, r.t)}</div>`;
+    return `<div class="v1-dish${row.left ? " left" : ""}${isDone ? " cooked" : ""}"><div class="v1-main"><a href="#${hashOf(row.id)}">${esc(r.t)}</a><div class="sub">${row.sub}${halfTag(row.ck)}</div><div class="meal-acts">${pc}${row.left ? "" : `<button type="button" class="act-hide" data-hide="${esc("g|" + row.mv.hk)}">${row.prop ? "Інша страва" : "Не готуємо"}</button>`}</div></div>${doneBtn(row.ck, isDone, r.t)}</div>`;
   }
   if (isSkipRow(row)) return `<div class="v1-dish skip"><div class="v1-main"><div class="skip-t">— ${esc(skipText(d, row))}</div>${row.x.note ? `<div class="sub">${esc(row.x.note)}</div>` : ""}</div></div>`;
   let id, key, left, sub, chip = "";
@@ -3360,6 +3384,16 @@ function pantryAmount(uses) {
   const parts = Object.entries(sums).map(([unit, n]) => `${String(Math.round(n * 10) / 10).replace(".", ",")} ${unit}`);
   return esc(parts.length ? parts.join(" + ") : "на око");
 }
+// «Докупити для пропозицій» — продукти для страв, які сайт запропонував у порожні прийоми (окремо від основної закупки)
+function propShopBlock() {
+  if (SITE !== "nashe" || !PROPS.length) return "";
+  const need = {};
+  for (const e of PROPS) for (const row of R[e.id].i) { if (typeof row === "string") continue; const [k, q] = row; if (!ITEMS[k] || !q) continue; (need[k] = need[k] || { q: 0, for: new Set() }).q += q; need[k].for.add(R[e.id].t); }
+  const ks = Object.keys(need).sort((a, b) => ITEMS[a].c - ITEMS[b].c || ITEMS[a].n.localeCompare(ITEMS[b].n, "uk"));
+  return `<section class="trip prop-shop"><div class="trip-head"><h2>Докупити для пропозицій</h2><p class="when">${PROPS.map(e => `${esc(R[e.id].t)} — ${short(e.d)}, ${SECS[e.s].toLowerCase()}`).join(" · ")}</p></div>
+    <p class="when">Сайт запропонував ці страви в порожні прийоми. Не хочеш — у меню натисни «Інша страва» або постав прочерк, і цей список зміниться.</p>
+    ${ks.map(k => { const it = ITEMS[k]; return `<div class="item"><span class="nm">${esc(it.n)}${it.have ? ` <span class="have">вже є вдома</span>` : ""}<br><small>${esc([...need[k].for].join(", "))}</small></span><span class="qty">${fmtQty(need[k].q, it.u)}</span></div>`; }).join("")}</section>`;
+}
 function renderShop() {
   const { trips, pantry } = buildShopping();
   const mustKeys = (MENUS[SITE].must || []).map(x => x.k);
@@ -3438,7 +3472,7 @@ function renderShop() {
   };
   const allBuy = new Set([...Object.keys(trips[1]), ...Object.keys(trips[2])]);
   const haveCount = [...allBuy].filter(k => ITEMS[k].have).length;
-  document.getElementById("view-shop").innerHTML = `
+  document.getElementById("view-shop").innerHTML = propShopBlock() + `
     <details class="howto"><summary>Як читати список</summary><div class="shop-intro">
       <p style="margin:0"><b>${allBuy.size} продуктів і ${pantryKeys.length} спецій та дрібниць.</b> Праворуч — скільки я писав купити (з запасом).${Object.keys(BOUGHT).length ? ` Під назвою — що купили за чеком ${BOUGHT_RECEIPT.date}; червоним — чого бракує на рецепти або чого не купили.` : ""} Під кожним продуктом є «куди йде» — натисни, щоб побачити, в які страви і скільки.</p>
       <p style="margin:0">${ONE_TRIP ? "Закупка одна, на всі два тижні. Мʼясо для страв з 3.12 одразу клади в морозилку." : "Перша закупка — усе, що довго лежить, усе мʼясо на два тижні і свіже на перший тиждень. Друга — молочне, зелень, хліб і свіже мʼясо на другий тиждень."}</p>
@@ -3516,12 +3550,13 @@ document.getElementById("view-menu").addEventListener("click", e => {
   if (!o && !st && !okb && !cn) return;
   e.preventDefault(); e.stopPropagation();
   const y = window.scrollY;
-  if (o) { openPor = o.dataset.por; porDraft = porLeft[openPor] ?? ((MVLAST && MVLAST.leftAfter[openPor]) || 0); }
+  if (o) { openPor = o.dataset.por; const fut = (o.closest("article.day") || { id: "d-" }).id.slice(2) > todayIso; porDraft = porLeft[openPor] ?? (((MVLAST && MVLAST.leftAfter[openPor]) || 0) + (fut ? 2 : 0)); }
   else if (st) porDraft = Math.max(0, Math.min(20, porDraft + +st.dataset.porStep));
   else if (cn) openPor = "";
   else if (okb) {
     const k = okb.dataset.porOk, before = { p: porLeft[k], c: cooked[k] };
-    porLeft[k] = porDraft; if (porDraft === 0) cooked[k] = 2; else if (!cooked[k]) cooked[k] = true;
+    const futRow = (okb.closest("article.day") || { id: "d-" }).id.slice(2) > todayIso;
+    porLeft[k] = porDraft; if (!futRow) { if (porDraft === 0) cooked[k] = 2; else if (!cooked[k]) cooked[k] = true; }
     savePor(); saveCooked(); openPor = "";
     if (window.menuSnack) window.menuSnack(porDraft ? `Лишилось ${porDraft} ${porc(porDraft)} — меню перераховано` : "Порцій не лишилось — залишки прибрано", () => { if (before.p === undefined) delete porLeft[k]; else porLeft[k] = before.p; if (before.c === undefined) delete cooked[k]; else cooked[k] = before.c; savePor(); saveCooked(); const yy = window.scrollY; renderMenu(); renderShop(); window.scrollTo(0, yy); }, "Скасувати");
   }
