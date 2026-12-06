@@ -412,6 +412,17 @@ footer { margin-top: 32px; }
 .meal.dragging { position: relative; z-index: 5; box-shadow: 0 10px 28px rgba(0,0,0,.18); transform-origin: center; transition: box-shadow .15s; background: var(--surface); }
 body.drag-on { overscroll-behavior: none; }
 body.drag-on .meal:not(.dragging) { transition: transform .15s; }
+.rb-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.tonal.wish.on { background: var(--beet-soft); color: var(--beet); }
+.meal-acts .act-wish { background: #fff; color: var(--beet); border-color: var(--beet-soft); }
+.meal-acts .act-wish.on { background: var(--beet-soft); }
+.wish-box { margin: 0 0 14px; padding: 14px; border-radius: 16px; background: var(--beet-soft); display: grid; gap: 8px; justify-items: start; }
+.wish-h { font-weight: 800; color: var(--beet); }
+.wish-box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; }
+.wish-box li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.wish-box li a { color: var(--ink); font-weight: 600; }
+.wish-x { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; }
+.wish-sub { margin: 0; font-size: 13px; color: var(--muted); }
 .drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .extra-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
@@ -556,6 +567,7 @@ const ITEMS = {
   grechka_z:  { n: "Гречка зелена", c: 6, u: "г" },
   kukurudza_kr:{ n: "Кукурудзяна крупа дрібна (для баношу й поленти)", c: 6, u: "г" },
   pasta:      { n: "Паста (тальятеле, пене або ріжки)", c: 6, u: "г" },
+  nyoki:      { n: "Ньоки картопляні (Metro, De Cecco)", c: 6, u: "г" },
   sukhari:    { n: "Панірувальні сухарі", c: 6, u: "г" },
   spagetti:   { n: "Спагеті", c: 6, u: "г" },
   talyatele:  { n: "Тальятеле", c: 6, u: "г" },
@@ -905,15 +917,15 @@ const RECIPES = [
         "Оселедець наріж шматочками, полий олією, виклади зверху мариновану цибулю.",
         "Подавай гаряче пюре з оселедцем і соліннями."] },
 
-  { id: "pasta_trufel", own: true, dictated: true, t: "Паста з трюфельним соусом, пармезаном і креветками", k: "main", time: "25 хв", serves: 2,
-    hook: "Твій рецепт: паста у вершково-трюфельному соусі з пармезаном і обсмажені креветки зверху.",
-    i: [["pasta", 160, "160 г макаронів (сухих)"], ["trufel", 30, "трюфельний соус (вже є вдома)"], ["vershky33", 160, "160 мл вершків"], ["chasnyk", 1, "чуть-чуть, для смаку"],
+  { id: "pasta_trufel", own: true, dictated: true, t: "Ньокі з трюфельним соусом, пармезаном і креветками", k: "main", time: "20 хв", serves: 2,
+    hook: "Твій рецепт: ньокі у вершково-трюфельному соусі з пармезаном і обсмажені креветки зверху.",
+    i: [["nyoki", 325, "300–350 г ньоків (250 г виявилось замало)"], ["trufel", 30, "трюфельний соус (вже є вдома)"], ["vershky33", 160, "160 мл вершків"], ["chasnyk", 1, "чуть-чуть, для смаку"],
         ["parmezan", 50, "у соус + ще зверху"], ["krevetky", 160, "160 г креветок (вже є вдома)"], ["maslo", 15, "для обсмажування креветок"], ["sil", 0, "за смаком"]],
-    s: ["Звари макарони.",
+    s: ["Звари ньокі.",
         "Окремо на сковорідці налий трюфельного соусу, додай вершки, трохи часнику для смаку й пармезан.",
-        "Залий цим соусом зварену пасту, перемішай і додай ще пармезану.",
+        "Залий цим соусом зварені ньокі, перемішай і додай ще пармезану.",
         "Креветки смачно обсмаж на сковорідці.",
-        "Виклади креветки на пасту. Все."] },
+        "Виклади креветки на ньокі. Все."] },
 
   { id: "pasta_rikotta", own: true, dictated: true, t: "Паста з томатно-рікотним соусом Barilla і пармезаном", k: "main", time: "15 хв", serves: 2,
     hook: "Екстра-страва на будь-який день: зварити макарони, змішати з готовим соусом, посипати пармезаном.",
@@ -1437,7 +1449,8 @@ const BOUGHT = SITE !== "nashe" ? {} : {
   grushi: [4, "груші конференція, 0,715 кг (≈ 4 шт)"],
   khlib: [1, "хліб бородинський, 400 г"],
   briosh: [18, "хліб тостовий пшеничний XXL, 750 г (≈ 18 скибок)"],
-  pasta: [1000, "Barilla pipe rigate, 2 × 500 г (+ ньоки De Cecco 500 г)"],
+  pasta: [1000, "Barilla pipe rigate, 2 × 500 г"],
+  nyoki: [500, "ньоки De Cecco, 500 г (на 5.12 пішло 250 г)"],
   vivsianka: [500, "вівсянка плющена, 500 г"],
   boroshno: [2000, "борошно, 2 кг"],
   pelati: [2400, "томати різані МС, 3 × 800 г (замість пелаті)"],
@@ -2317,6 +2330,17 @@ const RATE_KEY = "menu-2w-rate-" + SITE;
 let rates = {};
 try { rates = JSON.parse(localStorage.getItem(RATE_KEY) || "{}") || {}; if (typeof rates !== "object" || Array.isArray(rates)) rates = {}; } catch (e) { rates = {}; }
 const saveRates = () => { try { localStorage.setItem(RATE_KEY, JSON.stringify(rates)); } catch (e) {} };
+const WISH_KEY = "menu-2w-wish-" + SITE;
+let wishes = {};
+try { wishes = JSON.parse(localStorage.getItem(WISH_KEY) || "{}") || {}; if (typeof wishes !== "object" || Array.isArray(wishes)) wishes = {}; } catch (e) { wishes = {}; }
+for (const id of Object.keys(wishes)) if (!R[id]) delete wishes[id];
+const saveWishes = () => { try { localStorage.setItem(WISH_KEY, JSON.stringify(wishes)); } catch (e) {} };
+function wishBtn(id, cls) { const on = !!wishes[id]; return `<button type="button" class="${cls || "act-wish"}${on ? " on" : ""}" data-wish="${id}" aria-pressed="${on}">${on ? "♥ Хочемо ще" : "♡ Хочу ще"}</button>`; }
+function wishText() { return "Хочемо частіше на наступні закупи:\n" + Object.keys(wishes).map(id => "— " + R[id].t).join("\n"); }
+function wishBlock() {
+  const ids = Object.keys(wishes); if (!ids.length || SITE !== "nashe") return "";
+  return `<section class="wish-box"><div class="wish-h">♥ Хочемо ще — на наступні закупи</div><ul>${ids.map(id => `<li><a href="#${hashOf(id)}">${esc(R[id].t)}</a><button type="button" class="wish-x" data-wish="${id}" aria-label="Прибрати «${esc(R[id].t)}» зі списку">✕</button></li>`).join("")}</ul><p class="wish-sub">Скопіюй список і скинь Міші — він додасть ці страви в наступне меню й закупку.</p><button type="button" class="tonal" data-wish-copy>Скопіювати список</button></section>`;
+}
 const VERDICTS = [["keep", "Лишаємо"], ["doubt", "Під питанням"], ["replace", "Шукаємо інший"]];
 const VERDICT_LONG = { keep: "лишаємо в меню", doubt: "під питанням", replace: "шукаємо інший рецепт" };
 const RATE_SEED = SITE === "nashe" ? { kurka_ks: { verdict: "doubt", note: "Ксюші не дуже сподобався (1.12) — подивитися інші рецепти курки в кисло-солодкому", at: "2026-12-02" } } : {};
@@ -2367,6 +2391,13 @@ function renderRateSheet() {
     <div class="sheet-acts"><button type="button" class="primary" data-rate-save>Зберегти</button>${rates[d.id] ? `<button type="button" class="textbtn" data-rate-clear>Прибрати оцінку</button>` : ""}</div></div>`;
 }
 if (typeof document !== "undefined") document.addEventListener("click", e => {
+  const w = e.target.closest("[data-wish]");
+  if (w) { e.preventDefault(); const id = w.dataset.wish; if (wishes[id]) delete wishes[id]; else wishes[id] = { at: todayIso }; saveWishes(); rerenderAll(); return; }
+  const c = e.target.closest("[data-wish-copy]");
+  if (c) { const t = wishText(); const done = () => { c.textContent = "Скопійовано ✓"; setTimeout(() => { c.textContent = "Скопіювати список"; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { prompt("Скопіюй:", t); }); else prompt("Скопіюй:", t); }
+});
+document.addEventListener("click", e => {
   const o = e.target.closest("[data-rate-open]");
   if (o) { e.preventDefault(); openRate(o.dataset.rateOpen); return; }
   if (!rateDraft) return;
@@ -2552,7 +2583,7 @@ function renderMenu() {
   const main = DAYS.filter(d => d.d >= "2026-11-30");
   const weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
   const seen = {};
-  let html = SITE === "nashe" ? `<p class="drag-hint">Щоб переставити страву, затисни її й потягни вгору чи вниз.</p>` : "";
+  let html = SITE === "nashe" ? wishBlock() + `<p class="drag-hint">Щоб переставити страву, затисни її й потягни вгору чи вниз.</p>` : "";
   const cookNo = {}, cooksTotal = {};
   for (const d of DAYS) for (const [, cid, , cl] of d.m) if (!cl) cooksTotal[cid] = (cooksTotal[cid] || 0) + 1;
   weeks.forEach((w, wi) => {
@@ -2605,7 +2636,7 @@ function renderMenu() {
             const canUndo = repl[sk] || swaps.some(w => w.a === sk || w.b === sk);
             panel = `<div class="swap-panel"><div class="swap-h">Чим замінити «${esc(r.t)}»?</div><input class="extra-note dish-search" type="search" placeholder="Пошук страви" aria-label="Пошук страви" data-filter autocomplete="off">${opts.length ? `<div class="extra-group">Далі в меню — поміняються місцями</div>` + opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : ""}${others.length ? `<div class="extra-group">Інші страви</div>` + others.map(x => `<button class="swap-opt" data-repl="${sk}" data-repl-id="${x}"><b>${esc(R[x].t)}</b><small>«${esc(r.t.toLowerCase())}» переїде на додаткові дні; продукти докупи окремо</small></button>`).join("") : ""}<div class="swap-none" data-empty hidden>Нічого не знайшли.</div>${canUndo ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>`;
           }
-          html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}" data-row="${row.key}" data-row-day="${day.d}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
+          html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}" data-row="${row.key}" data-row-day="${day.d}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}${(isDone && !left) || wishes[id] ? wishBtn(id) : ""}</div>${panel}</div></div>`;
         });
         if (openExtra === day.d) {
           const opts = leftoverOptions(day.d);
@@ -2829,9 +2860,9 @@ function renderShop() {
 
 function rateBlock(id) {
   const r = rates[id];
-  if (!r) return `<div class="rate-box"><div class="rate-box-h">Наша оцінка</div><p>Ще не оцінювали. Приготували — постав зірки й вирішіть, чи лишаємо рецепт.</p><button type="button" class="tonal" data-rate-open="${id}">Оцінити рецепт</button></div>`;
+  if (!r) return `<div class="rate-box"><div class="rate-box-h">Наша оцінка</div><p>Ще не оцінювали. Приготували — постав зірки й вирішіть, чи лишаємо рецепт.</p><div class="rb-acts"><button type="button" class="tonal" data-rate-open="${id}">Оцінити рецепт</button>${SITE === "nashe" ? wishBtn(id, "tonal wish") : ""}</div></div>`;
   const st = (n, x) => x ? `<span class="rb-who"><span class="ava ${n === "Вася" ? "v" : "k"}" aria-hidden="true">${n[0]}</span>${n}: <b>${"★".repeat(x)}<span class="dim">${"★".repeat(5 - x)}</span></b></span>` : "";
-  return `<div class="rate-box${isDoubtful(id) ? " bad" : ""}"><div class="rate-box-h">Наша оцінка${r.verdict ? ` · <span class="vt ${r.verdict}">${esc(VERDICT_LONG[r.verdict])}</span>` : ""}</div>${st("Вася", r.v)}${st("Ксюша", r.k)}${r.note ? `<p class="rb-note">${esc(r.note)}</p>` : ""}${isDoubtful(id) ? `<p class="rb-hint">Знайдеш кращий рецепт — скинь його мені, і я заміню цей у меню й закупці.</p>` : ""}<button type="button" class="tonal" data-rate-open="${id}">Змінити оцінку</button></div>`;
+  return `<div class="rate-box${isDoubtful(id) ? " bad" : ""}"><div class="rate-box-h">Наша оцінка${r.verdict ? ` · <span class="vt ${r.verdict}">${esc(VERDICT_LONG[r.verdict])}</span>` : ""}</div>${st("Вася", r.v)}${st("Ксюша", r.k)}${r.note ? `<p class="rb-note">${esc(r.note)}</p>` : ""}${isDoubtful(id) ? `<p class="rb-hint">Знайдеш кращий рецепт — скинь його мені, і я заміню цей у меню й закупці.</p>` : ""}<div class="rb-acts"><button type="button" class="tonal" data-rate-open="${id}">Змінити оцінку</button>${SITE === "nashe" ? wishBtn(id, "tonal wish") : ""}</div></div>`;
 }
 function show(view) {
   for (const v of ["menu", "recipes", "shop"]) document.getElementById("view-" + v).hidden = v !== view;
@@ -2981,12 +3012,16 @@ document.getElementById("view-menu").addEventListener("change", e => {
   view.addEventListener("click", e => { if (justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
 })();
 
-const norm = t => t.toLowerCase().replace(/[ʼ'’`]/g, "").replace(/ё/g, "е");
+const norm = t => t.toLowerCase().replace(/[ʼ'’`]/g, "").replace(/ё/g, "е").replace(/[иы]/g, "і").replace(/[єэ]/g, "е");
+const stemQ = w => w.length > 5 ? w.slice(0, -2) : w.length > 3 ? w.slice(0, -1) : w;
+const swapIdOf = sk => { const [d, i] = sk.split("|"); const day = DAYS.find(x => x.d === d); return day && day.m[+i] ? day.m[+i][1] : ""; };
+const dishHay = (id, title) => { const r = R[id]; return " " + norm([title, r ? r.t : "", ...(r ? r.i.filter(x => Array.isArray(x)).map(x => (ITEMS[x[0]] ? ITEMS[x[0]].n : PANTRY[x[0]] || "") + " " + x[2]) : [])].join(" ")); };
 document.getElementById("view-menu").addEventListener("input", e => {
   const f = e.target.closest("[data-filter]"); if (!f) return;
   const q = norm(f.value.trim()), panel = f.closest(".swap-panel");
   let shown = 0;
-  panel.querySelectorAll(".swap-opt").forEach(b => { const ok = !q || norm(b.querySelector("b").textContent).includes(q); b.hidden = !ok; if (ok) shown++; });
+  const words = q.split(/[\s,.-]+/).filter(Boolean).map(stemQ);
+  panel.querySelectorAll(".swap-opt").forEach(b => { const hay = dishHay(b.dataset.replId || b.dataset.extraAdd || (b.dataset.swapB ? swapIdOf(b.dataset.swapB) : ""), b.querySelector("b").textContent); const ok = !words.length || words.every(w => hay.includes(w)); b.hidden = !ok; if (ok) shown++; });
   panel.querySelectorAll(".extra-group").forEach(g => { let n = g.nextElementSibling, any = false; while (n && n.classList.contains("swap-opt")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
   const em = panel.querySelector("[data-empty]"); if (em) em.hidden = shown > 0;
 });
