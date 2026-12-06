@@ -2534,7 +2534,7 @@ function wishText() { return "Хочемо частіше на наступні 
 // ---- статистика за ці два тижні: скільки разів кожну страву готуємо і скільки вже приготували ----
 function renderStats(MV) {
   const el = document.getElementById("view-stats"); if (!el) return;
-  const from = "2026-11-30", to = DAYS[DAYS.length - 1].d, by = {};
+  const from = "2026-11-30", to = (MV.days && MV.days.length ? MV.days[MV.days.length - 1].d : DAYS[DAYS.length - 1].d), by = {};
   const add = (id, d, mark) => { if (!R[id] || d < from) return; const o = by[id] || (by[id] = { plan: 0, done: 0 }); o.plan++; if (d < todayIso || mark) o.done++; };
   for (const day of DAYS) day.m.forEach(([slot, id, , left], mi) => {
     if (left) return;
@@ -2595,7 +2595,7 @@ function statsLine(st) {
   if (!st || (!st.skips && !st.moved)) return "";
   const pl = (n, a, b, c) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? a : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? b : c}`;
   const by = ["сніданків", "обідів", "вечер"].map((w, i) => st.bySec[i] ? `${w} ${st.bySec[i]}` : "").filter(Boolean).join(", ");
-  return `<div class="stats-line"><b>Пропустили ${pl(st.skips, "основний прийом", "основні прийоми", "основних прийомів")}</b>${by ? ` (${by})` : ""}. Пересунулось ${pl(st.moved, "страва", "страви", "страв")}${st.toNew ? `, з них ${st.toNew} — на нові дні (${pl(st.newDays, "новий день", "нові дні", "нових днів")} після кінця меню)` : ""}.</div>`;
+  return `<div class="stats-line"><b>Пропустили ${pl(st.skips, "основний прийом", "основні прийоми", "основних прийомів")}</b>${by ? ` (${by})` : ""}. Пересунулось ${pl(st.moved, "страва", "страви", "страв")}${st.newDays ? `. Меню продовжилось ще на ${pl(st.newDays, "день", "дні", "днів")} — продуктів вистачає на довше` : ""}.</div>`;
 }
 function wishBlock() {
   const ids = Object.keys(wishes); if (!ids.length || SITE !== "nashe") return "";
@@ -3043,8 +3043,25 @@ function renderMenu() {
   const GONE = SITE === "nashe" ? computeGone() : {};
   const pre = DAYS.filter(d => d.d < "2026-11-30");
   const main = DAYS.filter(d => d.d >= "2026-11-30");
-  const weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
+  let weeks = (pre.length ? [pre] : []).concat([main.slice(0, 7), main.slice(7)]);
+  if (SITE === "nashe") {
+    // меню просто продовжується: дні після кінця плану — звичайні дні, тижні від понеділка
+    const all = main.concat((MV.days || []).map(g => ({ d: g.d, ext: g }))), byW = [];
+    for (const day of all) { const t = dt(day.d), k = (t.getDay() + 6) % 7, mon = isoPlus(day.d, -k); const w = byW.find(x => x.mon === mon); if (w) w.days.push(day); else byW.push({ mon, days: [day] }); }
+    weeks = (pre.length ? [pre] : []).concat(byW.map(w => w.days));
+    const last = all[all.length - 1], eb = document.querySelector(".top .eyebrow");
+    if (eb && last) { const t = dt(last.d); eb.textContent = `Івано-Франківськ · на двох · 30 листопада — ${t.getDate()} ${MON[t.getMonth()]}`; }
+  }
   const seen = {};
+  const extDayHtml = g => {
+    const t = dt(g.d), isToday = g.d === todayIso;
+    let h = `<article class="day${isToday ? " today" : ""}" id="d-${g.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
+    const grows = rowOrder(g.d, g.m.map(x => movedRow(x, MV)).concat(extras.filter(x => x.d === g.d && (x.skip || R[x.id])).map(x => ({ key: "x" + x.ts, slot: x.slot, x }))));
+    curOrder[g.d] = grows.map(r => r.key); DAY_ROWS[g.d] = grows;
+    h += secCards(g.d, grows, false);
+    if (g.d < todayIso) archiveDay(g.d, grows);
+    return h + `</div></article>`;
+  };
   let html = SITE === "nashe" ? wishBlock() + fridgeBlock(MV) + statsLine(MV.stats) : "";
   const cookNo = {}, cooksTotal = {};
   for (const d of DAYS) for (const [, cid, , cl] of d.m) if (!cl) cooksTotal[cid] = (cooksTotal[cid] || 0) + 1;
@@ -3052,6 +3069,7 @@ function renderMenu() {
     const label = pre.length && wi === 0 ? (SITE === "nashe" ? "Перед стартом" : "Сьогодні") : `Тиждень ${pre.length ? wi : wi + 1}`;
     html += `<h2 class="week">${label} <small>${short(w[0].d)}${w.length > 1 ? " — " + short(w[w.length - 1].d) : ""}</small></h2><div class="days">`;
     for (const day of w) {
+      if (day.ext) { html += extDayHtml(day.ext); continue; }
       const t = dt(day.d);
       const isToday = day.d === todayIso;
       html += `<article class="day${isToday ? " today" : ""}" id="d-${day.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
@@ -3091,19 +3109,6 @@ function renderMenu() {
     }
     html += `</div>`;
   });
-  if (MV.days.length) {
-    html += `<h2 class="week">Нові дні <small>${MV.days.reduce((n, g) => n + g.m.filter(x => x.mv.cook && !x.n).length, 0)} страв · ${short(MV.days[0].d)}${MV.days.length > 1 ? " — " + short(MV.days[MV.days.length - 1].d) : ""}</small></h2><div class="days">`;
-    for (const g of MV.days) {
-      const t = dt(g.d), isToday = g.d === todayIso;
-      html += `<article class="day extra-day${isToday ? " today" : ""}" id="d-${g.d}"><div class="day-head"><div class="day-date"><b>${t.getDate()}</b> ${MON[t.getMonth()]}<small>${WD[t.getDay()]}</small></div>${isToday ? `<span class="chip today">сьогодні</span>` : ""}</div><div class="day-body">`;
-      const grows = rowOrder(g.d, g.m.map(x => movedRow(x, MV)).concat(extras.filter(x => x.d === g.d && (x.skip || R[x.id])).map(x => ({ key: "x" + x.ts, slot: x.slot, x }))));
-      curOrder[g.d] = grows.map(r => r.key); DAY_ROWS[g.d] = grows;
-      html += secCards(g.d, grows, false);
-      if (g.d < todayIso) archiveDay(g.d, grows);
-      html += `</div></article>`;
-    }
-    html += `</div>`;
-  }
   if (typeof PLACES !== "undefined" && SITE === "zaklady") {
     const usedPlaces = {};
     for (const r of SITE_RECIPES) if (r.from) (usedPlaces[r.from.place] = usedPlaces[r.from.place] || []).push(r);
