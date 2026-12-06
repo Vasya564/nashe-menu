@@ -417,6 +417,8 @@ body.drag-on .meal:not(.dragging) { transition: transform .15s; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
 .extra-left input { width: 20px; height: 20px; }
 .extra-group { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.dish-search { width: 100%; box-sizing: border-box; }
+.swap-panel .swap-opt[hidden], .swap-panel .extra-group[hidden], .swap-panel [data-empty][hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -2279,6 +2281,10 @@ function leftoverOptions(dayIso) {
 }
 
 // ---- тип прийому, порядок у дні, прочерки (лише в цьому браузері) ----
+const REPL_KEY = "menu-2w-repl-" + SITE;
+let repl = {};
+try { repl = JSON.parse(localStorage.getItem(REPL_KEY) || "{}") || {}; } catch (e) { repl = {}; }
+const saveRepl = () => { try { localStorage.setItem(REPL_KEY, JSON.stringify(repl)); } catch (e) {} };
 const SLOTOV_KEY = "menu-2w-slotov-" + SITE, ORDER_KEY = "menu-2w-order-" + SITE;
 let slotOv = {}, dayOrder = {}, curOrder = {}, openSkip = "";
 try { slotOv = JSON.parse(localStorage.getItem(SLOTOV_KEY) || "{}") || {}; } catch (e) { slotOv = {}; }
@@ -2429,7 +2435,7 @@ function swapOptions(dayIso, idx) {
   const out = {}, list = [];
   for (const o of order.slice(pos + 1)) {
     const id = o.m[1];
-    if (id === cur || out[id] || !R[id] || grp(id) !== grp(cur) || cooked[slotKey(o.d, o.i)]) continue;
+    if (id === cur || out[id] || !R[id] || o.m[3] || o.d === dayIso || cooked[slotKey(o.d, o.i)]) continue;
     out[id] = 1; list.push(o);
   }
   return list;
@@ -2514,11 +2520,11 @@ function mealThumb(slot) { const [ic, s] = SLOT_ICON[slot] || ["plate", 2]; retu
 const isoPlus = (iso, n) => { const t = dt(iso); t.setDate(t.getDate() + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
 function planMoved() {
   const moved = [], tied = {}, last = {};
-  for (const day of DAYS) for (const [slot, id, , left] of day.m) {
+  for (const day of DAYS) for (const [mi, [slot, id, , left]] of day.m.entries()) {
     if (!R[id]) continue;
     const hk = hideKey(day.d, slot, id);
-    if (!left) { last[id] = { hk, d: day.d, id, slot, rows: 1 }; if (hidden[hk]) moved.push(last[id]); }
-    else if (last[id] && hidden[last[id].hk]) { last[id].rows++; tied[hk] = last[id].hk; }
+    if (!left) { last[id] = { hk, d: day.d, id, slot, rows: 1 }; if (hidden[hk] || repl[slotKey(day.d, mi)]) moved.push(last[id]); }
+    else if (last[id] && moved.includes(last[id])) { last[id].rows++; tied[hk] = last[id].hk; }
   }
   const start = isoPlus(DAYS[DAYS.length - 1].d, 1), grid = [], movedTo = {};
   const at = i => { while (grid.length <= i) grid.push({ d: isoPlus(start, grid.length), m: [] }); return grid[i]; };
@@ -2568,6 +2574,8 @@ function renderMenu() {
         const hk = hideKey(day.d, slot, id);
         if (hidden[hk]) { hiddenRows.push({ hk, t: r.t, slot, to: left ? null : MV.movedTo[hk], drop: !left && hidden["g|" + hk], left }); continue; }
         if (MV.tied[hk]) { hiddenRows.push({ hk, t: r.t, slot, tied: true }); continue; }
+        const rid = repl[slotKey(day.d, mi)];
+        if (rid && R[rid]) { const to = left ? null : MV.movedTo[hk]; rows.push({ key: "p" + mi, slot, mi, id: rid, note: null, left: false, hk, orig: id, sub: `<span class="tag-moved">замість «${esc(r.t)}»${to ? ` — її перенесено на ${short(to)}` : ""}</span> · ${esc(R[rid].time)}` }); continue; }
         rows.push({ key: "p" + mi, slot, mi, id, note, left, sub, hk });
       }
       if (SITE === "nashe") {
@@ -2591,14 +2599,19 @@ function renderMenu() {
           const sk = slotKey(day.d, mi), isDone = !!cooked[sk], from = moved[sk];
           const sub2 = from ? sub.replace(note ? " · " + esc(note) : "\u0000", "") + ` · <span class="tag-moved">переставлено з ${short(from.split("|")[0])}</span>` : sub;
           const opts = openSwap === sk ? swapOptions(day.d, mi) : null;
-          const panel = opts ? `<div class="swap-panel"><div class="swap-h">Не готували? Що було замість «${esc(r.t)}»:</div>${opts.length ? opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : `<div class="swap-none">Далі в меню немає інших страв цього типу.</div>`}${swaps.some(w => w.a === sk || w.b === sk) ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>` : "";
+          let panel = "";
+          if (opts) {
+            const inMenu = new Set(opts.map(o => o.m[1])), others = SITE_RECIPES.map(x => x.id).filter(x => x !== id && !inMenu.has(x)).sort((a, b) => R[a].t.localeCompare(R[b].t, "uk"));
+            const canUndo = repl[sk] || swaps.some(w => w.a === sk || w.b === sk);
+            panel = `<div class="swap-panel"><div class="swap-h">Чим замінити «${esc(r.t)}»?</div><input class="extra-note dish-search" type="search" placeholder="Пошук страви" aria-label="Пошук страви" data-filter autocomplete="off">${opts.length ? `<div class="extra-group">Далі в меню — поміняються місцями</div>` + opts.map(o => `<button class="swap-opt" data-swap-a="${sk}" data-swap-b="${slotKey(o.d, o.i)}"><b>${esc(R[o.m[1]].t)}</b><small>а «${esc(r.t.toLowerCase())}» переїде на ${short(o.d)} — ${o.m[0].toLowerCase()}</small></button>`).join("") : ""}${others.length ? `<div class="extra-group">Інші страви</div>` + others.map(x => `<button class="swap-opt" data-repl="${sk}" data-repl-id="${x}"><b>${esc(R[x].t)}</b><small>«${esc(r.t.toLowerCase())}» переїде на додаткові дні; продукти докупи окремо</small></button>`).join("") : ""}<div class="swap-none" data-empty hidden>Нічого не знайшли.</div>${canUndo ? `<button class="swap-undo" data-swap-undo="${sk}">Повернути як було</button>` : ""}<button class="swap-close" data-swap-open="">Закрити</button></div>`;
+          }
           html += `<div class="meal${left ? " left" : ""}${isDone ? " cooked" : ""}" data-row="${row.key}" data-row-day="${day.d}">${mealThumb(lab)}<div class="meal-txt">${sel}<a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub2}</div>${isDoubtful(id) ? `<div class="rate-hint"><span class="chip verdict ${rates[id].verdict}">${esc(VERDICT_LONG[rates[id].verdict])}</span></div>` : ""}<div class="meal-acts"><button class="act-done" data-cooked="${sk}" aria-pressed="${isDone}">${isDone ? "✓ з'їли" : "З'їли"}</button><button class="act-swap" data-swap-open="${openSwap === sk ? "" : sk}" aria-expanded="${openSwap === sk}">Замінити</button><button class="act-hide" data-hide="${esc(hk)}">Прибрати</button>${isDone && !left ? `<button class="act-rate${rates[id] ? " rated" : ""}" data-rate-open="${id}">${rates[id] && avgStars(rates[id]) ? `★ ${fmtStars(avgStars(rates[id]))}` : "Оцінити"}</button>` : ""}</div>${panel}</div></div>`;
         });
         if (openExtra === day.d) {
           const opts = leftoverOptions(day.d);
           const recent = new Set(opts), rest = SITE_RECIPES.map(r => r.id).filter(id => !recent.has(id)).sort((a, b) => R[a].t.localeCompare(R[b].t, "uk"));
           const btn = id => `<button class="swap-opt" data-extra-add="${id}" data-extra-day="${day.d}"><b>${esc(R[id].t)}</b>${recent.has(id) ? `<small>готували за останні 3 дні</small>` : ""}</button>`;
-          html += `<div class="swap-panel extra-panel"><div class="swap-h">Додати страву на ${short(day.d)}</div><div class="extra-form"><select class="skip-slot" id="extra-slot" aria-label="Прийом їжі">${SLOTS.map(s => `<option>${s}</option>`).join("")}</select><label class="extra-left"><input type="checkbox" id="extra-left"> залишки</label></div><input class="extra-note" id="extra-note" type="text" maxlength="60" placeholder="Примітка, напр. «2 шматочки» (не обов'язково)" aria-label="Примітка">${opts.length ? `<div class="extra-group">Нещодавно готували</div>${opts.map(btn).join("")}` : ""}<div class="extra-group">Усі страви</div>${rest.map(btn).join("")}<button class="swap-close" data-extra-open="">Закрити</button></div>`;
+          html += `<div class="swap-panel extra-panel"><div class="swap-h">Додати страву на ${short(day.d)}</div><div class="extra-form"><select class="skip-slot" id="extra-slot" aria-label="Прийом їжі">${SLOTS.map(s => `<option>${s}</option>`).join("")}</select><label class="extra-left"><input type="checkbox" id="extra-left"> залишки</label></div><input class="extra-note" id="extra-note" type="text" maxlength="60" placeholder="Примітка, напр. «2 шматочки» (не обов'язково)" aria-label="Примітка"><input class="extra-note dish-search" type="search" placeholder="Пошук страви" aria-label="Пошук страви" data-filter autocomplete="off">${opts.length ? `<div class="extra-group">Нещодавно готували</div>${opts.map(btn).join("")}` : ""}<div class="extra-group">Усі страви</div>${rest.map(btn).join("")}<div class="swap-none" data-empty hidden>Нічого не знайшли.</div><button class="swap-close" data-extra-open="">Закрити</button></div>`;
         } else if (openSkip === day.d) {
           html += `<div class="swap-panel extra-panel"><div class="swap-h">Який прийом їжі пропустили ${short(day.d)}?</div><select class="skip-slot" id="skip-slot" aria-label="Прийом їжі">${SLOTS.map(s => `<option>${s}</option>`).join("")}</select><input class="extra-note" id="skip-note" type="text" maxlength="60" placeholder="Де їли або що, напр. «Milk Bar» (не обов'язково)" aria-label="Примітка"><button class="swap-opt" data-skip-add="none" data-skip-day="${day.d}"><b>Не їли</b><small>поставити прочерк</small></button><button class="swap-opt" data-skip-add="out" data-skip-day="${day.d}"><b>Їли в закладі</b><small>не вдома</small></button><button class="swap-close" data-skip-open="">Закрити</button></div>`;
         } else html += `<div class="add-row"><button class="add-extra" data-extra-open="${day.d}">+ Страва</button><button class="add-extra" data-skip-open="${day.d}">+ Прочерк</button></div>`;
@@ -2880,12 +2893,15 @@ document.getElementById("view-menu").addEventListener("click", e => {
     if (openSkip) { const n = document.getElementById("skip-slot"); if (n) n.focus({ preventScroll: true }); }
     return;
   }
-  const b = e.target.closest("[data-cooked],[data-swap-open],[data-swap-a],[data-swap-undo]"); if (!b) return;
+  const b = e.target.closest("[data-cooked],[data-swap-open],[data-swap-a],[data-swap-undo],[data-repl]"); if (!b) return;
+  if (b.dataset.repl) { repl[b.dataset.repl] = b.dataset.replId; saveRepl(); openSwap = ""; const y = window.scrollY; renderMenu(); window.scrollTo(0, y); return; }
+  if (b.dataset.swapUndo && repl[b.dataset.swapUndo]) { delete repl[b.dataset.swapUndo]; saveRepl(); openSwap = ""; const y = window.scrollY; renderMenu(); window.scrollTo(0, y); return; }
   if (b.dataset.cooked) { const k = b.dataset.cooked; if (cooked[k]) delete cooked[k]; else cooked[k] = true; saveCooked(); }
   else if (b.dataset.swapA) { swaps.push({ a: b.dataset.swapA, b: b.dataset.swapB }); saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
   else if (b.dataset.swapUndo) { const k = b.dataset.swapUndo; for (let i = swaps.length - 1; i >= 0; i--) if (swaps[i].a === k || swaps[i].b === k) { swaps.splice(i, 1); break; } saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
   else openSwap = b.dataset.swapOpen;
   const y = window.scrollY; renderMenu(); window.scrollTo(0, y);
+  if (openSwap) { const f = document.querySelector(".swap-panel [data-filter]"); if (f) f.focus({ preventScroll: true }); }
 });
 
 function rowSlot(d, key) {
@@ -2965,6 +2981,15 @@ document.getElementById("view-menu").addEventListener("change", e => {
   view.addEventListener("click", e => { if (justDragged) { e.preventDefault(); e.stopPropagation(); } }, true);
 })();
 
+const norm = t => t.toLowerCase().replace(/[ʼ'’`]/g, "").replace(/ё/g, "е");
+document.getElementById("view-menu").addEventListener("input", e => {
+  const f = e.target.closest("[data-filter]"); if (!f) return;
+  const q = norm(f.value.trim()), panel = f.closest(".swap-panel");
+  let shown = 0;
+  panel.querySelectorAll(".swap-opt").forEach(b => { const ok = !q || norm(b.querySelector("b").textContent).includes(q); b.hidden = !ok; if (ok) shown++; });
+  panel.querySelectorAll(".extra-group").forEach(g => { let n = g.nextElementSibling, any = false; while (n && n.classList.contains("swap-opt")) { if (!n.hidden) any = true; n = n.nextElementSibling; } g.hidden = !any; });
+  const em = panel.querySelector("[data-empty]"); if (em) em.hidden = shown > 0;
+});
 document.getElementById("filters").addEventListener("click", e => {
   const b = e.target.closest("[data-f]"); if (!b) return;
   filter = b.dataset.f; renderRecipes();
