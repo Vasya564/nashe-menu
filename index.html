@@ -1539,7 +1539,7 @@ const MENUS = {
       { d: "2026-12-03", m: [["Сніданок", "granola", "мюслі з молоком, що лишилися в банці", true], ["Обід", "pashtet", "печінку зранку переклади з морозилки в холодильник; паштет роби зранку, до обіду застигне. Грінки з паштетом і грушею; друга половина — на сніданок 4.12"], ["Вечеря", "plov", "6 порцій: на обіди 4-го й 5-го. Свинину зранку переклади з морозилки в холодильник (або розморозь у холодній воді). Моркву соломкою наріж подвійно — половину в морозилку на 13.12"], ["Десерт", "keks_lohyna", "не доїли — лишилося 2 шматочки", true]] },
       { d: "2026-12-04", m: [["Сніданок", "pashtet", "друга половина паштету з 3.12", true], ["Вечеря", "plov", "обіду не було — повечеряли пловом", true], ["Десерт", "keks_lohyna", "останні 2 шматочки", true], ["Десерт", "slyv_pyrig", "печемо сьогодні — на 4 і 5.12"]] },
       { d: "2026-12-05", m: [["Сніданок", "khachapuri", "печемо всю порцію, решту — в морозилку"], ["Обід", "pashtet", "залишки паштету з 3.12 — грінки з грушею", true], ["Вечеря", "pasta_trufel"], ["Десерт", "merenga", "на два вечори; жовтки збережи для тірамісу"], ["Десерт", "slyv_pyrig", null, true]] },
-      { d: "2026-12-06", m: [["Сніданок", "linivi_3m", "заморожені вареники з 1.12 (одна порція на двох), крем «три молока» — половину на 8.12"], ["Обід", "kartoplia_bekon"], ["Вечеря", "lasagna", "6 порцій: на обіди 7-го й 8-го"], ["Перекус", "pashtet", "останні залишки паштету", true], ["Десерт", "merenga", null, true]] },
+      { d: "2026-12-06", m: [["Сніданок", "linivi_3m", "заморожені вареники з 1.12 (одна порція на двох; ще одна, остання, лишилась у морозилці), крем «три молока» — половину на 8.12"], ["Обід", "kartoplia_bekon"], ["Вечеря", "lasagna", "6 порцій: на обіди 7-го й 8-го"], ["Перекус", "pashtet", "останні залишки паштету", true], ["Десерт", "merenga", null, true]] },
       { d: "2026-12-07", m: [["Сніданок", "granola", "гранола з молоком", true], ["Обід", "lasagna", null, true], ["Вечеря", "pizza_grusha", "дві піци — рецепт ×2", false, 2], ["Десерт", "tiramisu_dom", "8 порцій — на три вечори; зібрати 6.12 ввечері"]] },
       { d: "2026-12-08", m: [["Сніданок", "chiznyky_3m", "крем лишився з 6.12; банан — з морозилки"], ["Обід", "lasagna", null, true], ["Вечеря", "pure_oseledets"], ["Десерт", "tiramisu_dom", null, true]] },
       { d: "2026-12-09", m: [["Сніданок", "khachapuri", "з морозилки, розігріти на сковорідці", true], ["Обід", "pasta_rikotta"], ["Вечеря", "kurka_med", "рецепт ×2 (1,2 кг стегна): половина — на завтрашній обід", false, 2], ["Десерт", "tiramisu_dom", null, true]] },
@@ -2445,6 +2445,16 @@ try { swaps = JSON.parse(localStorage.getItem(SWAP_KEY) || "[]") || []; if (!Arr
 try { cooked = JSON.parse(localStorage.getItem(DONE_KEY) || "{}") || {}; } catch (e) { cooked = {}; }
 const saveSwaps = () => { try { localStorage.setItem(SWAP_KEY, JSON.stringify(swaps)); } catch (e) {} };
 const saveCooked = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(cooked)); } catch (e) {} };
+// разові виправлення на телефоні (застосовуються один раз)
+(() => {
+  const F = "menu-2w-fix-" + SITE; let done = [];
+  try { done = JSON.parse(localStorage.getItem(F) || "[]") || []; } catch (e) {}
+  if (!Array.isArray(done)) done = [];
+  const FIX = SITE === "nashe" ? [["uncook-0612-linivi", () => { delete cooked["2026-12-06|0"]; }]] : [];
+  let ch = false;
+  for (const [id, f] of FIX) if (!done.includes(id)) { f(); done.push(id); ch = true; }
+  if (ch) { saveCooked(); try { localStorage.setItem(F, JSON.stringify(done)); } catch (e) {} }
+})();
 const HIDE_KEY = "menu-2w-hide-" + SITE, EXTRA_KEY = "menu-2w-extra-" + SITE;
 let hidden = {}, extras = [], openExtra = "";
 try { hidden = JSON.parse(localStorage.getItem(HIDE_KEY) || "{}") || {}; } catch (e) { hidden = {}; }
