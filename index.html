@@ -2651,7 +2651,13 @@ const saveCooked = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(c
   const F = "menu-2w-fix-" + SITE; let done = [];
   try { done = JSON.parse(localStorage.getItem(F) || "[]") || []; } catch (e) {}
   if (!Array.isArray(done)) done = [];
-  const FIX = SITE === "nashe" ? [["uncook-0612-linivi", () => { delete cooked["2026-12-06|0"]; }]] : [];
+  const FIX = SITE === "nashe" ? [["uncook-0612-linivi", () => { delete cooked["2026-12-06|0"]; }],
+    ["uncook-0612-tiramisu", () => { // помилково натиснули «З'їли» на тірамісу — знімаємо з усіх його прийомів
+      const ks = []; for (const day of DAYS) day.m.forEach((m, mi) => { if (m[1] === "tiramisu_dom") ks.push(day.d + "|" + mi); });
+      try { for (const x of JSON.parse(localStorage.getItem("menu-2w-extra-" + SITE) || "[]")) if (x && x.id === "tiramisu_dom") ks.push("x|" + x.ts); } catch (e) {}
+      for (const k of Object.keys(cooked)) if (ks.includes(k) || k.startsWith("g|") && k.includes("|tiramisu_dom|")) delete cooked[k];
+      try { const p = JSON.parse(localStorage.getItem("menu-2w-por-" + SITE) || "{}"); for (const k of ks) delete p[k]; localStorage.setItem("menu-2w-por-" + SITE, JSON.stringify(p)); } catch (e) {}
+    }]] : [];
   let ch = false;
   for (const [id, f] of FIX) if (!done.includes(id)) { f(); done.push(id); ch = true; }
   if (ch) { saveCooked(); try { localStorage.setItem(F, JSON.stringify(done)); } catch (e) {} }
@@ -3058,7 +3064,8 @@ function doneBtn(key, on, t) { return `<button type="button" class="act-done v1-
 function skipText(d, row) { const lab = labelOf(d, row), x = row.x; return (x.skip === "out" ? SKIP_OUT : SKIP_NONE)[lab] || (x.skip === "out" ? "їли в закладі" : "не їли"); }
 // «Лишилось порцій» — біля «З'їли»: скільки порцій лишилось після цього прийому (2 порції = прийом на двох)
 function porHtml(d, key) {
-  if (d > todayIso || cooked[key] === 2) return "";
+  const madeAhead = d === isoPlus(todayIso, 1) && (() => { const e = MVLAST && MVLAST.entries && MVLAST.entries.find(x => x.ck === key); return e && /ніч|напередодні/.test((R[e.id] || {}).time || ""); })();
+  if ((d > todayIso && !madeAhead) || cooked[key] === 2) return "";
   if (openPor === key) return `<span class="por-in" role="group" aria-label="Скільки порцій лишилось"><button type="button" class="icon-btn" data-por-step="-1" aria-label="Менше">−</button><b>${porDraft} ${porc(porDraft)}</b><button type="button" class="icon-btn" data-por-step="1" aria-label="Більше">+</button><button type="button" class="tonal" data-por-ok="${esc(key)}">ОК</button><button type="button" class="textbtn" data-por-cancel>Скасувати</button></span>`;
   const n = porLeft[key];
   return `<button type="button" class="act-por" data-por="${esc(key)}">${n !== undefined ? `Лишилось: ${n} ${porc(n)}` : "Лишилось порцій…"}</button>`;
