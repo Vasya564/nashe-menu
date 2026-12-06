@@ -3088,7 +3088,7 @@ function skipText(d, row) { const lab = labelOf(d, row), x = row.x; return (x.sk
 // «Лишилось порцій» — біля «З'їли»: скільки порцій лишилось після цього прийому (2 порції = прийом на двох)
 function porHtml(d, key) {
   const madeAhead = d === isoPlus(todayIso, 1) && (() => { const e = MVLAST && MVLAST.entries && MVLAST.entries.find(x => x.ck === key); return e && /ніч|напередодні/.test((R[e.id] || {}).time || ""); })();
-  if ((d > todayIso && !madeAhead) || cooked[key] === 2) return "";
+  if (cooked[key] === 2) return ""; // порції можна вписати на будь-якій страві, у будь-який день
   if (openPor === key) return `<span class="por-in" role="group" aria-label="Скільки порцій лишилось"><button type="button" class="icon-btn" data-por-step="-1" aria-label="Менше">−</button><b>${porDraft} ${porc(porDraft)}</b><button type="button" class="icon-btn" data-por-step="1" aria-label="Більше">+</button><button type="button" class="tonal" data-por-ok="${esc(key)}">ОК</button><button type="button" class="textbtn" data-por-cancel>Скасувати</button></span>`;
   const n = porLeft[key];
   return `<button type="button" class="act-por" data-por="${esc(key)}">${n !== undefined ? `Лишилось: ${n} ${porc(n)}` : "Лишилось порцій…"}</button>`;
