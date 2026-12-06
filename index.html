@@ -464,6 +464,7 @@ details.arch-week .chg-n { min-width: 24px; height: 24px; padding: 0 9px; border
 .por-in .icon-btn { width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 20px; font-weight: 700; }
 .por-in b { min-width: 74px; text-align: center; }
 .act-por { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; min-height: 36px; }
+.tag-cook { color: var(--ink); font-weight: 700; }
 .drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .extra-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
@@ -2489,8 +2490,8 @@ function schedMenu(inp) {
   });
   for (const x of extras) {
     const s = SECI[labelOf(x.d, { key: "x" + x.ts, slot: x.slot })] ?? 3;
-    const e = { key: "x" + x.ts, ck: "x|" + x.ts, id: x.id || null, kind: x.skip ? "skip" : "extra", fixed: true, plan: false, od: x.d, os: s };
-    if (x.skip || R[x.id]) put(e, x.d, s);
+    const e = { key: "x" + x.ts, ck: "x|" + x.ts, id: x.id || null, kind: x.skip ? "skip" : "extra", fixed: true, plan: false, od: x.d, os: s, xcook: !x.skip && x.left === false };
+    if (x.skip || R[x.id]) { put(e, x.d, s); all.push(e); }
   }
   // приготовано чи ні: день приготування минув (або сьогодні вже позначили), або десерт, що робиться напередодні
   const cookedAt = b => { const c = b && b.cook; if (!c || c.skipped || c.dropped) return null; if (c.d < today || cooked[c.ck] || (c.d <= tomorrow && nightBefore(c.id) && c.d === c.od)) return c.d; return null; };
@@ -2561,6 +2562,16 @@ function schedMenu(inp) {
     for (const f of followersOf(U)) { if (cell(f.d, f.s).includes(f)) take(f); placeLeft(f, after, plus(U.d, 3)); after = [f.d, f.s]; }
   };
 
+  // страву, додану вручну як приготування, вважаємо тією самою, що була пропущена чи переставлена (нових приготувань немає);
+  // якщо пропущеної немає, а цю страву приготували за 3 дні до того — це її залишки
+  const kindOf = {};
+  for (const e of all.filter(x => x.xcook).sort((a, b) => a.od.localeCompare(b.od))) {
+    const i = queueU.findIndex(u => u.id === e.id && u.kind === "cook" && u.od <= plus(e.od, 3));
+    if (i >= 0) { const u = queueU.splice(i, 1)[0]; u.dropped = true; u.absorbed = true; for (const f of followersOf(u)) { if (cell(f.d, f.s).includes(f)) take(f); f.dropped = true; } kindOf[e.ck] = "cook"; continue; }
+    const before = all.some(c => c !== e && c.id === e.id && c.kind === "cook" && !c.skipped && !c.dropped && c.d <= e.od && c.d >= plus(e.od, -3));
+    kindOf[e.ck] = before ? "left" : "cook";
+  }
+  for (const e of all) if (e.kind === "extra") e.xkind = kindOf[e.ck] || "left";
   queueL.sort((a, b) => (deadline(a) || "").localeCompare(deadline(b) || "") || a.od.localeCompare(b.od));
   for (const L of queueL) placeLeft(L, [L.od, L.os], deadline(L));
   for (let guard = 0; queueU.length && guard < 2000; guard++) placeU(queueU.shift());
@@ -2614,7 +2625,7 @@ function schedMenu(inp) {
   const leftAfter = {};
   for (const e of out) if (e.id && e.kind !== "skip") { const b = e.batch || e.pb; leftAfter[e.ck] = b ? out.filter(x => x !== e && (x.batch === b || x.pb === b) && (x.kind === "left" || x.kind === "more") && ord(x) > ord(e)).length * 2 : 0; }
   for (const k of half) if (leftAfter[k] !== undefined) {}
-  return { entries: out, relocated, end, planEnd, cookedAt, deadline, cut, half, leftAfter };
+  return { entries: out, relocated, end, planEnd, cookedAt, deadline, cut, half, leftAfter, kindOf };
 }
 if (typeof module !== "undefined") module.exports = { schedMenu };
 const WD = ["неділя", "понеділок", "вівторок", "середа", "четвер", "пʼятниця", "субота"];
@@ -2715,21 +2726,10 @@ function renderStats(MV) {
   const el = document.getElementById("view-stats"); if (!el) return;
   const from = "2026-11-30", to = (MV.days && MV.days.length ? MV.days[MV.days.length - 1].d : DAYS[DAYS.length - 1].d), by = {};
   const add = (id, d, mark) => { if (!R[id] || d < from) return; const o = by[id] || (by[id] = { plan: 0, done: 0 }); o.plan++; if (d < todayIso || mark) o.done++; };
-  for (const day of DAYS) day.m.forEach(([slot, id, , left], mi) => {
-    if (left) return;
-    const hk = hideKey(day.d, slot, id), rid = repl[slotKey(day.d, mi)];
-    if (rid && R[rid] && !hidden[hk]) add(rid, day.d, cooked[slotKey(day.d, mi)]);
-    if (hidden[hk] || rid || (MV.relocated && MV.relocated[hk]) || (MV.cut && MV.cut[hk])) return;
-    add(id, day.d, cooked[slotKey(day.d, mi)]);
-  });
-  for (const [d, xs] of Object.entries(MV.into || {}).concat((MV.days || []).map(g => [g.d, g.m]))) for (const x of xs) if (x.mv.cook && !x.n) add(x.id, d, cooked[x.ck]);
-  // страву, додану вручну, рахуємо приготуванням, лише якщо її не готували за 3 попередні дні (інакше це залишки)
-  const cookDays = {};
-  for (const day of DAYS) day.m.forEach(([, id, , left]) => { if (!left) (cookDays[id] = cookDays[id] || []).push(day.d); });
-  for (const x of extras.slice().sort((a, b) => a.d.localeCompare(b.d))) {
-    if (x.skip || x.left !== false || !R[x.id]) continue;
-    if ((cookDays[x.id] || []).some(d => d <= x.d && d >= isoPlus(x.d, -3))) continue;
-    add(x.id, x.d, cooked["x|" + x.ts]); (cookDays[x.id] = cookDays[x.id] || []).push(x.d);
+  // рахуємо рівно те, що стоїть у меню: кожне приготування (не залишки) — один раз
+  for (const e of (MVLAST && MVLAST.entries) || []) {
+    const isCook = e.kind === "cook" || (e.kind === "extra" && e.xkind === "cook");
+    if (isCook) add(e.id, e.d, cooked[e.ck]);
   }
   const ids = Object.keys(by), KORD = { breakfast: 0, lunch: 1, main: 1, snack: 2, dessert: 3 };
   ids.sort((a, b) => (KORD[R[a].k] ?? 1) - (KORD[R[b].k] ?? 1) || by[b].plan - by[a].plan || R[a].t.localeCompare(R[b].t, "uk"));
@@ -3033,12 +3033,12 @@ function planMoved() {
   const mainSkips = extras.filter(x => x.skip && (SECI[x.slot] ?? -1) >= 0);
   const nMoved = res.entries.filter(e => e.plan && e.kind !== "left" && (e.d !== e.od || e.s !== e.os)).length;
   const stats = { skips: mainSkips.length, bySec: [0, 1, 3].map(s => mainSkips.filter(x => SECI[x.slot] === s).length), moved: nMoved, newDays: extraDays.length };
-  MVLAST = { half: res.half, leftAfter: res.leftAfter };
+  MVLAST = { half: res.half, leftAfter: res.leftAfter, kindOf: res.kindOf, entries: res.entries };
   return { days: extraDays, into, tied: {}, movedTo, lost: {}, stats, bumped: {}, relocated: res.relocated, cut: res.cut };
 }
 function movedRow(x, MV) {
   const r = R[x.id], left = x.n > 0 || !x.mv.cook;
-  const sub = left ? `<span class="tag-left">залишки</span>` : `${esc(r.time)}${x.mv.rows > 1 ? ` · ${x.mv.rows} прийоми` : ""}`;
+  const sub = left ? `<span class="tag-left">залишки</span>` : `<span class="tag-cook">приготування</span> · ${esc(r.time)}`;
   return { g: true, key: "m|" + x.mv.hk + "|" + x.n, slot: x.slot, id: x.id, ck: x.ck || ("g|" + x.mv.hk + "|" + x.n), left, mv: x.mv, sub, hk: x.mv.hk };
 }
 // ---- п'ять незмінних секцій дня: сніданок, обід, перекус, вечеря, десерт (1–3 страви, прочерк або порожньо) ----
@@ -3072,7 +3072,7 @@ function dishHtml(d, row) {
   }
   if (isSkipRow(row)) return `<div class="v1-dish skip"><div class="v1-main"><div class="skip-t">— ${esc(skipText(d, row))}</div>${row.x.note ? `<div class="sub">${esc(row.x.note)}</div>` : ""}</div></div>`;
   let id, key, left, sub, chip = "";
-  if (row.x) { const x = row.x; id = x.id; key = "x|" + x.ts; left = x.left !== false; sub = `${left ? `<span class="tag-left">залишки</span>` : esc(R[id].time)}${x.note ? " · " + esc(x.note) : ""}`; }
+  if (row.x) { const x = row.x; id = x.id; key = "x|" + x.ts; left = x.left !== false || (MVLAST && MVLAST.kindOf && MVLAST.kindOf[key] === "left"); sub = `${left ? `<span class="tag-left">залишки</span>` : `<span class="tag-cook">приготування</span> · ${esc(R[id].time)}`}${x.note ? " · " + esc(x.note) : ""}`; }
   else {
     id = row.id; key = slotKey(d, row.mi); left = row.left; const from = moved[key];
     sub = from ? row.sub.replace(row.note ? " · " + esc(row.note) : "\u0000", "") : row.sub;
@@ -3203,7 +3203,7 @@ function renderMenu() {
         const n = cookNo[id] || 1, many = (cooksTotal[id] || 0) > 1;
         const ORD = ["", "1-ше", "2-ге", "3-тє", "4-те", "5-те"];
         const sub = left ? `<span class="tag-left">залишки ${many ? `з ${n}-го приготування (${short(seen[id] || day.d)})` : seen[id] ? `з ${short(seen[id])}` : ""}</span>${note ? " · " + esc(note) : ""}`
-          : `${many ? `<span class="tag-again">${ORD[n] || n + "-те"} приготування</span> · ` : ""}${esc(r.time)}${note ? " · " + esc(note) : ""}`;
+          : `<span class="tag-cook">приготування${many ? ` · ${ORD[n] || n + "-те"}` : ""}</span> · ${esc(r.time)}${note ? " · " + esc(note) : ""}`;
         if (SITE !== "nashe") { html += `<div class="meal${left ? " left" : ""}"><div class="slot">${slot}</div><div class="meal-txt"><a href="#${hashOf(id)}">${esc(r.t)}</a><div class="sub">${sub}</div></div></div>`; continue; }
         const hk = hideKey(day.d, slot, id);
         if (hidden[hk]) { hiddenRows.push({ hk, t: r.t, slot, to: MV.movedTo[hk], drop: hidden["g|" + hk], left, lost: MV.lost[hk] }); continue; }
@@ -3212,7 +3212,7 @@ function renderMenu() {
         if (MV.tied[hk]) { hiddenRows.push({ hk, t: r.t, slot, tied: true }); continue; }
         if (GONE[hk]) { hiddenRows.push({ hk, t: r.t, slot, gone: GONE[hk].d }); continue; }
         const rid = repl[slotKey(day.d, mi)];
-        if (rid && R[rid]) { rows.push({ key: "p" + mi, slot, mi, id: rid, note: null, left: false, hk, orig: id, sub: `${esc(R[rid].time)}` }); continue; }
+        if (rid && R[rid]) { rows.push({ key: "p" + mi, slot, mi, id: rid, note: null, left: false, hk, orig: id, sub: `<span class="tag-cook">приготування</span> · ${esc(R[rid].time)}` }); continue; }
         rows.push({ key: "p" + mi, slot, mi, id, note, left, sub, hk });
       }
       if (SITE === "nashe") {
