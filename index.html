@@ -3247,7 +3247,7 @@ function renderMenu() {
   const td = document.querySelector(".dtile.today"); if (td) td.parentNode.scrollLeft = Math.max(0, td.offsetLeft - 60);
 }
 
-const FILTERS = [["all", "Усі"], ["keep", "Наша збірка"], ["breakfast", "Сніданки"], ["main", "Обід і вечеря"], ["dessert", "Десерти"], ["review", "Під питанням"]];
+const FILTERS = SITE === "nashe" ? [["all", "На ці 2 тижні"], ["keep", "Наша збірка"], ["review", "Під питанням"]] : [["all", "Усі"], ["breakfast", "Сніданки"], ["main", "Обід і вечеря"], ["dessert", "Десерти"]];
 let filter = "all";
 const isKept = id => !!(rates[id] && rates[id].verdict === "keep");
 const Z_IDS = new Set(typeof Z_RECIPES !== "undefined" ? Z_RECIPES.map(r => r.id) : []);
@@ -3257,8 +3257,8 @@ function renderRecipes() {
   const when = whenCooked();
   const ALL = allRecipes();
   const nReview = ALL.filter(r => isDoubtful(r.id)).length, nKeep = ALL.filter(r => isKept(r.id)).length;
-  document.getElementById("filters").innerHTML = FILTERS.filter(([k]) => (k !== "review" && k !== "keep") || SITE === "nashe").map(([k, l]) => `<button class="filter${k === "review" ? " review" : k === "keep" ? " keep" : ""}" data-f="${k}" aria-pressed="${filter === k}">${l}${k === "review" ? ` <span class="cnt">${nReview}</span>` : k === "keep" ? ` <span class="cnt">${nKeep}</span>` : ""}</button>`).join("");
-  const list = ALL.filter(r => filter === "all" || (filter === "review" ? isDoubtful(r.id) : filter === "keep" ? isKept(r.id) : filter === "main" ? (r.k === "main" || r.k === "lunch") : r.k === filter));
+  document.getElementById("filters").innerHTML = FILTERS.filter(([k]) => (k !== "review" && k !== "keep") || SITE === "nashe").map(([k, l]) => `<button class="filter${k === "review" ? " review" : k === "keep" ? " keep" : ""}" data-f="${k}" aria-pressed="${filter === k}">${l}${k === "review" ? ` <span class="cnt">${nReview}</span>` : k === "keep" ? ` <span class="cnt">${nKeep}</span>` : k === "all" && SITE === "nashe" ? ` <span class="cnt">${SITE_RECIPES.length}</span>` : ""}</button>`).join("");
+  const list = ALL.filter(r => (filter === "all" && SITE === "nashe") ? SITE_RECIPES.includes(r) : filter === "all" || (filter === "review" ? isDoubtful(r.id) : filter === "keep" ? isKept(r.id) : filter === "main" ? (r.k === "main" || r.k === "lunch") : r.k === filter));
   const emptyKeep = filter === "keep" && !list.length ? `<p class="empty">Тут збираються рецепти, які ви оцінили як «Лишаємо». Вони лишаться тут і тоді, коли меню зміниться на наступні тижні.</p>` : "";
   const emptyReview = filter === "review" && !list.length ? `<p class="empty">Тут з'являться рецепти, які ви оцінили як «Під питанням» або «Шукаємо інший». Оцінити можна у відкритому рецепті або в меню після «З'їли».</p>` : "";
   document.getElementById("recipe-list").innerHTML = list.map(r => {
