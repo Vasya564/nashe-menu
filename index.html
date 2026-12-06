@@ -445,6 +445,12 @@ details.arch-week .chg-n { min-width: 24px; height: 24px; padding: 0 9px; border
 .arch-dishes { display: grid; gap: 3px; } .arch-dishes a { text-decoration: none; color: var(--ink); } .arch-dishes a.not-done { color: var(--muted); }
 .arch-skip { color: var(--muted); }
 .filter.keep[aria-pressed="true"] { }
+.por-step { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; }
+.por-step .icon-btn { width: 44px; height: 44px; font-size: 22px; font-weight: 700; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.por-val { min-width: 120px; text-align: center; font-weight: 700; }
+.por-line { margin: -4px 0 10px; color: var(--muted); font-size: 14px; }
+.chip.por.fact { background: #f4d9a6; color: #5a3b00; }
+.v1-done[disabled] { opacity: 1; cursor: default; }
 .drag-hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 .extra-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .extra-left { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font-size: 14px; }
@@ -2525,9 +2531,15 @@ function rateChips(id) {
 }
 const STAR_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>`;
 let rateDraft = null;
+const porc = n => n % 10 === 1 && n % 100 !== 11 ? "порція" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "порції" : "порцій";
+const realOf = id => (rates[id] && rates[id].real) || R[id].fact || 0;
+function portionsText(r) {
+  const n = r.serves, f = realOf(r.id), meals = x => x % 2 ? `≈ ${String(x / 2).replace(".", ",")} прийому на двох` : `${x / 2} ${x / 2 === 1 ? "прийом" : x / 2 < 5 ? "прийоми" : "прийомів"} на двох`;
+  return `${n} ${porc(n)} — ${meals(n)}${f && f !== n ? `. По факту виходить ${f} ${porc(f)} — ${meals(f)}` : ""}`;
+}
 function openRate(id) {
   const r = rates[id] || {};
-  rateDraft = { id, v: r.v || 0, k: r.k || 0, verdict: r.verdict || "", note: r.note || "", back: document.activeElement };
+  rateDraft = { id, v: r.v || 0, k: r.k || 0, verdict: r.verdict || "", note: r.note || "", real: r.real || 0, back: document.activeElement };
   renderRateSheet();
   document.body.classList.add("sheet-open");
   const f = document.querySelector("#rate-sheet .sheet-close"); if (f) f.focus();
@@ -2547,6 +2559,8 @@ function renderRateSheet() {
   s.innerHTML = `<div class="sheet-scrim" data-rate-close></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rate-h"><div class="sheet-handle" aria-hidden="true"></div>
     <div class="sheet-top"><div><h2 id="rate-h">Як вийшло?</h2><p class="sheet-sub">${esc(R[d.id].t)}</p></div><button type="button" class="icon-btn sheet-close" data-rate-close aria-label="Закрити"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="rate-card">${stars("v", "Вася", "v")}${stars("k", "Ксюша", "k")}</div>
+    <div class="rate-lbl" id="rate-plbl">Скільки порцій вийшло насправді <small>(у рецепті ${R[d.id].serves})</small></div>
+    <div class="por-step" role="group" aria-labelledby="rate-plbl"><button type="button" class="icon-btn" data-real="-1" aria-label="Менше порцій">−</button><span class="por-val" aria-live="polite">${d.real ? `${d.real} ${porc(d.real)}` : "як у рецепті"}</span><button type="button" class="icon-btn" data-real="1" aria-label="Більше порцій">+</button></div>
     <div class="rate-lbl" id="rate-vlbl">Що робимо з рецептом</div>
     <div class="seg" role="group" aria-labelledby="rate-vlbl">${VERDICTS.map(([k, l]) => `<button type="button" data-verdict="${k}" aria-pressed="${d.verdict === k}" class="${k}">${l}</button>`).join("")}</div>
     <label class="rate-lbl" for="rate-note">Наступного разу / що не так</label>
@@ -2567,12 +2581,14 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-rate-close]")) { closeRate(); return; }
   const st = e.target.closest("[data-star]");
   if (st) { const [who, n] = st.dataset.star.split(":"); rateDraft[who] = rateDraft[who] === +n ? 0 : +n; renderRateSheet(); document.querySelector(`#rate-sheet [data-star="${who}:${n}"]`).focus(); return; }
+  const rb = e.target.closest("[data-real]");
+  if (rb) { const base = rateDraft.real || R[rateDraft.id].serves; let n = base + +rb.dataset.real; if (n < 1) n = 1; rateDraft.real = n === R[rateDraft.id].serves ? 0 : n; renderRateSheet(); document.querySelector(`#rate-sheet [data-real="${rb.dataset.real}"]`).focus(); return; }
   const vb = e.target.closest("[data-verdict]");
   if (vb) { const k = vb.dataset.verdict; rateDraft.verdict = rateDraft.verdict === k ? "" : k; renderRateSheet(); document.querySelector(`#rate-sheet [data-verdict="${k}"]`).focus(); return; }
   if (e.target.closest("[data-rate-save]")) {
     const d = rateDraft; d.note = document.getElementById("rate-note").value.trim();
     const wasKept = isKept(d.id);
-    if (d.v || d.k || d.verdict || d.note) rates[d.id] = { v: d.v, k: d.k, verdict: d.verdict, note: d.note, at: todayIso }; else delete rates[d.id];
+    if (d.v || d.k || d.verdict || d.note || d.real) rates[d.id] = { v: d.v, k: d.k, verdict: d.verdict, note: d.note, real: d.real || 0, at: todayIso }; else delete rates[d.id];
     saveRates(); closeRate(); rerenderAll();
     if (!wasKept && isKept(d.id) && window.menuSnack) window.menuSnack(`«${R[d.id].t}» — у нашій збірці рецептів`, () => { filter = "keep"; renderRecipes(); location.hash = "recipes"; window.scrollTo(0, 0); }, "Відкрити");
     return;
@@ -2755,7 +2771,7 @@ let DAY_ROWS = {};
 function groupSecs(d, order, ro) { const g = [[], [], [], [], []]; for (const r of order) g[secOf(ro ? r.slot : labelOf(d, r))].push(r); return g; }
 function dishCount(rows) { return rows.filter(r => !isSkipRow(r)).length; }
 function secCount(n) { return n > 1 ? ` · ${n <= MAX_DISH ? `${n} з ${MAX_DISH}` : `${n} страви`}` : ""; }
-function doneBtn(key, on, t) { return `<button type="button" class="act-done v1-done" data-cooked="${esc(key)}" aria-pressed="${on}" aria-label="${on ? "З'їли все" : "З'їли все — порція закінчилась"}: ${esc(t)}">${on ? "✓ з'їли" : "З'їли"}</button>`; }
+function doneBtn(key, on, t) { return `<button type="button" class="act-done v1-done" data-cooked="${esc(key)}" aria-pressed="${on}"${on ? " disabled" : ""} aria-label="${on ? "З'їли — вже не змінити" : "З'їли все — порція закінчилась"}: ${esc(t)}">${on ? "✓ з'їли" : "З'їли"}</button>`; }
 function skipText(d, row) { const lab = labelOf(d, row), x = row.x; return (x.skip === "out" ? SKIP_OUT : SKIP_NONE)[lab] || (x.skip === "out" ? "їли в закладі" : "не їли"); }
 function dishHtml(d, row) {
   if (row.g) {
@@ -2954,9 +2970,9 @@ function renderRecipes() {
     const times = (when[r.id] || []).filter(x => !x.includes("залишки"));
     const placeChip = r.from ? `<span class="chip chef">${esc(PLACES[r.from.place].name)}</span>` : (r.own ? `<span class="chip own">твій рецепт</span>` : "");
     return `<details class="recipe" id="${hashOf(r.id)}"><summary>
-        <span class="r-head"><span class="r-meta">${SITE === "nashe" ? rateChips(r.id) : ""}${placeChip}<span class="chip">${esc(KINDS[r.k])}</span><span class="chip">${esc(r.time)}</span>${times.length > 1 ? `<span class="chip again">${times.length} рази в меню</span>` : ""}</span>
+        <span class="r-head"><span class="r-meta">${SITE === "nashe" ? rateChips(r.id) : ""}${placeChip}<span class="chip">${esc(KINDS[r.k])}</span><span class="chip">${esc(r.time)}</span><span class="chip por${realOf(r.id) && realOf(r.id) !== r.serves ? " fact" : ""}">${realOf(r.id) && realOf(r.id) !== r.serves ? `${realOf(r.id)} з ${r.serves} порц.` : `${r.serves} ${porc(r.serves)}`}</span>${times.length > 1 ? `<span class="chip again">${times.length} рази в меню</span>` : ""}</span>
         <span class="r-title">${esc(r.t)}</span><span class="r-hook">${esc(r.hook || "")}</span><span class="r-open">Відкрити рецепт</span></span></summary>
-      <div class="r-body"><div><h3>Що треба <small>· ${r.serves} ${r.serves >= 5 ? "порцій" : r.serves === 1 ? "порція" : "порції"}</small></h3><ul class="ing">${ing}</ul></div>
+      <div class="r-body"><div><h3>Що треба</h3><p class="por-line">${esc(portionsText(r))}. 1 порція — на 1 людину.</p><ul class="ing">${ing}</ul></div>
       <div><h3>Як готувати</h3><ol class="steps">${steps}</ol>${r.tip ? `<div class="tip">${esc(r.tip)}</div>` : ""}${r.note ? `<div class="tip note">${esc(r.note)}</div>` : ""}${(when[r.id] || []).length ? `<div class="when">У меню: ${esc(when[r.id].join(", "))}</div>` : `<div class="when">Зараз немає в меню — у нашій збірці</div>`}${SITE === "nashe" ? rateBlock(r.id) : ""}<div class="credit">${credit(r)}</div></div></div></details>`;
   }).join("") + emptyReview + emptyKeep;
 }
@@ -3183,9 +3199,12 @@ document.getElementById("view-menu").addEventListener("click", e => {
   if (b.dataset.swapUndo && repl[b.dataset.swapUndo]) { delete repl[b.dataset.swapUndo]; saveRepl(); openSwap = ""; const y = window.scrollY; renderMenu(); window.scrollTo(0, y); return; }
   if (b.dataset.cooked) {
     const k = b.dataset.cooked, was = cooked[k];
-    if (was) delete cooked[k]; else cooked[k] = 2; // 2 = «з'їли все»: порція закінчилась, далі її залишків немає
+    if (was) return; // з'їли — назавжди; скасувати можна лише одразу, через «Скасувати» внизу
+    cooked[k] = 2; // 2 = «з'їли все»: порція закінчилась, далі її залишків немає
     saveCooked();
-    if (!was) { const g = Object.entries(computeGone()).filter(([, v]) => v.by === k); if (g.length && window.menuSnack) { const t = R[g[0][0].split("|")[2]]; window.menuSnack(`«${t ? t.t : "Страва"}» закінчилась — прибрав залишки: ${g.map(([hk]) => short(hk.split("|")[0])).join(", ")}`, () => { cooked[k] = was; if (!was) delete cooked[k]; saveCooked(); const y = window.scrollY; renderMenu(); window.scrollTo(0, y); }); } }
+    { const g = Object.entries(computeGone()).filter(([, v]) => v.by === k), undo = () => { delete cooked[k]; saveCooked(); const y = window.scrollY; renderMenu(); window.scrollTo(0, y); };
+      const t = R[(g[0] ? g[0][0].split("|")[2] : "")];
+      if (window.menuSnack) window.menuSnack(g.length ? `«${t ? t.t : "Страва"}» закінчилась — прибрав залишки: ${g.map(([hk]) => short(hk.split("|")[0])).join(", ")}` : "З'їли — цю позначку вже не змінити", undo, "Скасувати"); }
   }
   else if (b.dataset.swapA) { swaps.push({ a: b.dataset.swapA, b: b.dataset.swapB }); saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
   else if (b.dataset.swapUndo) { const k = b.dataset.swapUndo; for (let i = swaps.length - 1; i >= 0; i--) if (swaps[i].a === k || swaps[i].b === k) { swaps.splice(i, 1); break; } saveSwaps(); applySwaps(); openSwap = ""; renderRecipes(); renderShop(); }
